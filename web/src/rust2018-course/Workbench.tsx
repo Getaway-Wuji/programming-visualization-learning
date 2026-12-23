@@ -1,3 +1,6 @@
+import { ExecutionButton } from '../components/ExecutionButton';
+import { lessonLink } from '../short-course/catalog';
+import { supportsCourse } from '../storage/course-versions';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import type { serialization } from 'blockly/core';
@@ -254,6 +257,7 @@ function Editor({
     }
   }
 
+  const short = lessonLink('rust', target.id);
   const response = result?.response;
   const replay = response?.replay;
   const diagnostic = response?.diagnostic ?? replay?.terminal.diagnostic;
@@ -281,6 +285,7 @@ function Editor({
       {target.prompt && (
         <section className="rust-sheet" aria-label="题目要求">
           <h2>练习要求</h2>
+          {short && <Link to={short.path}>接着练 · {short.title}（分步另存稿）</Link>}
           <p>
             <RustText text={target.prompt} /> 输出末尾换行。
           </p>
@@ -327,17 +332,22 @@ function Editor({
             </Suspense>
           )}
           <div className="python-actions rust-actions">
-            <button
+            <ExecutionButton
+              busy={!!busy}
               className="button button-primary"
-              disabled={!!busy || blockDirty}
+              disabled={blockDirty}
               onClick={() => void run('run')}
             >
               运行
-            </button>
+            </ExecutionButton>
             {target.profile && (
-              <button disabled={!!busy || blockDirty} onClick={() => void run('judge')}>
+              <ExecutionButton
+                busy={!!busy}
+                disabled={blockDirty}
+                onClick={() => void run('judge')}
+              >
                 提交判题
-              </button>
+              </ExecutionButton>
             )}
             <button
               disabled={!busy}
@@ -387,6 +397,7 @@ function Editor({
         </section>
         <aside className="rust-sheet rust-input-panel">
           <h2>本次输入</h2>
+          {!target.example && <small>草稿保留代码，试运行输入仅本次使用。</small>}
           <textarea
             aria-label="Rust 输入"
             className="python-editor"
@@ -446,6 +457,18 @@ function Editor({
               定位第 {where.line} 行，第 {where.column} 列
             </button>
           )}
+          {response.judgement &&
+            !response.judgement.passed &&
+            response.status === 'completed' &&
+            target.profile === 'rust.book.root01.02.02.exercise' && (
+              <p>第 3 组还会检查另一个正数。把运行输入改成 2，观察占位符中显示的值来自哪里。</p>
+            )}
+          {response.judgement &&
+            !response.judgement.passed &&
+            response.status === 'completed' &&
+            target.profile === 'rust.book.root03.02.01.exercise' && (
+              <p>第 3 组还会检查最小的正整数。分别输入 0 和 1，看看布尔值在哪一步变化。</p>
+            )}
           {response.judgement && (
             <div className="python-actions rust-actions">
               {response.judgement.cases.map((group) => (
@@ -521,7 +544,7 @@ function LoadedEditor({ target }: { target: Target }) {
   const { service, state } = useLearning();
   const epoch = state.sessionEpoch;
   const writable =
-    [14, 15].includes(state.snapshot?.meta.dbVersion ?? 0) && state.recovery?.writable !== false;
+    supportsCourse(state.snapshot?.meta.dbVersion ?? 0, 14) && state.recovery?.writable !== false;
   const load = useCallback(
     async (id: string) => {
       if (!writable || target.example) return { draft: null };

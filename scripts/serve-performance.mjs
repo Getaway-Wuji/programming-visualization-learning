@@ -36,8 +36,27 @@ function writeNew(path, value) {
   writeFileSync(path, value, { flag: 'wx' });
 }
 
-function resourcesFrom(root) {
+function resourcesFrom(root, control) {
   const resources = new Map();
+  function add(pathname, raw, modified) {
+    const compressible = /\.(?:html|js|css|wasm|json|svg)$/.test(pathname);
+    const variants = { identity: raw };
+    if (compressible) {
+      variants.gzip = gzipSync(raw, { level: 9 });
+      variants.br = brotliCompressSync(raw, {
+        params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+      });
+    }
+    resources.set(pathname, {
+      rawBytes: raw.length,
+      mime: mime[extname(pathname)] ?? 'application/octet-stream',
+      modified,
+      variants,
+      etags: Object.fromEntries(
+        Object.entries(variants).map(([encoding, bytes]) => [encoding, `"${sha256(bytes)}"`]),
+      ),
+    });
+  }
   function walk(directory) {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const path = join(directory, entry.name);
@@ -46,28 +65,19 @@ function resourcesFrom(root) {
         const actual = realpathSync(path);
         if (!actual.startsWith(root + sep)) throw new Error('Resource escaped production root');
         const raw = readFileSync(actual);
-        const compressible = /\.(?:html|js|css|wasm|json|svg)$/.test(path);
-        const variants = { identity: raw };
-        if (compressible) {
-          variants.gzip = gzipSync(raw, { level: 9 });
-          variants.br = brotliCompressSync(raw, {
-            params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
-          });
-        }
-        const pathname = '/' + relative(root, path).split(sep).join('/');
-        resources.set(pathname, {
-          rawBytes: raw.length,
-          mime: mime[extname(path)] ?? 'application/octet-stream',
-          modified: statSync(path).mtime.toUTCString(),
-          variants,
-          etags: Object.fromEntries(
-            Object.entries(variants).map(([encoding, bytes]) => [encoding, `"${sha256(bytes)}"`]),
-          ),
-        });
+        add(
+          '/' + relative(root, path).split(sep).join('/'),
+          raw,
+          statSync(path).mtime.toUTCString(),
+        );
       }
     }
   }
   walk(root);
+  for (const [pathname, bytes] of control) {
+    if (resources.has(pathname)) throw new Error('QA control cannot replace a product resource.');
+    add(pathname, bytes, new Date().toUTCString());
+  }
   return resources;
 }
 
@@ -265,7 +275,10 @@ export async function startPerformanceServer(options = {}) {
     "frame-ancestors 'none'",
     "form-action 'none'",
   ].join('; ');
-  const resources = resourcesFrom(root);
+  const control = options.deferredControl
+    ? await (await import('../tests/deferred-workspace.mjs')).deferredWorkspace(root)
+    : new Map();
+  const resources = resourcesFrom(root, control);
   const certificate = new X509Certificate(readFileSync(certificatePath));
   const started = performance.now();
   const cpuStarted = process.cpuUsage();
@@ -314,13 +327,16 @@ export async function startPerformanceServer(options = {}) {
       'Precomputed Brotli quality 11 and gzip level 9; accepted encoding varies response and ETag',
     cache:
       'Hashed /assets immutable for one year; all other public resources no-cache with ETag revalidation',
-    resourceManifest: [...resources].map(([path, entry]) => ({
-      path,
-      rawBytes: entry.rawBytes,
-      identitySha256: sha256(entry.variants.identity),
-      gzipBytes: entry.variants.gzip?.length ?? null,
-      brotliBytes: entry.variants.br?.length ?? null,
-    })),
+    deferredControlResources: [...control.keys()],
+    resourceManifest: [...resources]
+      .filter(([path]) => !control.has(path))
+      .map(([path, entry]) => ({
+        path,
+        rawBytes: entry.rawBytes,
+        identitySha256: sha256(entry.variants.identity),
+        gzipBytes: entry.variants.gzip?.length ?? null,
+        brotliBytes: entry.variants.br?.length ?? null,
+      })),
     instrumentation:
       'In-memory static request/connection metadata only, flushed on controlled shutdown; no request or response payload logging',
   };
@@ -602,6 +618,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       pfx: { type: 'string' },
       certificate: { type: 'string' },
       'log-prefix': { type: 'string' },
+      'deferred-control': { type: 'boolean' },
     },
   });
   const server = await startPerformanceServer({
@@ -610,6 +627,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     pfx: values.pfx,
     certificate: values.certificate,
     logPrefix: values['log-prefix'],
+    deferredControl: values['deferred-control'],
   });
   console.log(`Performance HTTPS and shared 20/5 Mbps, 40 ms RTT: ${server.origin}`);
   for (const signal of ['SIGINT', 'SIGTERM'])

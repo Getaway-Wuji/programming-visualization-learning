@@ -1,0 +1,762 @@
+[
+  {
+    "id": "kotlin-lesson-354",
+    "order": 354,
+    "parent": null,
+    "chapter": 22,
+    "kind": "explain",
+    "title": "第 22 章　Kotlin I/O与文件管理",
+    "original": "第 22 章　Kotlin I/O与文件管理",
+    "translation": null,
+    "number": "22",
+    "navigation": "22",
+    "aliases": [
+      "Kotlin I/O与文件管理",
+      "第22章KotlinI/O与文件管理"
+    ],
+    "page": 391,
+    "source": "kt-src-354",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-355",
+      "kotlin-lesson-358",
+      "kotlin-lesson-362",
+      "kotlin-lesson-366",
+      "kotlin-lesson-369"
+    ],
+    "goal": "为复制选择数据单位",
+    "prerequisites": [
+      "kotlin-lesson-353"
+    ],
+    "explanation": "文件处理要先确定数据单位和资源寿命。字节适合保留原件，字符适合按文本理解。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "复制图标时按原始字节读取，编辑说明文字时按约定字符集读取。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "要完全复制一张照片，可以按行读取再写出吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "文件处理要先确定数据单位和资源寿命。",
+        "复制图标时按原始字节读取，编辑说明文字时按约定字符集读取。"
+      ],
+      "answer": "不行。字符解码和补行尾都会改变原字节。",
+      "pitfall": "字符解码和补行尾都会改变原字节。"
+    },
+    "limit": "不访问本机文件。",
+    "transfer": {
+      "prompt": "从 UTF-8 源读文本写入目标，写到一半出错，此时应怎样报告？",
+      "criteria": "读取侧按 UTF-8 解码，目标侧按约定编码。两个资源都要结束使用。目标可能只有前半段，不能确认复制成功。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-355",
+        "focus": "标注两条流的方向"
+      },
+      {
+        "target": "kotlin-lesson-358",
+        "focus": "保留零字节"
+      },
+      {
+        "target": "kotlin-lesson-362",
+        "focus": "比较编码长度和字符数"
+      },
+      {
+        "target": "kotlin-lesson-366",
+        "focus": "区分路径和实际目录"
+      },
+      {
+        "target": "kotlin-lesson-369",
+        "focus": "验证副本内容"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-355",
+    "order": 355,
+    "parent": "kotlin-lesson-354",
+    "chapter": 22,
+    "kind": "explain",
+    "title": "22.1　Java I/O流概述",
+    "original": "22.1　Java I/O流概述",
+    "translation": null,
+    "number": "22.1",
+    "navigation": "22.1",
+    "aliases": [
+      "Java I/O流概述",
+      "22.1JavaI/O流概述"
+    ],
+    "page": 392,
+    "source": "kt-src-355",
+    "printParent": "kt-src-354",
+    "children": [
+      "kotlin-lesson-356",
+      "kotlin-lesson-357"
+    ],
+    "goal": "标注两条流的方向",
+    "prerequisites": [
+      "kotlin-lesson-354"
+    ],
+    "explanation": "流是按顺序移动数据的抽象，输入和输出从当前程序的角度命名。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "应用接收键盘数据属于输入，写入报告文件属于输出。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "把磁盘里的歌曲复制到新文件，源文件该接哪种流？",
+      "kind": "课堂讨论",
+      "hints": [
+        "流是按顺序移动数据的抽象，输入和输出从当前程序的角度命名。",
+        "应用接收键盘数据属于输入，写入报告文件属于输出。"
+      ],
+      "answer": "源端用输入流，目标端用输出流。方向不要按磁盘动作反过来命名。",
+      "pitfall": "方向不要按磁盘动作反过来命名。"
+    },
+    "limit": "不访问本机文件。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-356",
+        "focus": "定位解码层"
+      },
+      {
+        "target": "kotlin-lesson-357",
+        "focus": "选择字节到字符的桥"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-356",
+    "order": 356,
+    "parent": "kotlin-lesson-355",
+    "chapter": 22,
+    "kind": "read-check",
+    "title": "22.1.1　Java流设计理念",
+    "original": "22.1.1　Java流设计理念",
+    "translation": null,
+    "number": "22.1.1",
+    "navigation": "22.1.1",
+    "aliases": [
+      "Java流设计理念",
+      "22.1.1Java流设计理念"
+    ],
+    "page": 392,
+    "source": "kt-src-356",
+    "printParent": "kt-src-355",
+    "children": [],
+    "goal": "定位解码层",
+    "prerequisites": [
+      "kotlin-lesson-355"
+    ],
+    "explanation": "流可以层层包装，让不同层负责来源、缓冲和字符转换。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "给文件输入流增加缓冲层，同一段内容可以分批交给程序。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-356.check",
+      "prompt": "读 UTF-8 文本出现乱码，只把缓冲区放大能解决吗？",
+      "kind": "解释判断",
+      "hints": [
+        "流可以层层包装，让不同层负责来源、缓冲和字符转换。",
+        "给文件输入流增加缓冲层，同一段内容可以分批交给程序。"
+      ],
+      "answer": "通常不能。应先核解码字符集，缓冲主要改变读取批次。",
+      "pitfall": "应先核解码字符集，缓冲主要改变读取批次。"
+    },
+    "limit": "不访问本机文件。"
+  },
+  {
+    "id": "kotlin-lesson-357",
+    "order": 357,
+    "parent": "kotlin-lesson-355",
+    "chapter": 22,
+    "kind": "read-check",
+    "title": "22.1.2　Java流类继承层次",
+    "original": "22.1.2　Java流类继承层次",
+    "translation": null,
+    "number": "22.1.2",
+    "navigation": "22.1.2",
+    "aliases": [
+      "Java流类继承层次",
+      "22.1.2Java流类继承层次"
+    ],
+    "page": 392,
+    "source": "kt-src-357",
+    "printParent": "kt-src-355",
+    "children": [],
+    "goal": "选择字节到字符的桥",
+    "prerequisites": [
+      "kotlin-lesson-355",
+      "kotlin-lesson-356"
+    ],
+    "explanation": "字节流与字符流分别提供输入和输出的基类。跨两套接口需要编码或解码桥。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "字符写入器通过编码把汉字送往底层字节输出流。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-357.check",
+      "prompt": "InputStream 能直接当 Reader 传入吗？",
+      "kind": "解释判断",
+      "hints": [
+        "字节流与字符流分别提供输入和输出的基类。",
+        "字符写入器通过编码把汉字送往底层字节输出流。"
+      ],
+      "answer": "不能。用指定字符集的 InputStreamReader 建立转换。",
+      "pitfall": "用指定字符集的 InputStreamReader 建立转换。"
+    },
+    "limit": "不访问本机文件。"
+  },
+  {
+    "id": "kotlin-lesson-358",
+    "order": 358,
+    "parent": "kotlin-lesson-354",
+    "chapter": 22,
+    "kind": "explain",
+    "title": "22.2　字节流",
+    "original": "22.2　字节流",
+    "translation": null,
+    "number": "22.2",
+    "navigation": "22.2",
+    "aliases": [
+      "字节流",
+      "22.2字节流"
+    ],
+    "page": 396,
+    "source": "kt-src-358",
+    "printParent": "kt-src-354",
+    "children": [
+      "kotlin-lesson-359",
+      "kotlin-lesson-360",
+      "kotlin-lesson-361"
+    ],
+    "goal": "保留零字节",
+    "prerequisites": [
+      "kotlin-lesson-354",
+      "kotlin-lesson-357"
+    ],
+    "explanation": "字节流不解释内容，适合校验原始长度和复制二进制片段。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "字节 41 和 42 写入二进制文件后占两字节。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "文件中一段数据是 00 FF，遇到第一个零会结束吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "字节流不解释内容，适合校验原始长度和复制二进制片段。",
+        "字节 41 和 42 写入二进制文件后占两字节。"
+      ],
+      "answer": "不会。0 也是有效字节，结束有独立的返回标记。",
+      "pitfall": "0 也是有效字节，结束有独立的返回标记。"
+    },
+    "limit": "不访问本机文件。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-359",
+        "focus": "分辨有效值和结束标记"
+      },
+      {
+        "target": "kotlin-lesson-360",
+        "focus": "计算缓冲区有效写入段"
+      },
+      {
+        "target": "kotlin-lesson-361",
+        "focus": "核对最后一块的长度"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-359",
+    "order": 359,
+    "parent": "kotlin-lesson-358",
+    "chapter": 22,
+    "kind": "read-check",
+    "title": "22.2.1　InputStream抽象类",
+    "original": "22.2.1　InputStream抽象类",
+    "translation": null,
+    "number": "22.2.1",
+    "navigation": "22.2.1",
+    "aliases": [
+      "InputStream抽象类",
+      "22.2.1InputStream抽象类"
+    ],
+    "page": 396,
+    "source": "kt-src-359",
+    "printParent": "kt-src-358",
+    "children": [],
+    "goal": "分辨有效值和结束标记",
+    "prerequisites": [
+      "kotlin-lesson-358"
+    ],
+    "explanation": "InputStream 单字节 read 用 Int 表达 0 到 255，另用 -1 表示结束。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "单字节读取空文件时首次就返回 -1。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-359.check",
+      "prompt": "依次读到 255 和 -1，真正读入几个字节？",
+      "kind": "解释判断",
+      "hints": [
+        "InputStream 单字节 read 用 Int 表达 0 到 255，另用 -1 表示结束。",
+        "单字节读取空文件时首次就返回 -1。"
+      ],
+      "answer": "一个。255 是有效值，不能先缩成有符号字节再检查终止。",
+      "pitfall": "255 是有效值，不能先缩成有符号字节再检查终止。"
+    },
+    "limit": "不访问本机文件。"
+  },
+  {
+    "id": "kotlin-lesson-360",
+    "order": 360,
+    "parent": "kotlin-lesson-358",
+    "chapter": 22,
+    "kind": "read-check",
+    "title": "22.2.2　OutputStream抽象类",
+    "original": "22.2.2　OutputStream抽象类",
+    "translation": null,
+    "number": "22.2.2",
+    "navigation": "22.2.2",
+    "aliases": [
+      "OutputStream抽象类",
+      "22.2.2OutputStream抽象类"
+    ],
+    "page": 396,
+    "source": "kt-src-360",
+    "printParent": "kt-src-358",
+    "children": [],
+    "goal": "计算缓冲区有效写入段",
+    "prerequisites": [
+      "kotlin-lesson-358",
+      "kotlin-lesson-359"
+    ],
+    "explanation": "OutputStream 可按偏移和长度写出缓冲区的有效片段。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "长度为 2 的有效段从缓冲区下标 1 开始，写出位置 1、2。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-360.check",
+      "prompt": "缓冲区有 8 格，这轮只填了 3 格，应写几格？",
+      "kind": "解释判断",
+      "hints": [
+        "OutputStream 可按偏移和长度写出缓冲区的有效片段。",
+        "长度为 2 的有效段从缓冲区下标 1 开始，写出位置 1、2。"
+      ],
+      "answer": "写前三格。整块写出会带上未更新的尾部。",
+      "pitfall": "整块写出会带上未更新的尾部。"
+    },
+    "limit": "不访问本机文件。"
+  },
+  {
+    "id": "kotlin-lesson-361",
+    "order": 361,
+    "parent": "kotlin-lesson-358",
+    "chapter": 22,
+    "kind": "read-check",
+    "title": "22.2.3　案例：文件复制",
+    "original": "22.2.3　案例：文件复制",
+    "translation": null,
+    "number": "22.2.3",
+    "navigation": "22.2.3",
+    "aliases": [
+      "案例：文件复制",
+      "22.2.3案例：文件复制"
+    ],
+    "page": 397,
+    "source": "kt-src-361",
+    "printParent": "kt-src-358",
+    "children": [],
+    "goal": "核对最后一块的长度",
+    "prerequisites": [
+      "kotlin-lesson-358",
+      "kotlin-lesson-360"
+    ],
+    "explanation": "二进制复制每轮读取一块，只写本次实际读到的部分，直到读端报告结束。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "长度 8 的文件用 4 字节缓冲复制，两次完整写入就能覆盖全部内容。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-361.check",
+      "prompt": "文件 10 字节，缓冲区 4 字节，最后一轮写入多少？",
+      "kind": "解释判断",
+      "hints": [
+        "二进制复制每轮读取一块，只写本次实际读到的部分，直到读端报告结束。",
+        "长度 8 的文件用 4 字节缓冲复制，两次完整写入就能覆盖全部内容。"
+      ],
+      "answer": "依次写 4、4、2。若每轮写 4 会得到 12 字节的坏副本。",
+      "pitfall": "若每轮写 4 会得到 12 字节的坏副本。"
+    },
+    "limit": "不访问本机文件。"
+  },
+  {
+    "id": "kotlin-lesson-362",
+    "order": 362,
+    "parent": "kotlin-lesson-354",
+    "chapter": 22,
+    "kind": "explain",
+    "title": "22.3　字符流",
+    "original": "22.3　字符流",
+    "translation": null,
+    "number": "22.3",
+    "navigation": "22.3",
+    "aliases": [
+      "字符流",
+      "22.3字符流"
+    ],
+    "page": 398,
+    "source": "kt-src-362",
+    "printParent": "kt-src-354",
+    "children": [
+      "kotlin-lesson-363",
+      "kotlin-lesson-364",
+      "kotlin-lesson-365"
+    ],
+    "goal": "比较编码长度和字符数",
+    "prerequisites": [
+      "kotlin-lesson-354",
+      "kotlin-lesson-361"
+    ],
+    "explanation": "字符流负责把编码字节转成字符再供程序处理。字节数和字符数通常不同。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "ASCII 字母 A 在 UTF-8 中用一个字节，在文本里用一个码元。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "UTF-8 编码的“桥”占几个字节，按 JVM Char 读取占几项？",
+      "kind": "课堂讨论",
+      "hints": [
+        "字符流负责把编码字节转成字符再供程序处理。",
+        "ASCII 字母 A 在 UTF-8 中用一个字节，在文本里用一个码元。"
+      ],
+      "answer": "三个字节，一个码元。不能用文件字节长度直接当字符下标。",
+      "pitfall": "不能用文件字节长度直接当字符下标。"
+    },
+    "limit": "不访问本机文件。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-363",
+        "focus": "判断实际读入上限"
+      },
+      {
+        "target": "kotlin-lesson-364",
+        "focus": "定位尚未刷新的文字"
+      },
+      {
+        "target": "kotlin-lesson-365",
+        "focus": "保留原始行尾"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-363",
+    "order": 363,
+    "parent": "kotlin-lesson-362",
+    "chapter": 22,
+    "kind": "read-check",
+    "title": "22.3.1　Reader抽象类",
+    "original": "22.3.1　Reader抽象类",
+    "translation": null,
+    "number": "22.3.1",
+    "navigation": "22.3.1",
+    "aliases": [
+      "Reader抽象类",
+      "22.3.1Reader抽象类"
+    ],
+    "page": 398,
+    "source": "kt-src-363",
+    "printParent": "kt-src-362",
+    "children": [],
+    "goal": "判断实际读入上限",
+    "prerequisites": [
+      "kotlin-lesson-362"
+    ],
+    "explanation": "Reader 的 read 读取字符单元，缓冲读取同样要看实际返回数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Reader 逐个读取“春雨”，先得到春，再得到雨。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-363.check",
+      "prompt": "文本只有 AB，申请读入 10 个字符就一定返回 10 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Reader 的 read 读取字符单元，缓冲读取同样要看实际返回数。",
+        "Reader 逐个读取“春雨”，先得到春，再得到雨。"
+      ],
+      "answer": "最多读到 2，继续读到末尾返回 -1。请求长度只是上限。",
+      "pitfall": "请求长度只是上限。"
+    },
+    "limit": "不访问本机文件。"
+  },
+  {
+    "id": "kotlin-lesson-364",
+    "order": 364,
+    "parent": "kotlin-lesson-362",
+    "chapter": 22,
+    "kind": "read-check",
+    "title": "22.3.2　Writer抽象类",
+    "original": "22.3.2　Writer抽象类",
+    "translation": null,
+    "number": "22.3.2",
+    "navigation": "22.3.2",
+    "aliases": [
+      "Writer抽象类",
+      "22.3.2Writer抽象类"
+    ],
+    "page": 398,
+    "source": "kt-src-364",
+    "printParent": "kt-src-362",
+    "children": [],
+    "goal": "定位尚未刷新的文字",
+    "prerequisites": [
+      "kotlin-lesson-362",
+      "kotlin-lesson-363"
+    ],
+    "explanation": "Writer 负责写字符。使用缓冲时，已调用 write 与数据交给下层输出并非同一时刻。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "写完 \"OK\" 后刷新缓冲，已积累的文字被送到下层。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-364.check",
+      "prompt": "写完标题马上读取目标却看不到，先检查什么？",
+      "kind": "解释判断",
+      "hints": [
+        "Writer 负责写字符。",
+        "写完 \"OK\" 后刷新缓冲，已积累的文字被送到下层。"
+      ],
+      "answer": "检查是否刷新或关闭缓冲写入器。重复写一次可能造成重复标题。",
+      "pitfall": "重复写一次可能造成重复标题。"
+    },
+    "limit": "不访问本机文件。"
+  },
+  {
+    "id": "kotlin-lesson-365",
+    "order": 365,
+    "parent": "kotlin-lesson-362",
+    "chapter": 22,
+    "kind": "read-check",
+    "title": "22.3.3　案例：文件复制",
+    "original": "22.3.3　案例：文件复制",
+    "translation": null,
+    "number": "22.3.3",
+    "navigation": "22.3.3",
+    "aliases": [
+      "案例：文件复制",
+      "22.3.3案例：文件复制"
+    ],
+    "page": 398,
+    "source": "kt-src-365",
+    "printParent": "kt-src-362",
+    "children": [],
+    "goal": "保留原始行尾",
+    "prerequisites": [
+      "kotlin-lesson-362",
+      "kotlin-lesson-364"
+    ],
+    "explanation": "按行复制文本时，读取操作通常去掉原分隔符。写回时选择的分隔符会改变文件形式。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "按规定把 CRLF 转为 LF 后，行数相同但文件字节数下降。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-365.check",
+      "prompt": "原文件 A 后面没有换行，逐行读并总补 LF，副本相同吗？",
+      "kind": "解释判断",
+      "hints": [
+        "按行复制文本时，读取操作通常去掉原分隔符。",
+        "按规定把 CRLF 转为 LF 后，行数相同但文件字节数下降。"
+      ],
+      "answer": "文本行内容一样，字节却多了 LF。要逐字节保留就改走字节流。",
+      "pitfall": "要逐字节保留就改走字节流。"
+    },
+    "limit": "不访问本机文件。"
+  },
+  {
+    "id": "kotlin-lesson-366",
+    "order": 366,
+    "parent": "kotlin-lesson-354",
+    "chapter": 22,
+    "kind": "explain",
+    "title": "22.4　文件管理",
+    "original": "22.4　文件管理",
+    "translation": null,
+    "number": "22.4",
+    "navigation": "22.4",
+    "aliases": [
+      "文件管理",
+      "22.4文件管理"
+    ],
+    "page": 400,
+    "source": "kt-src-366",
+    "printParent": "kt-src-354",
+    "children": [
+      "kotlin-lesson-367",
+      "kotlin-lesson-368"
+    ],
+    "goal": "区分路径和实际目录",
+    "prerequisites": [
+      "kotlin-lesson-354",
+      "kotlin-lesson-365"
+    ],
+    "explanation": "文件路径可以表示普通文件、目录或尚不存在的目标。构造路径对象不会自动创建磁盘内容。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "路径名 notes 可先作为一个位置保存，查询后才知道它是否为目录。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "构造 File 指向新目录 notes 后，目录一定存在吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "文件路径可以表示普通文件、目录或尚不存在的目标。",
+        "路径名 notes 可先作为一个位置保存，查询后才知道它是否为目录。"
+      ],
+      "answer": "没有创建动作就不能假定存在。读取前先区别类型与可用性。",
+      "pitfall": "读取前先区别类型与可用性。"
+    },
+    "limit": "不访问本机文件。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-367",
+        "focus": "选择分段读取策略"
+      },
+      {
+        "target": "kotlin-lesson-368",
+        "focus": "分清直接子项和后代"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-367",
+    "order": 367,
+    "parent": "kotlin-lesson-366",
+    "chapter": 22,
+    "kind": "read-check",
+    "title": "22.4.1　File类扩展函数",
+    "original": "22.4.1　File类扩展函数",
+    "translation": null,
+    "number": "22.4.1",
+    "navigation": "22.4.1",
+    "aliases": [
+      "File类扩展函数",
+      "22.4.1File类扩展函数"
+    ],
+    "page": 400,
+    "source": "kt-src-367",
+    "printParent": "kt-src-366",
+    "children": [],
+    "goal": "选择分段读取策略",
+    "prerequisites": [
+      "kotlin-lesson-366"
+    ],
+    "explanation": "Kotlin 的 File 扩展封装常见读写操作。readText 一次取得全部文本，适合较小文件。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "很短的说明文件可一次读成一个字符串。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-367.check",
+      "prompt": "日志远大于可用内存，还应一次 readText 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Kotlin 的 File 扩展封装常见读写操作。",
+        "很短的说明文件可一次读成一个字符串。"
+      ],
+      "answer": "应按块或逐行处理。简短的调用未减少所需存储量。",
+      "pitfall": "简短的调用未减少所需存储量。"
+    },
+    "limit": "不访问本机文件。"
+  },
+  {
+    "id": "kotlin-lesson-368",
+    "order": 368,
+    "parent": "kotlin-lesson-366",
+    "chapter": 22,
+    "kind": "read-check",
+    "title": "22.4.2　案例：读取目录文件",
+    "original": "22.4.2　案例：读取目录文件",
+    "translation": null,
+    "number": "22.4.2",
+    "navigation": "22.4.2",
+    "aliases": [
+      "案例：读取目录文件",
+      "22.4.2案例：读取目录文件"
+    ],
+    "page": 401,
+    "source": "kt-src-368",
+    "printParent": "kt-src-366",
+    "children": [],
+    "goal": "分清直接子项和后代",
+    "prerequisites": [
+      "kotlin-lesson-366",
+      "kotlin-lesson-367"
+    ],
+    "explanation": "列目录时区分直接子项和递归后代。空目录、访问失败也应分别处理。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "目录含两个文件和一个子目录，只计直接普通文件得到 2。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-368.check",
+      "prompt": "根下有 a.txt 和子目录 d，d 里有 b.txt，直接列根的普通文件有几个？",
+      "kind": "解释判断",
+      "hints": [
+        "列目录时区分直接子项和递归后代。",
+        "目录含两个文件和一个子目录，只计直接普通文件得到 2。"
+      ],
+      "answer": "只有 a.txt。若要包括 b.txt，还需进入 d。",
+      "pitfall": "若要包括 b.txt，还需进入 d。"
+    },
+    "limit": "不访问本机文件。"
+  },
+  {
+    "id": "kotlin-lesson-369",
+    "order": 369,
+    "parent": "kotlin-lesson-354",
+    "chapter": 22,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 403,
+    "source": "kt-src-369",
+    "printParent": "kt-src-354",
+    "children": [],
+    "goal": "验证副本内容",
+    "prerequisites": [
+      "kotlin-lesson-354",
+      "kotlin-lesson-368"
+    ],
+    "explanation": "确认复制成功时，应按目标选择比对方式。保留原始文件要比较字节，转换编码则要比较解码后的文本。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同样的文字换一种编码保存，正文可能不变而字节摘要不同。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-369.check",
+      "prompt": "两份文件长度相同能证明内容相同吗？",
+      "kind": "解释判断",
+      "hints": [
+        "确认复制成功时，应按目标选择比对方式。",
+        "同样的文字换一种编码保存，正文可能不变而字节摘要不同。"
+      ],
+      "answer": "不能。AB 与 BA 长度一样，顺序却不同。",
+      "pitfall": "AB 与 BA 长度一样，顺序却不同。"
+    },
+    "limit": "不访问本机文件。"
+  }
+]

@@ -1,0 +1,1446 @@
+[
+  {
+    "key": "5",
+    "id": "go-ms-5",
+    "sourceId": "ms-cn-2013/5",
+    "parent": null,
+    "title": "过程式编程",
+    "mode": "讲解",
+    "order": 61,
+    "prerequisite": {
+      "lesson": null,
+      "topic": "能按下标读数组和切片，能写真假判断"
+    },
+    "goal": "从单条语句扩展到分支、循环和函数调用",
+    "explanation": "程序可以沿一条路径顺序执行，也可以根据条件选择、回到循环开头或进入另一函数。跟踪时要同时记住下一条语句和当前能读写的变量。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把 3 个秒数交给统计函数，只有比目标小的时候才增加计数。",
+      "result": "即使没有一圈达标，循环仍检查三次。函数返回 0，调用者才能打印最终计数。"
+    },
+    "misconception": "观察到零不能推断函数没有运行。",
+    "activity": {
+      "kind": "observe",
+      "task": "把 3 个秒数交给统计函数，只有比目标小的时候才增加计数。",
+      "answer": "即使没有一圈达标，循环仍检查三次。函数返回 0，调用者才能打印最终计数。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "给进入函数和返回调用点各画一支箭头。",
+      "把判断次数和写入次数分开统计。",
+      "即使没有一圈达标，循环仍检查三次。函数返回 0，调用者才能打印最终计数。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.1",
+    "id": "go-ms-5-1",
+    "sourceId": "ms-cn-2013/5.1",
+    "parent": "go-ms-5",
+    "title": "语句基础",
+    "mode": "讲解",
+    "order": 62,
+    "prerequisite": {
+      "lesson": "go-ms-4-1",
+      "topic": "值、指针和引用类型"
+    },
+    "goal": "用短声明与多值赋值解释右值求值和写回次序",
+    "explanation": "多值赋值分成准备和写回两部分。先定位左侧的元素并算出右侧所有值，再依次提交。短声明可以同时接收旧名和新名，右侧读取的仍是声明生效前的环境。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "i 为 0，a 为 [3,8]。让 i 和 a[i] 同时获得 1 和 9。",
+      "result": "目标先固定为 i 和 a[0]，写完后 i 为 1，数组为 [9,8]。"
+    },
+    "misconception": "先更新 i 再找数组位置，会错误地把 8 换成 9。",
+    "activity": {
+      "kind": "observe",
+      "task": "i 为 0，a 为 [3,8]。让 i 和 a[i] 同时获得 1 和 9。",
+      "answer": "目标先固定为 i 和 a[0]，写完后 i 为 1，数组为 [9,8]。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先用笔圈出旧下标。",
+      "在整行右值都算完后再擦掉旧值。",
+      "目标先固定为 i 和 a[0]，写完后 i 为 1，数组为 [9,8]。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.1.1",
+    "id": "go-ms-5-1-1",
+    "sourceId": "ms-cn-2013/5.1.1",
+    "parent": "go-ms-5-1",
+    "title": "类型转换",
+    "mode": "执行示例+独立判题",
+    "order": 63,
+    "prerequisite": {
+      "lesson": "go-ms-5-1",
+      "topic": "语句基础"
+    },
+    "goal": "将输入的合法码点整数转为rune，输出其十进制值与字符，空格分隔。",
+    "explanation": "类型转换产生目标类型的新值。rune 表示码点，和本课 int 同为 32 位却是不同类型。转换为 byte 会只留下低八位，常量则必须事先能用目标类型表示。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "示例把“中”的码点转成整数再加 1。独立题反过来给 65，要求同时看数和字。",
+      "result": "示例输入 1 得 20014。独立题输入 65 显示 65 A，两个位置使用不同的格式动词。"
+    },
+    "misconception": "将变量值 256 转成 byte 得 0，直接把常量 256 转成 byte 则在运行前被拒绝。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q09",
+      "profile": "go-ms-5-1-1.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "先写下输入是码点还是编码字节。",
+      "用数字和字符两种展示核对同一转换结果。",
+      "先把输入 n 转成 rune(n)。字符位置使用 %c，数值位置使用 %d。"
+    ],
+    "originItems": [],
+    "example": {
+      "id": "go.e09",
+      "title": "码点刻度",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    fmt.Println(int('中') + n)\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "0",
+          "stdout": "20013\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "1",
+          "stdout": "20014\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "-1",
+          "stdout": "20012\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "10",
+          "stdout": "20023\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "5.1.2",
+    "id": "go-ms-5-1-2",
+    "sourceId": "ms-cn-2013/5.1.2",
+    "parent": "go-ms-5-1",
+    "title": "类型断言",
+    "mode": "阅读自检",
+    "order": 64,
+    "prerequisite": {
+      "lesson": "go-ms-5-1",
+      "topic": "语句基础"
+    },
+    "goal": "为接口取值失败安排可检查的处理路径",
+    "explanation": "接口值携带实际类型。类型断言检查它能否按指定类型取出，双返回形式会给出是否成功。若要把整数写成十进制文本，需另做格式化。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "接口中保存 int 类型的 7，尝试按 string 取值，同时接住成功标志。",
+      "result": "得到空串和 false。按 int 取时得到 7 和 true。"
+    },
+    "misconception": "只接一个值且断言失败会触发 panic，转换意图不能靠断言实现。",
+    "activity": {
+      "kind": "explain",
+      "task": "接口内存的是 int，可直接断言为 string 吗",
+      "answer": "类型不符，双返回形式检查 ok，单值形式会 panic",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-1-2.read"
+    },
+    "hints": [
+      "先写出存入时的具体类型。",
+      "再看目标类型与它是否匹配。",
+      "得到空串和 false。按 int 取时得到 7 和 true。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.2",
+    "id": "go-ms-5-2",
+    "sourceId": "ms-cn-2013/5.2",
+    "parent": "go-ms-5",
+    "title": "分支",
+    "mode": "讲解",
+    "order": 65,
+    "prerequisite": {
+      "lesson": "go-ms-2-2",
+      "topic": "布尔值和布尔表达式"
+    },
+    "goal": "依据条件数和分派依据选择分支结构",
+    "explanation": "分支应把每类输入送到预期的处理步骤。条件互斥时可用一串选择，条件可能重叠时要决定能否执行多项。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "奖牌发给前 3 名，证书发给前 10 名。第二名能领几样？",
+      "result": "两项独立判断会发两样。若写成二选一，先命中奖牌后便漏掉证书。"
+    },
+    "misconception": "把可以同时成立的条件写成互斥分支会丢掉动作。",
+    "activity": {
+      "kind": "observe",
+      "task": "奖牌发给前 3 名，证书发给前 10 名。第二名能领几样？",
+      "answer": "两项独立判断会发两样。若写成二选一，先命中奖牌后便漏掉证书。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "在两个名单上分别圈出第二名。",
+      "再试第 8 名和第 11 名。",
+      "两项独立判断会发两样。若写成二选一，先命中奖牌后便漏掉证书。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.2.1",
+    "id": "go-ms-5-2-1",
+    "sourceId": "ms-cn-2013/5.2.1",
+    "parent": "go-ms-5-2",
+    "title": "if 语句",
+    "mode": "执行示例+独立判题",
+    "order": 66,
+    "prerequisite": {
+      "lesson": "go-ms-5-2",
+      "topic": "分支"
+    },
+    "goal": "比较秒数与目标，更快输出-1，相等输出0，更慢输出1。",
+    "explanation": "if 从前往后测试，一旦某个分支成立就不再检查同一条链的后项。识别归档格式时应先处理更具体的复合后缀。比较秒数时则要把相等单列。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "先用示例从 10 和 12 选出小值，再将成绩 10 与目标 10 做快慢分类。",
+      "result": "示例得到 10，分类题要求相等时输出 0。比目标快才输出 −1。"
+    },
+    "misconception": "若第一个分支用了小于等于，相等时就到不了中间档。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q10",
+      "profile": "go-ms-5-2-1.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "在纸上写小于、等于、大于三行。",
+      "让每一行沿条件链走到第一次命中的位置。",
+      "先用 x < y 识别快的一档。剩下两档中只有相等时不需要正负号。"
+    ],
+    "originItems": [
+      {
+        "id": "5.2.1-E1",
+        "label": "archive_file_list · if 分派",
+        "pdf": 168,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": {
+      "id": "go.e10",
+      "title": "快慢标记",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var x int\n    fmt.Scan(&x)\n    var y int\n    fmt.Scan(&y)\n    if x < y {\n        fmt.Println(x)\n    } else {\n        fmt.Println(y)\n    }\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "1 8",
+          "stdout": "1\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "8 1",
+          "stdout": "1\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "7 7",
+          "stdout": "7\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "-2 0",
+          "stdout": "-2\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "5.2.2",
+    "id": "go-ms-5-2-2",
+    "sourceId": "ms-cn-2013/5.2.2",
+    "parent": "go-ms-5-2",
+    "title": "switch 语句",
+    "mode": "讲解",
+    "order": 67,
+    "prerequisite": {
+      "lesson": "go-ms-5-2",
+      "topic": "分支"
+    },
+    "goal": "区别按值匹配和按动态类型匹配",
+    "explanation": "有时根据一个具体值选路，有时要看接口里装的是什么类型。前者适合识别文件后缀，后者适合为不同类型选择读取方式。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "收到两个输入，一个是字符串“3”，另一个是整数 3。想为前者检查文本合法性，为后者直接加一。",
+      "result": "按类型分派可以走两条路，整数分支算到 4，文本分支仍需解析。"
+    },
+    "misconception": "先把两者都打印成文本，会丢掉分派需要的类型信息。",
+    "activity": {
+      "kind": "observe",
+      "task": "收到两个输入，一个是字符串“3”，另一个是整数 3。想为前者检查文本合法性，为后者直接加一。",
+      "answer": "按类型分派可以走两条路，整数分支算到 4，文本分支仍需解析。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "把要问的问题改写成“值是多少”或“类型是什么”。",
+      "看哪一种问题能把输入分开。",
+      "按类型分派可以走两条路，整数分支算到 4，文本分支仍需解析。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.2.2.1",
+    "id": "go-ms-5-2-2-1",
+    "sourceId": "ms-cn-2013/5.2.2.1",
+    "parent": "go-ms-5-2-2",
+    "title": "表达式开关",
+    "mode": "阅读自检",
+    "order": 68,
+    "prerequisite": {
+      "lesson": "go-ms-5-2-2",
+      "topic": "switch 语句"
+    },
+    "goal": "推演后缀规则重叠时的首个匹配分支",
+    "explanation": "表达式开关将标签与各 case 比较，选中首个匹配分支后默认结束。无标签形式可以按顺序检查一系列条件。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "归档名为 report.tar.gz，同时满足复合后缀与普通 gz 后缀，复合分支排在前。",
+      "result": "先进入复合归档处理。默认不会再进入普通压缩流分支。"
+    },
+    "misconception": "显式 fallthrough 会继续下一段，未必再次检查该段条件。",
+    "activity": {
+      "kind": "explain",
+      "task": "匹配首个 case 后会自动执行下一段吗",
+      "answer": "默认结束，显式 fallthrough 另论",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-2-2-1.read"
+    },
+    "hints": [
+      "把两条后缀的真假分别写出。",
+      "在首个匹配处画一条出口线。",
+      "先进入复合归档处理。默认不会再进入普通压缩流分支。"
+    ],
+    "originItems": [
+      {
+        "id": "5.2.2.1-E1",
+        "label": "压缩包后缀分支",
+        "pdf": 170,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.2.2.2",
+    "id": "go-ms-5-2-2-2",
+    "sourceId": "ms-cn-2013/5.2.2.2",
+    "parent": "go-ms-5-2-2",
+    "title": "类型开关",
+    "mode": "阅读自检",
+    "order": 69,
+    "prerequisite": {
+      "lesson": "go-ms-5-2-2",
+      "topic": "switch 语句"
+    },
+    "goal": "根据接口的动态类型为输入分类",
+    "explanation": "类型开关读取接口值中的动态类型。每个具体类型的分支能用该类型允许的操作，还可为未识别类型留默认路径。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "接口分别装入 int 的 12、string 的“12”和 nil，设置整数、文本、nil 三个分支。",
+      "result": "三次依次走整数、文本和空接口值分支。显示相同的两个 12 走向不同。"
+    },
+    "misconception": "把动态类型为指针的空指针放进接口，接口仍带有类型，不能直接按空接口处理。",
+    "activity": {
+      "kind": "explain",
+      "task": "动态类型为整数时为何不匹配字符串分支",
+      "answer": "分派依据动态类型，非打印值",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-2-2-2.read"
+    },
+    "hints": [
+      "为每个值写下类型和值两栏。",
+      "只有两栏都空时才走 nil 情况。",
+      "三次依次走整数、文本和空接口值分支。显示相同的两个 12 走向不同。"
+    ],
+    "originItems": [
+      {
+        "id": "5.2.2.2-E1",
+        "label": "类型分类",
+        "pdf": 172,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.3",
+    "id": "go-ms-5-3",
+    "sourceId": "ms-cn-2013/5.3",
+    "parent": "go-ms-5",
+    "title": "for 循环语句",
+    "mode": "执行示例+独立判题",
+    "order": 70,
+    "prerequisite": {
+      "lesson": "go-ms-5-2-1",
+      "topic": "if 语句"
+    },
+    "goal": "用for求从1到n的整数和，n为0时输出0。",
+    "explanation": "三段式循环先初始化，再检查条件。每轮执行完循环体后做更新，随后重新检查。Go 1.22 在初始化短声明时，下一轮变量在更新前接过上一轮的值。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "示例输入 3，每轮加 2。独立题改成从 1 起加到 3，比较两个中间过程。",
+      "result": "示例依次得到 2、4、6，求和依次得到 1、3、6。把输入改为 2，结果分别为 4 和 3。"
+    },
+    "misconception": "只用 3 作测试，两种不同算法恰巧得到同一个答案。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q11",
+      "profile": "go-ms-5-3.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "先测试 0，确认循环可跳过。",
+      "把每次相加的量单独写一列，再核对终止条件。",
+      "从 s 的零值开始，在循环体用 s = s + i 累加。检查 i 等于 n 的那轮是否进入。"
+    ],
+    "originItems": [],
+    "example": {
+      "id": "go.e11",
+      "title": "逐圈累加",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    x := 0\n    for i := 0; i < n; i++ {\n        x = x + 2\n    }\n    fmt.Println(x)\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "0",
+          "stdout": "0\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "1",
+          "stdout": "2\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "3",
+          "stdout": "6\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "7",
+          "stdout": "14\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "5.4",
+    "id": "go-ms-5-4",
+    "sourceId": "ms-cn-2013/5.4",
+    "parent": "go-ms-5",
+    "title": "通信和并发语句",
+    "mode": "讲解",
+    "order": 71,
+    "prerequisite": {
+      "lesson": "go-ms-1-7",
+      "topic": "从极坐标到笛卡儿坐标——并发"
+    },
+    "goal": "跟踪启动、阻塞、通信与选择，注明无调度执行",
+    "explanation": "启动一个并发任务只是把工作交出去。通道负责传值，能否立刻发送或接收由双方和缓冲区决定。下面只作时序推演，平台没有协程调度器。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "无缓冲通道上，发送者准备交出 8，接收者仍在计算上一项。",
+      "result": "发送者要等到接收者愿意接手 8 才能完成这次传递。"
+    },
+    "misconception": "启动成功不能证明结果已经被处理。",
+    "activity": {
+      "kind": "observe",
+      "task": "无缓冲通道上，发送者准备交出 8，接收者仍在计算上一项。",
+      "answer": "发送者要等到接收者愿意接手 8 才能完成这次传递。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "把发送和接收分别画成两条时间线。",
+      "在真正交接的位置连接两条线。",
+      "发送者要等到接收者愿意接手 8 才能完成这次传递。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.4.u1",
+    "id": "go-ms-5-4-u1",
+    "sourceId": "ms-cn-2013/5.4.u1",
+    "parent": "go-ms-5-4",
+    "title": "select 语句",
+    "mode": "阅读自检",
+    "order": 72,
+    "prerequisite": {
+      "lesson": "go-ms-5-4",
+      "topic": "通信和并发语句"
+    },
+    "goal": "列举可立即通信的分支和等待条件",
+    "explanation": "select 观察多条通信分支。只有一条能立即通信时选它，多条就绪时可能选其中任意一条。都不能通信且没有默认分支时等待。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲、乙两个缓冲通道各有一个值，另写一个 default。下一次会读到谁？",
+      "result": "甲或乙都有可能，不能走 default。两个都空且没有发送者时，才走默认分支。"
+    },
+    "misconception": "把最紧急任务写在第一行并不会自动得到优先权。",
+    "activity": {
+      "kind": "explain",
+      "task": "有两个就绪分支是否按书写顺序选择",
+      "answer": "不存在固定优先，default 仅在都不能立即通信时执行",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-4-u1.read"
+    },
+    "hints": [
+      "先把当前能通信的分支列成集合。",
+      "集合为空时才检查有没有 default。",
+      "甲或乙都有可能，不能走 default。两个都空且没有发送者时，才走默认分支。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.5",
+    "id": "go-ms-5-5",
+    "sourceId": "ms-cn-2013/5.5",
+    "parent": "go-ms-5",
+    "title": "defer、panic 和 recover",
+    "mode": "讲解",
+    "order": 73,
+    "prerequisite": {
+      "lesson": "go-ms-5",
+      "topic": "过程式编程"
+    },
+    "goal": "比较正常返回、延迟清理与异常展开",
+    "explanation": "defer 登记当前函数退出前要做的动作。多项登记按后进先出执行。正常返回和 panic 引起的栈展开都会触发已登记的清理。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "先登记关闭外层文件，再登记刷新内层缓冲，最后函数返回。",
+      "result": "先刷新，再关闭。缓冲数据还有机会写进尚未关闭的文件。"
+    },
+    "misconception": "把登记顺序倒过来可能在关闭后才尝试刷新。",
+    "activity": {
+      "kind": "observe",
+      "task": "先登记关闭外层文件，再登记刷新内层缓冲，最后函数返回。",
+      "answer": "先刷新，再关闭。缓冲数据还有机会写进尚未关闭的文件。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "把登记动作依次压入栈。",
+      "退出时从栈顶逐项取出。",
+      "先刷新，再关闭。缓冲数据还有机会写进尚未关闭的文件。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.5.u1",
+    "id": "go-ms-5-5-u1",
+    "sourceId": "ms-cn-2013/5.5.u1",
+    "parent": "go-ms-5-5",
+    "title": "panic 和 recover",
+    "mode": "阅读自检",
+    "order": 74,
+    "prerequisite": {
+      "lesson": "go-ms-5-5",
+      "topic": "defer、panic 和 recover"
+    },
+    "goal": "在调用栈上找出可以恢复异常的位置",
+    "explanation": "panic 会中断当前正常路径并展开调用栈。要截获此次异常，recover 必须由同一协程中正在执行的延迟函数直接调用。可预期的输入错误适合通过返回值说明。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "函数登记一个延迟检查，再调用会触发 panic 的函数。比较延迟函数直接调用 recover 和另开协程检查。",
+      "result": "直接调用有机会取得异常值，另一个协程无法恢复此处的执行。"
+    },
+    "misconception": "即使恢复成功，也不会回到刚才出错的那条语句继续下一句。",
+    "activity": {
+      "kind": "explain",
+      "task": "普通函数里调用 recover 能截住别处 panic 吗",
+      "answer": "须在同一协程的延迟函数直接调用，区分正常错误返回",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-5-u1.read"
+    },
+    "hints": [
+      "先确认谁正在展开调用栈。",
+      "在同一条栈上找已登记的延迟函数。",
+      "直接调用有机会取得异常值，另一个协程无法恢复此处的执行。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6",
+    "id": "go-ms-5-6",
+    "sourceId": "ms-cn-2013/5.6",
+    "parent": "go-ms-5",
+    "title": "自定义函数",
+    "mode": "讲解",
+    "order": 75,
+    "prerequisite": {
+      "lesson": "go-ms-5-1",
+      "topic": "语句基础"
+    },
+    "goal": "标出调用帧、形参复制、返回值和递归基例",
+    "explanation": "函数签名约定接收什么、交还什么。调用前算出实参，进入新帧后以形参名使用它们，返回时把结果交还暂停的调用点。每次递归也会创建一帧。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "主函数的 n 为 5，调用一个接收 n、加 1 再返回的函数，结果存到 m。",
+      "result": "内层 n 变为 6。退出内层时，主函数的 n 仍为 5，m 为 6。"
+    },
+    "misconception": "两帧的同名局部变量不能当成同一格。",
+    "activity": {
+      "kind": "observe",
+      "task": "主函数的 n 为 5，调用一个接收 n、加 1 再返回的函数，结果存到 m。",
+      "answer": "内层 n 变为 6。退出内层时，主函数的 n 仍为 5，m 为 6。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "分别写出进入和离开时的帧名。",
+      "只有返回值跨越这次调用回到 m。",
+      "内层 n 变为 6。退出内层时，主函数的 n 仍为 5，m 为 6。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6.1",
+    "id": "go-ms-5-6-1",
+    "sourceId": "ms-cn-2013/5.6.1",
+    "parent": "go-ms-5-6",
+    "title": "函数参数",
+    "mode": "讲解",
+    "order": 76,
+    "prerequisite": {
+      "lesson": "go-ms-5-6",
+      "topic": "自定义函数"
+    },
+    "goal": "分解实参与形参的个数、顺序、类型及复制时机",
+    "explanation": "参数按位置复制。传入数组时，形参拥有一份元素副本。传入切片时复制描述符，形参仍能通过它找到原来的元素。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "同一个函数动作是把第一格改成 9。先传入 [3,8] 的整份数组，再从原表取窗口传入。",
+      "result": "第一次退出函数后原表仍为 [3,8]。第二次退出后原表为 [9,8]。"
+    },
+    "misconception": "重新给形参切片赋值不会自动改变调用者的窗口长度。",
+    "activity": {
+      "kind": "observe",
+      "task": "同一个函数动作是把第一格改成 9。先传入 [3,8] 的整份数组，再从原表取窗口传入。",
+      "answer": "第一次退出函数后原表仍为 [3,8]。第二次退出后原表为 [9,8]。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "分别圈出值复制发生在哪里。",
+      "比较两个参数的底层对象编号。",
+      "第一次退出函数后原表仍为 [3,8]。第二次退出后原表为 [9,8]。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6.1.1",
+    "id": "go-ms-5-6-1-1",
+    "sourceId": "ms-cn-2013/5.6.1.1",
+    "parent": "go-ms-5-6-1",
+    "title": "将函数调用作为函数的参数",
+    "mode": "执行示例+独立判题",
+    "order": 77,
+    "prerequisite": {
+      "lesson": "go-ms-5-6-1",
+      "topic": "函数参数"
+    },
+    "goal": "自定义函数一次返回两个读数，由另一函数接收这两个返回值并先小后大输出。",
+    "explanation": "若一次函数调用返回两个值，另一函数恰好依次需要这两类参数，就能把内层调用作为外层唯一的一组实参。外层要等内层完全返回才能开始。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "示例让 pair 接收 2 和 5，给出和与差，show 按收到的顺序打印。",
+      "result": "pair 先交回 7、−3，show 随后显示 7 -3。独立题另要求把两个原读数按大小排列。"
+    },
+    "misconception": "把两值交给只收一个整数的函数会在检查阶段报参数数量错误。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q12",
+      "profile": "go-ms-5-6-1-1.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "给两个函数分别列出输出口和输入口。",
+      "画两条按顺序连接的线，检查中间是否多传了参数。",
+      "若读取函数一次返回两个整数，可写成 show(readings(x,y))。接收方必须恰好声明两个整数形参。"
+    ],
+    "originItems": [],
+    "example": {
+      "id": "go.e12",
+      "title": "两次交接",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc show(a int, b int) {\n    fmt.Println(a, b)\n}\n\nfunc main() {\n    var x int\n    fmt.Scan(&x)\n    var y int\n    fmt.Scan(&y)\n    show(pair(x, y))\n}\n\nfunc pair(a int, b int) (int, int) {\n    return a + b, a - b\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "2 5",
+          "stdout": "7 -3\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "5 2",
+          "stdout": "7 3\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "0 0",
+          "stdout": "0 0\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "-1 3",
+          "stdout": "2 -4\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "5.6.1.2",
+    "id": "go-ms-5-6-1-2",
+    "sourceId": "ms-cn-2013/5.6.1.2",
+    "parent": "go-ms-5-6-1",
+    "title": "可变参数函数",
+    "mode": "阅读自检",
+    "order": 78,
+    "prerequisite": {
+      "lesson": "go-ms-5-6-1",
+      "topic": "函数参数"
+    },
+    "goal": "画出固定参数和可变参数的分界",
+    "explanation": "可变参数把最后一批同类型实参收成切片。固定参数排在前面，函数体可以像遍历切片一样逐项处理余下的值。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "一个汇总函数先收队名，后收若干整数。一次给 3、5、7，另一次只给队名。",
+      "result": "第一次收到三项，总和 15。第二次长度为零，若从零累加得到 0。"
+    },
+    "misconception": "把已有切片当成多个元素传入时需要展开，不能在可变参数后再添固定参数。",
+    "activity": {
+      "kind": "explain",
+      "task": "可变参数能放第一个位置再接固定参数吗",
+      "answer": "只能末位，调用传切片展开须用省略号",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-6-1-2.read"
+    },
+    "hints": [
+      "用竖线分开固定部分和可变部分。",
+      "尝试把右侧所有数字装进一份切片。",
+      "第一次收到三项，总和 15。第二次长度为零，若从零累加得到 0。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6.1.3",
+    "id": "go-ms-5-6-1-3",
+    "sourceId": "ms-cn-2013/5.6.1.3",
+    "parent": "go-ms-5-6-1",
+    "title": "可选参数的函数",
+    "mode": "阅读自检",
+    "order": 79,
+    "prerequisite": {
+      "lesson": "go-ms-5-6-1",
+      "topic": "函数参数"
+    },
+    "goal": "用包装函数设计带常用设置的简短调用",
+    "explanation": "普通参数必须在调用时给齐。常用默认设置可以放在一个简短的包装函数里，少见的配置则交给更完整的函数处理。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "排版函数需要文本和宽度，常用宽度为 12。只给“跑步”的调用怎样取得 12？",
+      "result": "让单参数包装函数调用双参数版本并明确传入 12。调用者若需 20，可直接选双参数版本。"
+    },
+    "misconception": "省略最后一个普通实参不会自动补零或套用默认值。",
+    "activity": {
+      "kind": "explain",
+      "task": "省略普通形参可以自动套用默认值吗",
+      "answer": "普通函数没有默认形参，用包装或选项类型",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-6-1-3.read"
+    },
+    "hints": [
+      "把两种调用写成两行，分别数参数。",
+      "在包装函数里补上缺少的那一个值。",
+      "让单参数包装函数调用双参数版本并明确传入 12。调用者若需 20，可直接选双参数版本。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6.2",
+    "id": "go-ms-5-6-2",
+    "sourceId": "ms-cn-2013/5.6.2",
+    "parent": "go-ms-5-6",
+    "title": "init()函数和 main()函数",
+    "mode": "阅读自检",
+    "order": 80,
+    "prerequisite": {
+      "lesson": "go-ms-5-6",
+      "topic": "自定义函数"
+    },
+    "goal": "根据依赖关系推演程序的初始化顺序",
+    "explanation": "包首次初始化时先准备它依赖的包，再初始化本包变量，接着执行本包的 init。可执行程序最后进入 main。候选教学入口只运行普通函数与 main。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "表包有一个初值为 2 的变量，init 把它翻倍，主程序读取。",
+      "result": "主程序读到 4。即使两处依赖同一个表包，也不会因此初始化两次。"
+    },
+    "misconception": "从 main 首行开始推演完整 Go 程序，可能漏掉更早出现的副作用。",
+    "activity": {
+      "kind": "explain",
+      "task": "包级初始化、init 和 main 谁先执行",
+      "answer": "依赖先就绪，包变量先于本包 init，最后进入 main",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-6-2.read"
+    },
+    "hints": [
+      "按依赖方向排出包。",
+      "在每个包内先放变量，再放 init。",
+      "主程序读到 4。即使两处依赖同一个表包，也不会因此初始化两次。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6.3",
+    "id": "go-ms-5-6-3",
+    "sourceId": "ms-cn-2013/5.6.3",
+    "parent": "go-ms-5-6",
+    "title": "闭包",
+    "mode": "阅读自检",
+    "order": 81,
+    "prerequisite": {
+      "lesson": "go-ms-1-6",
+      "topic": "americanise 示例——文件、映射和闭包"
+    },
+    "goal": "追踪一个闭包实际引用的变量",
+    "explanation": "闭包把函数与它引用的外部变量联系起来。替换函数可以记住词典，计数函数可以共享同一个计数变量。理解结果要看捕获的是哪一次声明。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "外层 n 初始为 2，创建读取 n 的函数后把 n 改成 5，再调用函数。",
+      "result": "函数读到 5。若创建前另存一份副本并只捕获副本，才会读到 2。"
+    },
+    "misconception": "旧例中循环变量可能被多次复用。Go 1.22 的逐轮声明和对已有变量赋值应分开推演。",
+    "activity": {
+      "kind": "explain",
+      "task": "闭包保存的一定是创建时的整数副本吗",
+      "answer": "捕获变量可见后续修改，另分辨每轮新变量",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-6-3.read"
+    },
+    "hints": [
+      "把闭包箭头画到变量格上。",
+      "写入 5 时检查箭头是否还连着这格。",
+      "函数读到 5。若创建前另存一份副本并只捕获副本，才会读到 2。"
+    ],
+    "originItems": [
+      {
+        "id": "5.6.3-E1",
+        "label": "americanise 闭包回访",
+        "pdf": 194,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6.4",
+    "id": "go-ms-5-6-4",
+    "sourceId": "ms-cn-2013/5.6.4",
+    "parent": "go-ms-5-6",
+    "title": "递归函数",
+    "mode": "执行示例+独立判题",
+    "order": 82,
+    "prerequisite": {
+      "lesson": "go-ms-5-2-1",
+      "topic": "if 语句"
+    },
+    "goal": "对非负整数反复整除2直至0，递归返回除法次数。",
+    "explanation": "递归要有直接得出答案的基例，并让每次调用接近它。阶乘每次减一，回文检查每次去掉两端，斐波那契会分出两支。相互递归也要沿整条调用链检查终止。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "示例用 3 计算阶乘。独立题换成 9 反复整除 2，直到得到 0。",
+      "result": "阶乘沿 3、2、1、0 入栈后乘回 6。折半沿 9、4、2、1、0 向下，一共做了 4 次除法。"
+    },
+    "misconception": "把最后的 0 也算一次，会使所有答案多一。省掉基例还会用尽帧预算。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q13",
+      "profile": "go-ms-5-6-4.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "先写出输入为 0 时的答案。",
+      "把每一层新增的操作标在箭头上，数箭头而非节点。",
+      "非零时只做一次 n/2，把剩余次数交给较小规模的调用。到 0 时不用再做除法。"
+    ],
+    "originItems": [
+      {
+        "id": "5.6.4-E1",
+        "label": "Fibonacci",
+        "pdf": 196,
+        "kind": "bookReference",
+        "execution": "reading"
+      },
+      {
+        "id": "5.6.4-E2",
+        "label": "Hofstadter 相互递归",
+        "pdf": 197,
+        "kind": "bookReference",
+        "execution": "reading"
+      },
+      {
+        "id": "5.6.4-E3",
+        "label": "回文递归",
+        "pdf": 198,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": {
+      "id": "go.e13",
+      "title": "递归折半",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    fmt.Println(fact(n))\n}\n\nfunc fact(n int) int {\n    if n == 0 {\n        return 1\n    }\n    return n * fact(n - 1)\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "0",
+          "stdout": "1\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "1",
+          "stdout": "1\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "3",
+          "stdout": "6\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "5",
+          "stdout": "120\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "5.6.5",
+    "id": "go-ms-5-6-5",
+    "sourceId": "ms-cn-2013/5.6.5",
+    "parent": "go-ms-5-6",
+    "title": "运行时选择函数",
+    "mode": "讲解",
+    "order": 83,
+    "prerequisite": {
+      "lesson": "go-ms-5-6",
+      "topic": "自定义函数"
+    },
+    "goal": "区别查表选择现成函数与构造新函数",
+    "explanation": "把函数当作值，可以在运行时决定下一步做什么。已知的一组处理器适合放入查找表，处理规则还要携带新参数时则可由工厂创建函数。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "已有 zip 和 tar 两个清单函数，另有按用户选择决定是否忽略大小写的比较器。",
+      "result": "前者只需查后缀，后者可以把开关保存在新函数的环境中。"
+    },
+    "misconception": "把变化的开关藏进全局变量，会让两份本应独立的配置互相影响。",
+    "activity": {
+      "kind": "observe",
+      "task": "已有 zip 和 tar 两个清单函数，另有按用户选择决定是否忽略大小写的比较器。",
+      "answer": "前者只需查后缀，后者可以把开关保存在新函数的环境中。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先问处理规则是否已经全部准备好。",
+      "再看是否有必须为这次调用保留的设置。",
+      "前者只需查后缀，后者可以把开关保存在新函数的环境中。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6.5.1",
+    "id": "go-ms-5-6-5-1",
+    "sourceId": "ms-cn-2013/5.6.5.1",
+    "parent": "go-ms-5-6-5",
+    "title": "使用映射和函数引用来制造分支",
+    "mode": "阅读自检",
+    "order": 84,
+    "prerequisite": {
+      "lesson": "go-ms-5-6-5",
+      "topic": "运行时选择函数"
+    },
+    "goal": "为函数表设计未知后缀的处理流程",
+    "explanation": "用后缀作键、函数作值，可以将识别文件和处理内容分离。查表之后先确认键存在并且函数可调用，再把文件交给它。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "表中只有 zip 和 tar，文件名为 note.txt。",
+      "result": "查找 txt 没有命中，应给出格式未支持的结果，不能调用空函数。"
+    },
+    "misconception": "直接给缺失键的结果加调用括号会触发 panic。",
+    "activity": {
+      "kind": "explain",
+      "task": "未知文件后缀查出的函数能直接调用吗",
+      "answer": "缺键得 nil，先校验是否存在",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-6-5-1.read"
+    },
+    "hints": [
+      "从文件名取出最后一个后缀。",
+      "列出查找结果和存在标志，再决定是否调用。",
+      "查找 txt 没有命中，应给出格式未支持的结果，不能调用空函数。"
+    ],
+    "originItems": [
+      {
+        "id": "5.6.5.1-E1",
+        "label": "映射选择归档函数",
+        "pdf": 199,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6.5.2",
+    "id": "go-ms-5-6-5-2",
+    "sourceId": "ms-cn-2013/5.6.5.2",
+    "parent": "go-ms-5-6-5",
+    "title": "动态函数的创建",
+    "mode": "阅读自检",
+    "order": 85,
+    "prerequisite": {
+      "lesson": "go-ms-5-6-3",
+      "topic": "闭包"
+    },
+    "goal": "区分每次新建的局部环境和外部共享状态",
+    "explanation": "函数工厂每调用一次就建立一份局部环境。例如创建回文检查器时，可以让一份保留空格，另一份在比较前去掉空格。两个函数共用代码，却各自保存设置。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "两次调用计数器工厂，各从零开始。按甲、甲、乙、甲的次序调用，每次返回加一后的数。",
+      "result": "结果是 1、2、1、3。乙第一次运行时，甲已经记到 2，乙仍从 0 起步。"
+    },
+    "misconception": "若把计数格移到工厂外面，两次创建才可能指向同一个格子。",
+    "activity": {
+      "kind": "explain",
+      "task": "两个工厂调用各自保存的计数器必然共用吗",
+      "answer": "局部环境通常独立，捕获外部共享变量另论",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-6-5-2.read"
+    },
+    "hints": [
+      "为甲、乙各画一个环境。",
+      "每次只改被调用者连着的计数格。",
+      "结果是 1、2、1、3。乙第一次运行时，甲已经记到 2，乙仍从 0 起步。"
+    ],
+    "originItems": [
+      {
+        "id": "5.6.5.2-E1",
+        "label": "动态回文判断",
+        "pdf": 200,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6.6",
+    "id": "go-ms-5-6-6",
+    "sourceId": "ms-cn-2013/5.6.6",
+    "parent": "go-ms-5-6",
+    "title": "泛型函数",
+    "mode": "阅读自检",
+    "order": 86,
+    "prerequisite": {
+      "lesson": "go-ms-5-6",
+      "topic": "自定义函数"
+    },
+    "goal": "比较接口技巧与类型参数的检查位置",
+    "explanation": "原书用接口和运行时检查讨论多种类型共用的查找与最小值算法。Go 1.18 起还可声明类型参数，用约束限定哪些操作可用于传入的类型。两种写法的检查时机有差别。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "分别在整数 2、10 和文本“2”“10”里找最小项。",
+      "result": "整数最小为 2，字典序最小为“10”。通用算法需要明确比较规则。"
+    },
+    "misconception": "允许接收任意接口值并不自动意味着能对两值做小于比较。",
+    "activity": {
+      "kind": "explain",
+      "task": "书中的接口方案就是类型参数语法吗",
+      "answer": "按旧书语境讲接口和运行时检查，对比 Go 1.18 起类型参数",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-6-6.read"
+    },
+    "hints": [
+      "先确定两组各用哪种顺序。",
+      "把比较操作交给明确的比较函数或满足相应约束的类型。",
+      "整数最小为 2，字典序最小为“10”。通用算法需要明确比较规则。"
+    ],
+    "originItems": [
+      {
+        "id": "5.6.6-E1",
+        "label": "Minimum 与通用查找",
+        "pdf": 201,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6.7",
+    "id": "go-ms-5-6-7",
+    "sourceId": "ms-cn-2013/5.6.7",
+    "parent": "go-ms-5-6",
+    "title": "高阶函数",
+    "mode": "讲解",
+    "order": 87,
+    "prerequisite": {
+      "lesson": "go-ms-5-6",
+      "topic": "自定义函数"
+    },
+    "goal": "说明行为如何作为实参、结果或缓存策略",
+    "explanation": "高阶函数接收行为或返回行为。遍历流程可保持不变，调用者把判断条件换掉，就能从同一批数据取得不同结果。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "对 2、5、8 使用大于 4 的判断。分别找第一个满足位置和保留全部满足项。",
+      "result": "第一个位置是下标 1，过滤结果为 [5,8]。前者可提前停，后者必须看到最后。"
+    },
+    "misconception": "把第一次命中的下标当成命中总数，会漏掉后面的 8。",
+    "activity": {
+      "kind": "observe",
+      "task": "对 2、5、8 使用大于 4 的判断。分别找第一个满足位置和保留全部满足项。",
+      "answer": "第一个位置是下标 1，过滤结果为 [5,8]。前者可提前停，后者必须看到最后。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "写下判断函数每次返回的真假。",
+      "区分只需一次命中与需要完整结果的调用。",
+      "第一个位置是下标 1，过滤结果为 [5,8]。前者可提前停，后者必须看到最后。"
+    ],
+    "originItems": [
+      {
+        "id": "5.6.7-E1",
+        "label": "索引及过滤",
+        "pdf": 206,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.6.7.u1",
+    "id": "go-ms-5-6-7-u1",
+    "sourceId": "ms-cn-2013/5.6.7.u1",
+    "parent": "go-ms-5-6-7",
+    "title": "纯记忆函数",
+    "mode": "阅读自检",
+    "order": 88,
+    "prerequisite": {
+      "lesson": "go-ms-5-6-4",
+      "topic": "递归函数"
+    },
+    "goal": "判断缓存键是否囊括计算需要的信息",
+    "explanation": "记忆化把已经求出的结果连同输入保存。下次输入相同就能直接查表，前提是结果由这些输入决定。缓存键若漏掉隐藏依赖，命中反而会给出过期答案。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "上午查询编号 7 的剩余分钟数是 30，十分钟后再查一次。",
+      "result": "若截止时间没变，第二次应为 20。只按编号命中旧值会错误地返回 30。"
+    },
+    "misconception": "读时钟、外部配置或可变状态的函数未必能用一个显式参数作键。",
+    "activity": {
+      "kind": "explain",
+      "task": "能用只有一个实参的缓存复用依赖时钟的结果吗",
+      "answer": "同输入结果可能变化，缓存丢失依赖",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-6-7-u1.read"
+    },
+    "hints": [
+      "列出两次调用之间改变的量。",
+      "检查缓存键是否包含影响返回值的全部条件。",
+      "若截止时间没变，第二次应为 20。只按编号命中旧值会错误地返回 30。"
+    ],
+    "originItems": [
+      {
+        "id": "5.6.7.u1-E1",
+        "label": "记忆化",
+        "pdf": 208,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.7",
+    "id": "go-ms-5-7",
+    "sourceId": "ms-cn-2013/5.7",
+    "parent": "go-ms-5",
+    "title": "例子：缩进排序",
+    "mode": "阅读自检",
+    "order": 89,
+    "prerequisite": {
+      "lesson": "go-ms-4-2-4",
+      "topic": "排序和搜索切片"
+    },
+    "goal": "对同级行排序并保留原先的父子关系",
+    "explanation": "缩进表达从属关系。先把每行挂到最近的上一级节点，再在每组兄弟之间排序。输出时让父项带着整个子树一起移动。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "原次序为 B、缩进的 a、A、缩进的 z。把顶层按字母序排列。",
+      "result": "应为 A、缩进的 z、B、缩进的 a。a 仍属于 B。"
+    },
+    "misconception": "把所有行去掉缩进后统一排序，字母顺序正确也可能把孩子换错家。",
+    "activity": {
+      "kind": "explain",
+      "task": "整表按字典序排列能保留所有父子行吗",
+      "answer": "对子树整体移动，只比较同级元素",
+      "reveal": "afterAttempt",
+      "id": "go-ms-5-7.read"
+    },
+    "hints": [
+      "先在每个子项后标注父项。",
+      "只交换两个顶层组，再检查父项标记。",
+      "应为 A、缩进的 z、B、缩进的 a。a 仍属于 B。"
+    ],
+    "originItems": [
+      {
+        "id": "5.7-E1",
+        "label": "indent_sort · 层级排序",
+        "pdf": 210,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "用调用图或伪步骤自查，未标记的完整语言特性只供阅读。"
+  },
+  {
+    "key": "5.8",
+    "id": "go-ms-5-8",
+    "sourceId": "ms-cn-2013/5.8",
+    "parent": "go-ms-5",
+    "title": "练习",
+    "mode": "执行示例+独立判题",
+    "order": 90,
+    "prerequisite": {
+      "lesson": "go-ms-5-6-1-1",
+      "topic": "将函数调用作为函数的参数"
+    },
+    "goal": "输入三圈整数秒数及目标，输出完成圈数、最短秒数、严格达标圈数。",
+    "explanation": "先拆解原书四题。列出 tar.bz2 内容要先解压再读归档头。非递归回文用左右下标相向移动。公共字符串前缀逐字符比较，公共路径则要比较完整路径分量。把这些题中保留中间结果的办法迁移到圈速统计。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "纸上检查 abba 和两条路径 /run/a、/run/ab。然后给作品输入 59、60、61 和目标 60，逐轮记录最短时间及达标数。",
+      "result": "回文两对都相等。两条路径共同目录是 /run，文字前缀却能延伸到 a。作品第一圈后最短为 59，后两圈未刷新，最终输出 3 59 1。"
+    },
+    "misconception": "最短时间若从 0 开始，正秒数都无法刷新它。示例只返回达标数，独立作品还要输出总圈数和最短时间。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q14",
+      "profile": "go-ms-5-8.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "先从第一圈取得最短值，计数另从零开始。",
+      "遍历时分别问是否刷新最短、是否严格达标。最后把两项交回调用者。",
+      "最短值可以从 xs[0] 开始。更新最短值与达标计数要用两个独立判断，同一圈可能两项都符合。"
+    ],
+    "originItems": [
+      {
+        "id": "5.8-Q1",
+        "label": "归档清单增加 tar.bz2",
+        "pdf": 215,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "5.8-Q2",
+        "label": "非递归回文",
+        "pdf": 215,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "5.8-Q3",
+        "label": "公共字符串前缀",
+        "pdf": 215,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "5.8-Q4",
+        "label": "公共路径前缀",
+        "pdf": 215,
+        "kind": "bookExercise",
+        "execution": "reading"
+      }
+    ],
+    "example": {
+      "id": "go.e14",
+      "title": "操场圈速记录器",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var a int\n    fmt.Scan(&a)\n    var b int\n    fmt.Scan(&b)\n    var c int\n    fmt.Scan(&c)\n    var t int\n    fmt.Scan(&t)\n    xs := [3]int{a, b, c}\n    fmt.Println(fast(xs, t))\n}\n\nfunc fast(xs [3]int, target int) int {\n    n := 0\n    for i := 0; i < len(xs); i++ {\n        if xs[i] < target {\n            n++\n        }\n    }\n    return n\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "59 60 61 60",
+          "stdout": "1\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "1 2 3 9",
+          "stdout": "3\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "10 10 10 10",
+          "stdout": "0\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "9 15 12 14",
+          "stdout": "2\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。",
+    "sections": [
+      {
+        "kind": "bookReview",
+        "title": "原书四项练习",
+        "items": [
+          {
+            "id": "5.8-Q1",
+            "label": "归档清单增加 tar.bz2",
+            "pdf": 215,
+            "kind": "bookExercise",
+            "execution": "reading"
+          },
+          {
+            "id": "5.8-Q2",
+            "label": "非递归回文",
+            "pdf": 215,
+            "kind": "bookExercise",
+            "execution": "reading"
+          },
+          {
+            "id": "5.8-Q3",
+            "label": "公共字符串前缀",
+            "pdf": 215,
+            "kind": "bookExercise",
+            "execution": "reading"
+          },
+          {
+            "id": "5.8-Q4",
+            "label": "公共路径前缀",
+            "pdf": 215,
+            "kind": "bookExercise",
+            "execution": "reading"
+          }
+        ]
+      },
+      {
+        "kind": "extension",
+        "title": "操场圈速记录器",
+        "path": 3
+      }
+    ]
+  }
+]

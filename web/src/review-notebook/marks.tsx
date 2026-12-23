@@ -23,7 +23,8 @@ export class KnowledgeMarksController {
   };
   private listeners = new Set<() => void>();
   private generation: string | undefined;
-  private pending: { context: EditorHistoryContext; command: KnowledgeMarkCommand } | undefined;
+  private pending:
+    { context: EditorHistoryContext; command: KnowledgeMarkCommand; reread?: boolean } | undefined;
   private serial = 0;
   constructor(private service: ReturnType<typeof createLearningService>) {}
   getSnapshot = () => this.state;
@@ -37,9 +38,21 @@ export class KnowledgeMarksController {
     this.state = { ...this.state, ...patch };
     for (const f of this.listeners) f();
   }
-  async reload() {
+  async reload(explicit = false) {
     const context = this.service.editorHistoryContext(),
-      ticket = ++this.serial;
+      generation = context?.generation;
+    // A successful write refreshes the archive before returning its own
+    // receipt. Only that receipt can settle this command. A changed generation
+    // must still invalidate the pending write immediately.
+    if (generation === this.generation && this.pending && this.state.status === 'saving') {
+      // The refresh may also carry a peer's edit to another lesson. Coalesce
+      // notifications into one reread after this command has been acknowledged.
+      this.pending.reread = true;
+      return;
+    }
+    if (!explicit && generation === this.generation && this.state.error === 'S_REVISION_CONFLICT')
+      return;
+    const ticket = ++this.serial;
     if (context?.generation !== this.generation) {
       this.generation = context?.generation;
       this.pending = undefined;
@@ -111,18 +124,22 @@ export class KnowledgeMarksController {
   }
   async retry() {
     const pending = this.pending;
-    if (!pending) return;
+    if (!pending || this.state.status === 'saving') return;
+    ++this.serial;
     this.publish({ status: 'saving', pending: 1, error: '' });
     try {
       const rows = await this.service.saveKnowledgeMark(pending.context, pending.command);
       if (this.pending === pending && this.generation === pending.context.generation) {
+        ++this.serial;
         this.pending = undefined;
         this.publish({ rows, status: 'ready', pending: 0, error: '' });
+        if (pending.reread) await this.reload();
       }
     } catch (error) {
       if (this.pending !== pending) return;
       const code = storageError(error).code;
       if (['S_GENERATION_STALE', 'S_REVISION_CONFLICT', 'S_CONTENT_INCOMPATIBLE'].includes(code)) {
+        ++this.serial;
         this.pending = undefined;
         this.publish({ pending: 0, status: 'failed', error: code });
       } else this.publish({ status: 'unsaved', pending: 1, error: code });
@@ -158,16 +175,17 @@ export function KnowledgeMarksStatus() {
         <p role="status">
           {state.status === 'saving'
             ? '正在保存陌生标记……'
-            : `陌生标记尚未保存或无法确认（${state.error}）。已有记录保留。`}
+            : state.error === 'S_REVISION_CONFLICT'
+              ? '另一页面已更新这个标记。本次修改未保存，请重新读取陌生标记后再决定是否修改。（S_REVISION_CONFLICT）'
+              : `陌生标记尚未保存或无法确认（${state.error}）。已有记录保留。`}
         </p>
       )}
-      {state.pending > 0 && (
+      {state.pending > 0 && state.status !== 'saving' && (
         <>
           <p>有1条标记操作尚未保存，刷新会丢失；未保存标记不计入列表。</p>
           <button
             type="button"
             className="button button-secondary"
-            disabled={state.status === 'saving'}
             onClick={() => void controller.retry()}
           >
             重试陌生标记
@@ -178,7 +196,7 @@ export function KnowledgeMarksStatus() {
         <button
           type="button"
           className="button button-secondary"
-          onClick={() => void controller.reload()}
+          onClick={() => void controller.reload(true)}
         >
           重新读取陌生标记
         </button>

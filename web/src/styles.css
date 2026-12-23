@@ -90,6 +90,20 @@ svg {
   color: var(--text-tone, #183e2f);
   background: var(--surface-tone, #dcebb3);
 }
+textarea:is(.cs-code, .go-code, .kotlin-code)::selection {
+  color: #fff;
+  background-color: #1755b3;
+}
+:root[data-theme='dark'] textarea:is(.cs-code, .go-code, .kotlin-code)::selection {
+  color: #0b2138;
+  background-color: #99cbff;
+}
+@media (forced-colors: active) {
+  :root[data-theme] textarea:is(.cs-code, .go-code, .kotlin-code)::selection {
+    color: HighlightText;
+    background-color: Highlight;
+  }
+}
 .screen-reader-only {
   position: absolute;
   width: 1px;
@@ -268,9 +282,24 @@ svg {
   padding: 30px 36px 48px;
   margin: 0 auto;
 }
-:is(.course-frame, .python-screen, .mysql-screen, .page-loading--course, .page-loading--workbench) {
+:is(
+  .course-frame,
+  .python-screen,
+  .mysql-screen,
+  .cs-page,
+  .go-page,
+  .kotlin-page,
+  .page-loading--course,
+  .page-loading--workbench
+) {
   max-inline-size: 79rem;
   margin-inline: auto;
+}
+.course-frame.bug-workbench {
+  max-inline-size: none;
+}
+button[aria-disabled='true'][aria-busy='true'] {
+  cursor: wait;
 }
 .page-heading {
   margin-bottom: 27px;

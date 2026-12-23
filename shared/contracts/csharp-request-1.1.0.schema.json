@@ -1,0 +1,133 @@
+{
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1.0.0"
+        },
+        "edition": {
+          "const": "9"
+        },
+        "language": {
+          "const": "csharp"
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"
+        },
+        "sourceRevision": {
+          "type": "string",
+          "pattern": "^[ -~]{1,96}$"
+        },
+        "source": {
+          "type": "string"
+        },
+        "operation": {
+          "const": "execute"
+        },
+        "input": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "edition",
+        "language",
+        "runId",
+        "sourceRevision",
+        "source",
+        "operation",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1.0.0"
+        },
+        "edition": {
+          "const": "9"
+        },
+        "language": {
+          "const": "csharp"
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"
+        },
+        "sourceRevision": {
+          "type": "string",
+          "pattern": "^[ -~]{1,96}$"
+        },
+        "source": {
+          "type": "string"
+        },
+        "operation": {
+          "const": "analyze"
+        }
+      },
+      "required": [
+        "version",
+        "edition",
+        "language",
+        "runId",
+        "sourceRevision",
+        "source",
+        "operation"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "1.0.0"
+        },
+        "edition": {
+          "const": "9"
+        },
+        "language": {
+          "const": "csharp"
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"
+        },
+        "sourceRevision": {
+          "type": "string",
+          "pattern": "^[ -~]{1,96}$"
+        },
+        "source": {
+          "type": "string"
+        },
+        "operation": {
+          "const": "judge"
+        },
+        "profile": {
+          "type": "string",
+          "pattern": "^csharp\\.exercise\\.j(0[1-9]|1[0-2])$"
+        },
+        "reviewCase": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "version",
+        "edition",
+        "language",
+        "runId",
+        "sourceRevision",
+        "source",
+        "operation",
+        "profile",
+        "reviewCase"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

@@ -30,6 +30,8 @@ export const isLocalWorkFile = (path) =>
   /^(?:\.agents|\.codex|\.taste-skill|\.tools|\.artifacts|项目文档|参考教材|node_modules|target|test-results|playwright-report|c\+\+ 资源)\//.test(
     path,
   ) ||
+  /^tests\/(?:browser|unit)\//.test(path) ||
+  /^tests\/[^/]+\.(?:config\.ts|mjs)$/.test(path) ||
   /(?:^|\/)(?:AGENTS|SKILL)\.md$/.test(path) ||
   /^(?:skills-lock\.json|项目守则\.md)$/.test(path) ||
   /\.(?:pdf|log|tmp|bak|tsbuildinfo)$/i.test(path) ||

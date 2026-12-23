@@ -137,20 +137,6 @@
   max-width: 28rem;
   min-width: 8rem;
 }
-.mysql-tree {
-  list-style: none;
-  margin: 0.4rem 0 0;
-  padding-inline-start: 1rem;
-}
-.mysql-sheet > .mysql-tree {
-  padding-inline-start: 0;
-}
-.mysql-tree li {
-  padding-block: 0.3rem;
-}
-.mysql-tree summary {
-  padding-block: 0.25rem;
-}
 .mysql-search {
   display: flex;
   flex-wrap: wrap;
@@ -567,5 +553,29 @@
   .mysql-reviews li {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
+  }
+}
+
+.mysql-screen .studio-work .python-task .mysql-table-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mysql-screen .studio-work .python-task .mysql-sheet {
+  padding: 0.55rem;
+  margin-top: 0.65rem;
+}
+.mysql-screen .studio-work .mysql-replay {
+  display: grid;
+  min-width: 0;
+  gap: 0.7rem;
+}
+.mysql-screen .studio-work .mysql-jump {
+  display: none;
+}
+@media (max-width: 800px) {
+  .mysql-screen .studio-work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mysql-screen .studio-work .mysql-jump {
+    display: inline-flex;
   }
 }

@@ -1,3 +1,4 @@
+import { supportsCourse } from './course-versions';
 import {
   assertActiveCourseMeta as assertEarlier,
   assertCppMeta,
@@ -70,7 +71,7 @@ export function assertActiveCourseMeta(
 }
 
 export function queueRustStores(db: IDBDatabase, tx: IDBTransaction, meta: CppMeta) {
-  if (![RUST_DB_VERSION, 15].includes(db.version) || tx.mode !== 'versionchange')
+  if (!supportsCourse(db.version, RUST_DB_VERSION) || tx.mode !== 'versionchange')
     throw new StorageError('S_MIGRATION_UNSUPPORTED');
   const next = toRustMeta(meta);
   for (const name of RUST_STORES) db.createObjectStore(name);

@@ -2,7 +2,7 @@
 export const cppCourseRelease = {
   file: 'manifest-1.0.0.json',
   bytes: 93953,
-  sha256: '5e331f7fd31d5fcfae398bcd4dd214d385e17104a93cc7021f499d0a0a7f05d2',
+  sha256: 'e4dda571fa09b5c52ff165db82d05a94ad6fafd9cd05dae51335b2ebfe077ea4',
 } as const;
 export const cppLessonIds = [
   'cpp.book.1-1-1',

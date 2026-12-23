@@ -1,3 +1,4 @@
+import { mergeEvidence, recordKey, type EvidenceEvent } from './evidence';
 import type { C6Response } from '../engine/c6-types';
 import type { LearningReceiptSummary } from '../learning/types';
 import type { C6LearningCommand } from './model';
@@ -144,14 +145,30 @@ export class C6LearningSession {
       this.check(context.epoch, command.generation);
       if (context.fact) this.authority.read(context.fact);
       this.hooks.saving();
-      const current = await this.hooks.storage().readC6Course();
-      const result = await this.hooks
-        .storage()
-        .commitC6Course(command.generation, current.snapshot.meta.revision, (state) => {
-          this.check(context.epoch, command.generation);
-          if (context.fact) this.authority.read(context.fact);
-          return prepareC6Event(state, command, this.index, context.attempt, this.hooks.rewards);
-        });
+      let result: SaveResult;
+      for (let attempt = 0; ; attempt++) {
+        const current = await this.hooks.storage().readC6Course();
+        this.check(context.epoch, command.generation);
+        if (context.fact) this.authority.read(context.fact);
+        try {
+          result = await this.hooks
+            .storage()
+            .commitC6Course(command.generation, current.snapshot.meta.revision, (state) => {
+              this.check(context.epoch, command.generation);
+              if (context.fact) this.authority.read(context.fact);
+              return prepareC6Event(
+                state,
+                command,
+                this.index,
+                context.attempt,
+                this.hooks.rewards,
+              );
+            });
+          break;
+        } catch (error) {
+          if (attempt >= 5 || storageError(error).code !== 'S_REVISION_CONFLICT') throw error;
+        }
+      }
       this.pending.delete(command);
       return await this.hooks.saved(result, command.generation, context.epoch);
     } catch (error) {
@@ -169,6 +186,51 @@ export class C6LearningSession {
   retry = async () => {
     for (const command of this.pending.keys()) await this.hooks.run(() => this.commit(command));
   };
+  recordActivity = (event: EvidenceEvent, epoch: number, current: () => boolean) =>
+    this.hooks.run(async () => {
+      const generation = this.check(epoch).meta.generation;
+      for (let i = 0; ; i++) {
+        const before = await this.hooks.storage().readC6Course();
+        this.check(epoch, generation);
+        try {
+          const result = await this.hooks
+            .storage()
+            .commitC6Course(generation, before.snapshot.meta.revision, (state) => {
+              this.check(epoch, generation);
+              const prior = state.rows.drafts.find((d) => d.documentId === recordKey);
+              if (!current() || (prior && !prior.evidence)) throw new StorageError('S_ABORTED');
+              const at = this.hooks.clock();
+              const evidence = mergeEvidence(
+                state.rows.drafts,
+                event,
+                at,
+                localDateAt(at, state.snapshot.meta.timeZone),
+                generation,
+              );
+              return {
+                operations: [],
+                draft: {
+                  documentId: recordKey,
+                  draftVersion: '2.2.0',
+                  generation,
+                  revision: state.snapshot.meta.revision + 1,
+                  updatedAt: at,
+                  nodeRef: { id: 'node.c6.s7.1', version: '2.0.0' },
+                  exerciseRef: null,
+                  sourceRevision: crypto.randomUUID(),
+                  source: '',
+                  input: '',
+                  evidence,
+                },
+              };
+            });
+          return this.hooks.saved(result, generation, epoch);
+        } catch (error) {
+          if (i >= 3 || !current() || storageError(error).code !== 'S_REVISION_CONFLICT')
+            throw error;
+        }
+      }
+    });
   saveDraft = (
     draft: Omit<C6CourseDraft, 'draftVersion' | 'generation' | 'revision' | 'updatedAt'>,
     expectedDocumentRevision: number,
@@ -185,13 +247,14 @@ export class C6LearningSession {
           .commitC6Course(generation, current.snapshot.meta.revision, (state) => {
             this.check(epoch, generation);
             const previous = state.rows.drafts.find((d) => d.documentId === draft.documentId);
+            if (previous?.evidence || draft.evidence) throw new StorageError('S_RECORD_INVALID');
             if ((previous?.revision ?? 0) !== expectedDocumentRevision)
               throw new StorageError('S_REVISION_CONFLICT');
             return {
               operations: [],
               draft: {
                 ...draft,
-                draftVersion: '2.0.0',
+                draftVersion: draft.project ? '2.1.0' : '2.0.0',
                 generation,
                 revision: state.snapshot.meta.revision + 1,
                 updatedAt: this.hooks.clock(),
@@ -214,8 +277,9 @@ export class C6LearningSession {
         .commitC6Course(generation, current.snapshot.meta.revision, (state) => {
           this.check(epoch, generation);
           if (
+            state.rows.drafts.some((d) => d.documentId === documentId && d.evidence) ||
             state.rows.drafts.find((d) => d.documentId === documentId)?.revision !==
-            expectedDocumentRevision
+              expectedDocumentRevision
           )
             throw new StorageError('S_REVISION_CONFLICT');
           return { operations: [], deleteDraftId: documentId };

@@ -1,3 +1,4 @@
+import { EvidencePanel } from './EvidencePanel';
 import { Link } from 'react-router';
 import { PageHeading } from '../components/Ui';
 import { LearningSaveStatus, useLearning } from '../learning/react';
@@ -42,6 +43,7 @@ function Notebook() {
           整理学习笔记
         </Link>
       </div>
+      <EvidencePanel mistake={mistakes?.find((m) => !m.repaired)?.id} />
       <section className="course-next" aria-label="按语言查看复盘">
         <div>
           <h2>各语言判题复盘</h2>
@@ -57,12 +59,12 @@ function Notebook() {
         </nav>
       </section>
       <section className="c6-section">
-        <h2>错题记录{mistakes ? ` · ${mistakes.length} 题` : ''}</h2>
+        <h2>教材练习错题记录{mistakes ? ` · ${mistakes.length} 题` : ''}</h2>
         {!mistakes ? (
           <p>学习记录暂不能确认，请恢复本地档案。</p>
         ) : !mistakes.length ? (
           <p>
-            暂无已保存的错题。
+            暂无已保存的教材练习错题。
             <Link className="text-link" to="/practice">
               去做一道练习 →
             </Link>

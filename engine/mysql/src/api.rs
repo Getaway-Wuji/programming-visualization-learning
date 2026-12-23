@@ -75,6 +75,8 @@ struct Judgement {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Response<'a> {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    boundary: Option<Replay>,
     build_id: &'a str,
     diagnostic: Option<Fault>,
     dialect: &'static str,
@@ -201,6 +203,70 @@ fn same_database(actual: &model::Database, expected: &ExpectedDatabase) -> bool 
     b.sort_by(|a, b| a.0.cmp(&b.0));
     a == b
 }
+// A rollback hides intermediate rows from the final SELECT. Match the
+// actual update inside the same transaction against the companion UPDATE
+// exercise. A commit invalidates the witness even if another rollback follows.
+fn rolled_back_target(trace: &Trace, expected: &ExpectedDatabase) -> bool {
+    use runtime::Component;
+    let mut reached = false;
+    for step in &trace.steps {
+        match step.event {
+            "begin" | "commit" => reached = false,
+            "rollback" if reached => return true,
+            "update" => {
+                reached |= step.changes.iter().any(|change| {
+                    matches!((&change.before, &change.after),
+                        (Component::Session(before), Component::Session(after))
+                        if before.transaction.active && after.transaction.active
+                        && before.database != after.database
+                        && same_database(&after.database, expected))
+                });
+            }
+            _ => {}
+        }
+    }
+    false
+}
+
+fn case_reason(run: &Run, case: &Case, update: Option<&Case>) -> &'static str {
+    if let Some(fault) = &run.fault {
+        return if fault.status() == "limited" {
+            "limited"
+        } else {
+            "program-error"
+        };
+    }
+    if !same_result(
+        &run.state.result,
+        &case.expected_result,
+        case.ordered,
+        case.check_column_names,
+    ) {
+        return "wrong-result";
+    }
+    if !same_database(&run.state.session.database, &case.expected_database)
+        || run.state.session.transaction.active != case.expected_transaction_active
+    {
+        return "wrong-database";
+    }
+    let needs = |goal| case.required_features.iter().any(|f| f == goal);
+    if case
+        .required_features
+        .iter()
+        .any(|f| !run.features.contains(f))
+        || (needs("transaction-write")
+            && needs("rollback")
+            && (!run.rolled_back_write
+                || !update.is_some_and(|target| {
+                    target.session == case.session
+                        && rolled_back_target(&run.trace, &target.expected_database)
+                })))
+    {
+        return "goal-unmet";
+    }
+    "passed"
+}
+
 /// Execute the current request source. Fixed profiles supply inputs and comparisons only.
 pub fn execute(bytes: &[u8], build_id: &str, meter: &mut Meter) -> Result<Vec<u8>, &'static str> {
     if build_id.len() != 64
@@ -261,6 +327,8 @@ pub fn execute(bytes: &[u8], build_id: &str, meter: &mut Meter) -> Result<Vec<u8
     let mut usage = Usage::default();
     let mut initial = None;
     let mut profile = None;
+    let mut update_targets = None;
+    let mut boundary = None;
     let mut review = 0;
     if op == "execute" {
         if !session_shape(&decoded["session"]) {
@@ -282,10 +350,18 @@ pub fn execute(bytes: &[u8], build_id: &str, meter: &mut Meter) -> Result<Vec<u8
             .filter(|i| *i < 4)
             .ok_or("E_REQUEST_INVALID")? as usize;
         let id = text(&decoded, "profile")?;
-        let set: Profiles = serde_json::from_str(include_str!(
+        let mut set: Profiles = serde_json::from_str(include_str!(
             "../../../shared/contracts/mysql-profiles-1.0.0.json"
         ))
         .map_err(|_| "E_PROFILE_UNKNOWN")?;
+        if id == "mysql.exercise.transaction" {
+            let index = set
+                .profiles
+                .iter()
+                .position(|p| p.id == "mysql.exercise.update")
+                .ok_or("E_PROFILE_UNKNOWN")?;
+            update_targets = Some(set.profiles.swap_remove(index).cases);
+        }
         profile = Some(
             set.profiles
                 .into_iter()
@@ -318,41 +394,16 @@ pub fn execute(bytes: &[u8], build_id: &str, meter: &mut Meter) -> Result<Vec<u8
                     usage.database_bytes = usage
                         .database_bytes
                         .max(model::session(&case.session).map_err(|_| "E_PROFILE_UNKNOWN")?);
-                    let run = runtime::run(&program, case.session, meter, &mut usage);
+                    let run = runtime::run(&program, case.session.clone(), meter, &mut usage);
                     if run.fault.as_ref().is_some_and(|e| e.code == "E_CANCELLED") {
                         return Err("E_CANCELLED");
                     }
                     let cs = run.fault.as_ref().map_or("completed", Fault::status);
-                    let reason = if cs == "limited" {
-                        "limited"
-                    } else if cs == "error" {
-                        "program-error"
-                    } else if !same_result(
-                        &run.state.result,
-                        &case.expected_result,
-                        case.ordered,
-                        case.check_column_names,
-                    ) {
-                        "wrong-result"
-                    } else if !same_database(&run.state.session.database, &case.expected_database)
-                        || run.state.session.transaction.active != case.expected_transaction_active
-                    {
-                        "wrong-database"
-                    } else if case
-                        .required_features
-                        .iter()
-                        .any(|f| !run.features.contains(f))
-                        || (case
-                            .required_features
-                            .iter()
-                            .any(|f| f == "transaction-write")
-                            && case.required_features.iter().any(|f| f == "rollback")
-                            && !run.rolled_back_write)
-                    {
-                        "goal-unmet"
-                    } else {
-                        "passed"
-                    };
+                    let reason = case_reason(
+                        &run,
+                        &case,
+                        update_targets.as_ref().and_then(|cases| cases.get(index)),
+                    );
                     let passed = reason == "passed";
                     all &= passed;
                     cases.push(CaseResult {
@@ -375,6 +426,40 @@ pub fn execute(bytes: &[u8], build_id: &str, meter: &mut Meter) -> Result<Vec<u8
                     }
                 }
                 let complete = !interrupted && cases.len() == 4;
+                // The original first database has no score of exactly 70.
+                // A second, isolated session shares all aggregate judge limits.
+                if complete
+                    && all
+                    && matches!(
+                        profile.id.as_str(),
+                        "mysql.exercise.filter"
+                            | "mysql.exercise.update"
+                            | "mysql.exercise.transaction"
+                    )
+                {
+                    let paired: std::collections::BTreeMap<String, Case> = serde_json::from_str(
+                        include_str!("../../../shared/contracts/mysql-boundary-1.0.0.json"),
+                    )
+                    .map_err(|_| "E_PROFILE_UNKNOWN")?;
+                    let case = paired.get(&profile.id).ok_or("E_PROFILE_UNKNOWN")?;
+                    usage.database_bytes = usage
+                        .database_bytes
+                        .max(model::session(&case.session).map_err(|_| "E_PROFILE_UNKNOWN")?);
+                    let run = runtime::run(&program, case.session.clone(), meter, &mut usage);
+                    if let Some(e) = &run.fault
+                        && (e.status() == "limited"
+                            || e.code == "E_CANCELLED"
+                            || e.code == "E_DEADLINE")
+                    {
+                        return Err(e.code);
+                    }
+                    if case_reason(&run, case, paired.get("mysql.exercise.update")) != "passed" {
+                        cases[0].reason = "goal-unmet";
+                        cases[0].passed = false;
+                        all = false;
+                    }
+                    boundary = Some(packet(run));
+                }
                 judgement = Some(Judgement {
                     cases,
                     complete,
@@ -388,6 +473,7 @@ pub fn execute(bytes: &[u8], build_id: &str, meter: &mut Meter) -> Result<Vec<u8
         return Err("E_CANCELLED");
     }
     let mut response = Response {
+        boundary,
         build_id,
         diagnostic,
         dialect: "8.0",

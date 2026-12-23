@@ -1,14 +1,13 @@
-import { useMemo, useState } from 'react';
+import { StudioLinks } from '../short-course/Studio';
+import { readingPosition } from '../learning/languages';
+import { BookCatalog } from '../course-ui/BookCatalog';
 import { Link, useParams } from 'react-router';
 import {
   CourseNav,
   CourseReturn,
   CourseLoadState,
-  CourseSearch,
-  CourseMode,
   CourseProgress,
   CourseNext,
-  CourseOpenLink,
 } from '../course-ui/CourseUi';
 import { useCardExpansion } from '../course-ui/card-expansion';
 import { ReadingEnd } from '../c6-learning/ReadingEnd';
@@ -17,12 +16,7 @@ import { bookTeachingBody } from '../content/book-teaching';
 import { useLearning } from '../learning/react';
 import { useJavaResource } from '../java/use-resource';
 import { isCppProgress, cppExercises } from './identities';
-import {
-  loadCppLesson,
-  loadCppManifest,
-  type CppCatalogEntry,
-  type CppManifest,
-} from './repository';
+import { loadCppLesson, loadCppManifest } from './repository';
 import '../python3/python.css';
 import './cpp.css';
 
@@ -58,144 +52,62 @@ export function CppText({ text }: { text: string }) {
   );
 }
 
-const runnableLessons = new Set(Object.values(cppExercises).map((profile) => profile.lesson));
-
-function BookCatalog({ index }: { index: CppManifest }) {
-  const { state } = useLearning();
-  const completed = new Set(
-    state.snapshot?.progress
-      .filter((row) => row.eventType === 'lesson.completed' && isCppProgress(row))
-      .map((row) => row.subjectRef.id),
-  );
-  const [query, setQuery] = useState('');
-  const term = query.trim().toLowerCase();
-  const byParent = useMemo(() => {
-    const map = new Map<string | null, CppCatalogEntry[]>();
-    for (const node of index.catalog) {
-      const siblings = map.get(node.parent) ?? [];
-      siblings.push(node);
-      map.set(node.parent, siblings);
-    }
-    return map;
-  }, [index]);
-  const rows = (parent: string | null) => (
-    <ul className="cpp-tree">
-      {byParent.get(parent)?.map((node) => (
-        <li key={node.id} data-card-expansion-source={node.leaf || undefined}>
-          {node.leaf ? (
-            <>
-              <CourseOpenLink to={lessonPath(node.id)}>
-                {node.number} {node.title}
-              </CourseOpenLink>
-              <CourseMode
-                runnable={runnableLessons.has(node.id)}
-                practice={runnableLessons.has(node.id)}
-                completed={completed.has(node.id)}
-              />
-            </>
-          ) : (
-            <details open={node.depth === 1 && node.order === 1 ? true : undefined}>
-              <summary>
-                {node.number} {node.title}
-              </summary>
-              <CourseOpenLink className="cpp-guide" to={lessonPath(node.id)}>
-                阅读导读
-              </CourseOpenLink>
-              {rows(node.id)}
-            </details>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-  const matches = term
-    ? index.catalog.filter((row) => (row.number + ' ' + row.title).toLowerCase().includes(term))
-    : [];
-  return (
-    <section className="cpp-sheet course-catalog-panel" aria-label="教材目录">
-      <h2>教材目录</h2>
-      <CourseSearch query={query} change={setQuery} />
-      {term ? (
-        matches.length ? (
-          <ul className="cpp-tree">
-            {matches.map((row) => (
-              <li key={row.id} data-card-expansion-source>
-                <CourseOpenLink to={lessonPath(row.id)}>
-                  {row.number} {row.title}
-                </CourseOpenLink>
-                {row.leaf && (
-                  <CourseMode
-                    runnable={runnableLessons.has(row.id)}
-                    practice={runnableLessons.has(row.id)}
-                    completed={completed.has(row.id)}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p role="status">没有匹配的小节。</p>
-        )
-      ) : (
-        rows(null)
-      )}
-    </section>
-  );
-}
-
 function Catalog() {
   const { state } = useLearning();
   const resource = useJavaResource(null, loadIndex);
-  const count =
-    state.snapshot?.progress.filter(
-      (row) => row.eventType === 'lesson.completed' && isCppProgress(row),
-    ).length ?? 0;
-  const index = resource.value;
+  const progress = state.snapshot?.progress.filter(isCppProgress) ?? [];
   const completed = new Set(
-    state.snapshot?.progress
-      .filter((row) => row.eventType === 'lesson.completed' && isCppProgress(row))
-      .map((row) => row.subjectRef.id),
+    progress.filter((row) => row.eventType === 'lesson.completed').map((row) => row.subjectRef.id),
   );
-  const next = index?.catalog.find((node) => node.leaf && !completed.has(node.id));
-  const first = index?.catalog.find((node) => node.leaf);
+  const index = resource.value;
+  const leaves = index?.catalog.filter((node) => node.leaf) ?? [];
+  const { next, firstUnread, started } = readingPosition(
+    leaves,
+    (node) => node.id,
+    completed,
+    progress,
+  );
+  const target = next ?? leaves[0];
   return (
     <>
-      <header className="cpp-title">
+      <header className="course-header">
         <div>
           <h1 tabIndex={-1}>C++ 课程</h1>
         </div>
-        <Link className="button" to="/cpp/workbench">
+        <Link className="button button-secondary" to="/cpp/workbench">
           打开工作台
         </Link>
       </header>
       {index ? (
         <>
           <CourseProgress
-            count={state.snapshot ? count : undefined}
+            count={state.snapshot ? completed.size : undefined}
             total={index.counts.leaves}
             label="C++ 阅读进度"
           />
-          {(next ?? first) && (
+          {target && (
             <CourseNext
-              title={(next ?? first!).title}
-              to={lessonPath((next ?? first)!.id)}
-              started={completed.size > 0}
+              title={target.title}
+              to={lessonPath(target.id)}
+              started={started}
+              fillFrom={
+                firstUnread && firstUnread !== next ? lessonPath(firstUnread.id) : undefined
+              }
               complete={!next}
             />
           )}
-          <div className="course-catalog-grid">
-            <BookCatalog index={index} />
-            <aside className="cpp-sheet course-catalog-panel" aria-label="C++ 课程练习">
-              <h2>课程练习</h2>
-              <ul className="cpp-tree">
-                {Object.entries(cppExercises).map(([id, profile]) => (
-                  <li key={id}>
-                    <Link to={'/cpp/practice/' + id}>{profile.title}</Link>
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          </div>
+          <StudioLinks language="cpp" />
+          <p>
+            这里用 C++ 课程解释器读标准流，只支持单文件教学子集。STL 示例仅供阅读。
+            <Link to="/algorithms/case.cpp.insertion-sort">看 C++ 插入排序</Link>{' '}
+            使用独立算法引擎和案例数组，不带入课堂代码或输入。
+          </p>
+          <BookCatalog
+            language="cpp"
+            catalog={index.catalog}
+            exercises={cppExercises}
+            completed={completed}
+          />
         </>
       ) : (
         <CppLoadState failed={resource.failed} retry={resource.retry} />

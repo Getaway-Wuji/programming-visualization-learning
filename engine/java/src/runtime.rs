@@ -16,7 +16,8 @@ pub(crate) const WIDE_ADD: u32 = 1 << 3;
 pub(crate) const NARROW: u32 = 1 << 4;
 pub(crate) const AND_SHORT: u32 = 1 << 5;
 pub(crate) const AND_RIGHT: u32 = 1 << 6;
-pub(crate) const BRANCH: u32 = 1 << 7;
+pub(crate) const INT_IF_ELSE: u32 = 1 << 7;
+const INT_INPUT: u32 = 1 << 20;
 pub(crate) const WHILE_UPDATE: u32 = 1 << 8;
 pub(crate) const FOR_UPDATE: u32 = 1 << 9;
 pub(crate) const SLOT_0: u32 = 1 << 10;
@@ -491,7 +492,13 @@ impl<'p> Runtime<'_, 'p> {
                 Statement::If(test, yes, no) => {
                     let choice = rt.value(test)?;
                     rt.event(node, "branch", Some(&choice), vec![])?;
-                    rt.controls.push(choice.evidence.tag(BRANCH));
+                    let proof = choice.evidence;
+                    rt.controls
+                        .push(if no.is_some() && proof.flags & INT_INPUT != 0 {
+                            proof.tag(INT_IF_ELSE)
+                        } else {
+                            proof
+                        });
                     let flow = if choice.value.as_bool() {
                         rt.block(yes)
                     } else if let Some(no) = no {
@@ -982,7 +989,11 @@ impl<'p> Runtime<'_, 'p> {
             "runtime",
         )?;
         let proof = Evidence {
-            flags: 0,
+            flags: if name == "nextInt" && self.reads == 0 {
+                INT_INPUT
+            } else {
+                0
+            },
             inputs: 1u64.checked_shl(self.reads).unwrap_or(0),
             ..Evidence::default()
         };

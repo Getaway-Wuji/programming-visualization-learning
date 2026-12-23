@@ -1,0 +1,1138 @@
+[
+  {
+    "id": "kotlin-lesson-398",
+    "order": 398,
+    "parent": null,
+    "chapter": 24,
+    "kind": "explain",
+    "title": "第 24 章　Kotlin与Java Swing图形用户界面编程",
+    "original": "第 24 章　Kotlin与Java Swing图形用户界面编程",
+    "translation": null,
+    "number": "24",
+    "navigation": "24",
+    "aliases": [
+      "Kotlin与Java Swing图形用户界面编程",
+      "第24章Kotlin与JavaSwing图形用户界面编程"
+    ],
+    "page": 428,
+    "source": "kt-src-398",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-399",
+      "kotlin-lesson-400",
+      "kotlin-lesson-403",
+      "kotlin-lesson-407",
+      "kotlin-lesson-412",
+      "kotlin-lesson-420",
+      "kotlin-lesson-421"
+    ],
+    "goal": "追踪库存显示滞后",
+    "prerequisites": [
+      "kotlin-lesson-397"
+    ],
+    "explanation": "Swing 用组件组织桌面界面，通过事件驱动更新模型和视图。本章只推演事件次序。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "点击借书后先把余量从 6 改为 5，再让标签更新为 5。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "库存模型已经改为 4，标签还显示 5，应先核对哪里？",
+      "kind": "课堂讨论",
+      "hints": [
+        "Swing 用组件组织桌面界面，通过事件驱动更新模型和视图。",
+        "点击借书后先把余量从 6 改为 5，再让标签更新为 5。"
+      ],
+      "answer": "核对更新是否通知视图，以及界面线程是否已处理通知。",
+      "pitfall": "核对更新是否通知视图，以及界面线程是否已处理通知。"
+    },
+    "limit": "不创建桌面窗口。",
+    "transfer": {
+      "prompt": "点击一次增加数量，标签从 1 跳到 3。如何区分重复监听和显示错误？",
+      "criteria": "检查按钮触发的回调次数、模型写入前后值和最终标签。模型为 3 时先查重复更新，模型为 2 时查显示换算。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-399",
+        "focus": "检查绘制与事件路径"
+      },
+      {
+        "target": "kotlin-lesson-400",
+        "focus": "识别界面阻塞"
+      },
+      {
+        "target": "kotlin-lesson-403",
+        "focus": "统计按钮回调次数"
+      },
+      {
+        "target": "kotlin-lesson-407",
+        "focus": "按伸展需求划区"
+      },
+      {
+        "target": "kotlin-lesson-412",
+        "focus": "匹配操作和控件"
+      },
+      {
+        "target": "kotlin-lesson-420",
+        "focus": "更新同名书中的指定记录"
+      },
+      {
+        "target": "kotlin-lesson-421",
+        "focus": "追踪校验失败后的动作"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-399",
+    "order": 399,
+    "parent": "kotlin-lesson-398",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.1　Java图形用户界面技术",
+    "original": "24.1　Java图形用户界面技术",
+    "translation": null,
+    "number": "24.1",
+    "navigation": "24.1",
+    "aliases": [
+      "Java图形用户界面技术",
+      "24.1Java图形用户界面技术"
+    ],
+    "page": 429,
+    "source": "kt-src-399",
+    "printParent": "kt-src-398",
+    "children": [],
+    "goal": "检查绘制与事件路径",
+    "prerequisites": [
+      "kotlin-lesson-398"
+    ],
+    "explanation": "Java 桌面工具把窗口、绘制和事件设施分层。Swing 组件也会使用 AWT 的事件与布局能力。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一个 Swing 按钮可由 AWT 布局管理器安排在容器中心。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-399.check",
+      "prompt": "窗口可以显示，按钮却不触发业务计算，绘图库一定缺失吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Java 桌面工具把窗口、绘制和事件设施分层。",
+        "一个 Swing 按钮可由 AWT 布局管理器安排在容器中心。"
+      ],
+      "answer": "未必。先看监听器注册和事件路径，显示成功只证明部分初始化完成。",
+      "pitfall": "先看监听器注册和事件路径，显示成功只证明部分初始化完成。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-400",
+    "order": 400,
+    "parent": "kotlin-lesson-398",
+    "chapter": 24,
+    "kind": "explain",
+    "title": "24.2　Swing技术基础",
+    "original": "24.2　Swing技术基础",
+    "translation": null,
+    "number": "24.2",
+    "navigation": "24.2",
+    "aliases": [
+      "Swing技术基础",
+      "24.2Swing技术基础"
+    ],
+    "page": 431,
+    "source": "kt-src-400",
+    "printParent": "kt-src-398",
+    "children": [
+      "kotlin-lesson-401",
+      "kotlin-lesson-402"
+    ],
+    "goal": "识别界面阻塞",
+    "prerequisites": [
+      "kotlin-lesson-398",
+      "kotlin-lesson-399"
+    ],
+    "explanation": "Swing 程序在组件树上组织显示内容，通常在事件分派线程完成界面操作。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "耗时计算交给后台，界面线程可以继续处理关闭事件。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "按钮回调里执行耗时读取，其他按钮为什么也迟钝？",
+      "kind": "课堂讨论",
+      "hints": [
+        "Swing 程序在组件树上组织显示内容，通常在事件分派线程完成界面操作。",
+        "耗时计算交给后台，界面线程可以继续处理关闭事件。"
+      ],
+      "answer": "事件处理被占住。可把耗时操作交给后台，完成后回到界面线程更新。",
+      "pitfall": "可把耗时操作交给后台，完成后回到界面线程更新。"
+    },
+    "limit": "不创建桌面窗口。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-401",
+        "focus": "判断组件是否进入显示树"
+      },
+      {
+        "target": "kotlin-lesson-402",
+        "focus": "确定计算窗口尺寸的时机"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-401",
+    "order": 401,
+    "parent": "kotlin-lesson-400",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.2.1　Swing类层次结构",
+    "original": "24.2.1　Swing类层次结构",
+    "translation": null,
+    "number": "24.2.1",
+    "navigation": "24.2.1",
+    "aliases": [
+      "Swing类层次结构",
+      "24.2.1Swing类层次结构"
+    ],
+    "page": 431,
+    "source": "kt-src-401",
+    "printParent": "kt-src-400",
+    "children": [],
+    "goal": "判断组件是否进入显示树",
+    "prerequisites": [
+      "kotlin-lesson-400"
+    ],
+    "explanation": "顶层窗口提供显示边界，面板作为中间容器，标签等组件承担具体展示。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "标签加入面板，面板装入窗口，可沿层次找到该文字所在的位置。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-401.check",
+      "prompt": "创建一个带文字的标签却没有加入任何可见容器，窗口上会出现它吗？",
+      "kind": "解释判断",
+      "hints": [
+        "顶层窗口提供显示边界，面板作为中间容器，标签等组件承担具体展示。",
+        "标签加入面板，面板装入窗口，可沿层次找到该文字所在的位置。"
+      ],
+      "answer": "不会。对象已经存在，显示树里还没有它。",
+      "pitfall": "对象已经存在，显示树里还没有它。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-402",
+    "order": 402,
+    "parent": "kotlin-lesson-400",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.2.2　Swing程序结构",
+    "original": "24.2.2　Swing程序结构",
+    "translation": null,
+    "number": "24.2.2",
+    "navigation": "24.2.2",
+    "aliases": [
+      "Swing程序结构",
+      "24.2.2Swing程序结构"
+    ],
+    "page": 432,
+    "source": "kt-src-402",
+    "printParent": "kt-src-400",
+    "children": [],
+    "goal": "确定计算窗口尺寸的时机",
+    "prerequisites": [
+      "kotlin-lesson-400",
+      "kotlin-lesson-401"
+    ],
+    "explanation": "构造窗口时先准备模型与组件，完成布局后再按首选尺寸安排窗口并显示。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先加入两个按钮再计算首选尺寸，两项都能参与布局。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-402.check",
+      "prompt": "先对空窗口 pack 再添加大表格，为什么内容可能挤在一起？",
+      "kind": "解释判断",
+      "hints": [
+        "构造窗口时先准备模型与组件，完成布局后再按首选尺寸安排窗口并显示。",
+        "先加入两个按钮再计算首选尺寸，两项都能参与布局。"
+      ],
+      "answer": "原尺寸按空内容计算。应在加入组件后重新确认布局和大小。",
+      "pitfall": "应在加入组件后重新确认布局和大小。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-403",
+    "order": 403,
+    "parent": "kotlin-lesson-398",
+    "chapter": 24,
+    "kind": "explain",
+    "title": "24.3　事件处理模型",
+    "original": "24.3　事件处理模型",
+    "translation": null,
+    "number": "24.3",
+    "navigation": "24.3",
+    "aliases": [
+      "事件处理模型",
+      "24.3事件处理模型"
+    ],
+    "page": 436,
+    "source": "kt-src-403",
+    "printParent": "kt-src-398",
+    "children": [
+      "kotlin-lesson-404",
+      "kotlin-lesson-405",
+      "kotlin-lesson-406"
+    ],
+    "goal": "统计按钮回调次数",
+    "prerequisites": [
+      "kotlin-lesson-398",
+      "kotlin-lesson-402"
+    ],
+    "explanation": "事件源记录用户动作，监听器接收通知，再由处理逻辑改变状态。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一次点击触发一个监听器，计数从 4 更新为 5。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "一个按钮重复注册两个各加一的监听器，初值 0，点一次是多少？",
+      "kind": "课堂讨论",
+      "hints": [
+        "事件源记录用户动作，监听器接收通知，再由处理逻辑改变状态。",
+        "一次点击触发一个监听器，计数从 4 更新为 5。"
+      ],
+      "answer": "可能变成 2。要检查注册次数，不能把重复更新全归因于用户双击。",
+      "pitfall": "要检查注册次数，不能把重复更新全归因于用户双击。"
+    },
+    "limit": "不创建桌面窗口。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-404",
+        "focus": "识别监听器绑定的窗口"
+      },
+      {
+        "target": "kotlin-lesson-405",
+        "focus": "区分注册与触发"
+      },
+      {
+        "target": "kotlin-lesson-406",
+        "focus": "选择合适的关闭通知"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-404",
+    "order": 404,
+    "parent": "kotlin-lesson-403",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.3.1　内部类和对象表达式处理事件",
+    "original": "24.3.1　内部类和对象表达式处理事件",
+    "translation": null,
+    "number": "24.3.1",
+    "navigation": "24.3.1",
+    "aliases": [
+      "内部类和对象表达式处理事件",
+      "24.3.1内部类和对象表达式处理事件"
+    ],
+    "page": 437,
+    "source": "kt-src-404",
+    "printParent": "kt-src-403",
+    "children": [],
+    "goal": "识别监听器绑定的窗口",
+    "prerequisites": [
+      "kotlin-lesson-403"
+    ],
+    "explanation": "内部类和匿名对象可保存事件需要的上下文。注册时要明确它们持有哪一个窗口。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "专为当前窗口创建一个监听对象，它可以修改该窗口的标题。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-404.check",
+      "prompt": "给乙窗口的按钮装上捕获甲窗口的监听器，点击会更新谁？",
+      "kind": "解释判断",
+      "hints": [
+        "内部类和匿名对象可保存事件需要的上下文。",
+        "专为当前窗口创建一个监听对象，它可以修改该窗口的标题。"
+      ],
+      "answer": "按捕获的引用更新甲。应核实回调中访问的标签属于哪个窗口。",
+      "pitfall": "应核实回调中访问的标签属于哪个窗口。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-405",
+    "order": 405,
+    "parent": "kotlin-lesson-403",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.3.2　Lambda表达式处理事件",
+    "original": "24.3.2　Lambda表达式处理事件",
+    "translation": null,
+    "number": "24.3.2",
+    "navigation": "24.3.2",
+    "aliases": [
+      "Lambda表达式处理事件",
+      "24.3.2Lambda表达式处理事件"
+    ],
+    "page": 438,
+    "source": "kt-src-405",
+    "printParent": "kt-src-403",
+    "children": [],
+    "goal": "区分注册与触发",
+    "prerequisites": [
+      "kotlin-lesson-403",
+      "kotlin-lesson-404"
+    ],
+    "explanation": "单方法监听接口可用 Lambda 简写，事件触发时才执行函数体。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "按钮动作绑定到打印编号的 Lambda，点击两次产生两条记录。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-405.check",
+      "prompt": "注册时计数为 0，回调内加一，尚未点击时计数是多少？",
+      "kind": "解释判断",
+      "hints": [
+        "单方法监听接口可用 Lambda 简写，事件触发时才执行函数体。",
+        "按钮动作绑定到打印编号的 Lambda，点击两次产生两条记录。"
+      ],
+      "answer": "仍为 0。注册只保存行为，提前执行会让界面初值出错。",
+      "pitfall": "注册只保存行为，提前执行会让界面初值出错。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-406",
+    "order": 406,
+    "parent": "kotlin-lesson-403",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.3.3　使用适配器",
+    "original": "24.3.3　使用适配器",
+    "translation": null,
+    "number": "24.3.3",
+    "navigation": "24.3.3",
+    "aliases": [
+      "使用适配器",
+      "24.3.3使用适配器"
+    ],
+    "page": 439,
+    "source": "kt-src-406",
+    "printParent": "kt-src-403",
+    "children": [],
+    "goal": "选择合适的关闭通知",
+    "prerequisites": [
+      "kotlin-lesson-403",
+      "kotlin-lesson-405"
+    ],
+    "explanation": "适配器为多方法监听接口提供空实现，子类可以只重写关心的部分。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "窗口适配器只重写打开通知，其他通知沿用空处理。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-406.check",
+      "prompt": "只想处理窗口正在关闭，重写关闭完成后的方法能阻止当前关闭吗？",
+      "kind": "解释判断",
+      "hints": [
+        "适配器为多方法监听接口提供空实现，子类可以只重写关心的部分。",
+        "窗口适配器只重写打开通知，其他通知沿用空处理。"
+      ],
+      "answer": "时机已晚。应区分 closing 和 closed，选择动作发生前的通知。",
+      "pitfall": "应区分 closing 和 closed，选择动作发生前的通知。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-407",
+    "order": 407,
+    "parent": "kotlin-lesson-398",
+    "chapter": 24,
+    "kind": "explain",
+    "title": "24.4　布局管理",
+    "original": "24.4　布局管理",
+    "translation": null,
+    "number": "24.4",
+    "navigation": "24.4",
+    "aliases": [
+      "布局管理",
+      "24.4布局管理"
+    ],
+    "page": 441,
+    "source": "kt-src-407",
+    "printParent": "kt-src-398",
+    "children": [
+      "kotlin-lesson-408",
+      "kotlin-lesson-409",
+      "kotlin-lesson-410",
+      "kotlin-lesson-411"
+    ],
+    "goal": "按伸展需求划区",
+    "prerequisites": [
+      "kotlin-lesson-398",
+      "kotlin-lesson-406"
+    ],
+    "explanation": "布局管理器根据容器大小和组件约束安排位置。选择布局先考虑窗口缩放时谁应该伸展。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "工具区占上方，内容区在中心，增高窗口时主要增加内容区高度。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "工具栏固定在上方，内容希望占满剩余空间，如何划区？",
+      "kind": "课堂讨论",
+      "hints": [
+        "布局管理器根据容器大小和组件约束安排位置。",
+        "工具区占上方，内容区在中心，增高窗口时主要增加内容区高度。"
+      ],
+      "answer": "可把工具栏放北区，内容放中心。硬编码内容高度会丢掉新空间。",
+      "pitfall": "硬编码内容高度会丢掉新空间。"
+    },
+    "limit": "不创建桌面窗口。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-408",
+        "focus": "判断组件何时换行"
+      },
+      {
+        "target": "kotlin-lesson-409",
+        "focus": "计算中心区剩余空间"
+      },
+      {
+        "target": "kotlin-lesson-410",
+        "focus": "推算等分按钮宽度"
+      },
+      {
+        "target": "kotlin-lesson-411",
+        "focus": "识别绝对定位越界"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-408",
+    "order": 408,
+    "parent": "kotlin-lesson-407",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.4.1　FlowLayout布局",
+    "original": "24.4.1　FlowLayout布局",
+    "translation": null,
+    "number": "24.4.1",
+    "navigation": "24.4.1",
+    "aliases": [
+      "FlowLayout布局",
+      "24.4.1FlowLayout布局"
+    ],
+    "page": 441,
+    "source": "kt-src-408",
+    "printParent": "kt-src-407",
+    "children": [],
+    "goal": "判断组件何时换行",
+    "prerequisites": [
+      "kotlin-lesson-407"
+    ],
+    "explanation": "FlowLayout 按组件的首选尺寸顺序排列，空间不足时可换到下一行。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "三项各宽 40，空间只有 90 且忽略间隔时，第三项移到下一行。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-408.check",
+      "prompt": "容器可用宽度 150，两个组件各宽 90，能在同一行完整摆下吗？",
+      "kind": "解释判断",
+      "hints": [
+        "FlowLayout 按组件的首选尺寸顺序排列，空间不足时可换到下一行。",
+        "三项各宽 40，空间只有 90 且忽略间隔时，第三项移到下一行。"
+      ],
+      "answer": "不能。即使忽略间隔，合计也有 180，后一项要换行。",
+      "pitfall": "即使忽略间隔，合计也有 180，后一项要换行。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-409",
+    "order": 409,
+    "parent": "kotlin-lesson-407",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.4.2　BorderLayout布局",
+    "original": "24.4.2　BorderLayout布局",
+    "translation": null,
+    "number": "24.4.2",
+    "navigation": "24.4.2",
+    "aliases": [
+      "BorderLayout布局",
+      "24.4.2BorderLayout布局"
+    ],
+    "page": 442,
+    "source": "kt-src-409",
+    "printParent": "kt-src-407",
+    "children": [],
+    "goal": "计算中心区剩余空间",
+    "prerequisites": [
+      "kotlin-lesson-407",
+      "kotlin-lesson-408"
+    ],
+    "explanation": "BorderLayout 把容器分为边缘和中心区域。中心接收扣除四边后的剩余空间。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "总宽 500，左区占 120 且无间隔，中心还可用 380。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-409.check",
+      "prompt": "高度 300，上下分别用 40 和 20，无间隔时中心高多少？",
+      "kind": "解释判断",
+      "hints": [
+        "BorderLayout 把容器分为边缘和中心区域。",
+        "总宽 500，左区占 120 且无间隔，中心还可用 380。"
+      ],
+      "answer": "剩 240。若两个按钮都要放南区，应先放进同一个面板。",
+      "pitfall": "若两个按钮都要放南区，应先放进同一个面板。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-410",
+    "order": 410,
+    "parent": "kotlin-lesson-407",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.4.3　GridLayout布局",
+    "original": "24.4.3　GridLayout布局",
+    "translation": null,
+    "number": "24.4.3",
+    "navigation": "24.4.3",
+    "aliases": [
+      "GridLayout布局",
+      "24.4.3GridLayout布局"
+    ],
+    "page": 445,
+    "source": "kt-src-410",
+    "printParent": "kt-src-407",
+    "children": [],
+    "goal": "推算等分按钮宽度",
+    "prerequisites": [
+      "kotlin-lesson-407",
+      "kotlin-lesson-409"
+    ],
+    "explanation": "GridLayout 把容器等分成矩形格。组件文字长短不会自动让某一格更宽。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "三行两列的格子装入 6 个按钮，每行放两个。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-410.check",
+      "prompt": "两行三列放六个按钮，宽 300 且无边距，每个约多宽？",
+      "kind": "解释判断",
+      "hints": [
+        "GridLayout 把容器等分成矩形格。",
+        "三行两列的格子装入 6 个按钮，每行放两个。"
+      ],
+      "answer": "100。长标题也不会单独拿走相邻格的宽度。",
+      "pitfall": "长标题也不会单独拿走相邻格的宽度。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-411",
+    "order": 411,
+    "parent": "kotlin-lesson-407",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.4.4　不使用布局管理器",
+    "original": "24.4.4　不使用布局管理器",
+    "translation": null,
+    "number": "24.4.4",
+    "navigation": "24.4.4",
+    "aliases": [
+      "不使用布局管理器",
+      "24.4.4不使用布局管理器"
+    ],
+    "page": 448,
+    "source": "kt-src-411",
+    "printParent": "kt-src-407",
+    "children": [],
+    "goal": "识别绝对定位越界",
+    "prerequisites": [
+      "kotlin-lesson-407",
+      "kotlin-lesson-410"
+    ],
+    "explanation": "关闭布局管理后，位置和尺寸都需自己维护。字体或窗口尺寸变化时要重新计算边界。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "手工指定一个标签的宽度为 50，字体增大后文字可能显示不全。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-411.check",
+      "prompt": "按钮横坐标 180、宽 80，内容区缩至 220，右端会怎样？",
+      "kind": "解释判断",
+      "hints": [
+        "关闭布局管理后，位置和尺寸都需自己维护。",
+        "手工指定一个标签的宽度为 50，字体增大后文字可能显示不全。"
+      ],
+      "answer": "右端在 260，超出 40。绝对坐标不随容器自动适配。",
+      "pitfall": "绝对坐标不随容器自动适配。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-412",
+    "order": 412,
+    "parent": "kotlin-lesson-398",
+    "chapter": 24,
+    "kind": "explain",
+    "title": "24.5　Swing组件",
+    "original": "24.5　Swing组件",
+    "translation": null,
+    "number": "24.5",
+    "navigation": "24.5",
+    "aliases": [
+      "Swing组件",
+      "24.5Swing组件"
+    ],
+    "page": 451,
+    "source": "kt-src-412",
+    "printParent": "kt-src-398",
+    "children": [
+      "kotlin-lesson-413",
+      "kotlin-lesson-414",
+      "kotlin-lesson-415",
+      "kotlin-lesson-416",
+      "kotlin-lesson-417",
+      "kotlin-lesson-418",
+      "kotlin-lesson-419"
+    ],
+    "goal": "匹配操作和控件",
+    "prerequisites": [
+      "kotlin-lesson-398",
+      "kotlin-lesson-411"
+    ],
+    "explanation": "选择组件要看用户能做的动作，是阅读、输入、单选还是选择多条记录。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "不能编辑的状态文字用标签，需要用户触发的动作另用按钮。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "要从已有商品中选多项购买，只放一个静态标签够吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "选择组件要看用户能做的动作，是阅读、输入、单选还是选择多条记录。",
+        "不能编辑的状态文字用标签，需要用户触发的动作另用按钮。"
+      ],
+      "answer": "不够。标签能展示，选择需要列表或多选控件并读取选择模型。",
+      "pitfall": "标签能展示，选择需要列表或多选控件并读取选择模型。"
+    },
+    "limit": "不创建桌面窗口。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-413",
+        "focus": "区分文字与模型写入"
+      },
+      {
+        "target": "kotlin-lesson-414",
+        "focus": "分开验证格式和业务数量"
+      },
+      {
+        "target": "kotlin-lesson-415",
+        "focus": "建立单选互斥关系"
+      },
+      {
+        "target": "kotlin-lesson-416",
+        "focus": "捕获下拉项的稳定编号"
+      },
+      {
+        "target": "kotlin-lesson-417",
+        "focus": "删除后重新定位列表项"
+      },
+      {
+        "target": "kotlin-lesson-418",
+        "focus": "计算分隔面板宽度"
+      },
+      {
+        "target": "kotlin-lesson-419",
+        "focus": "还原排序前的模型行"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-413",
+    "order": 413,
+    "parent": "kotlin-lesson-412",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.5.1　标签和按钮",
+    "original": "24.5.1　标签和按钮",
+    "translation": null,
+    "number": "24.5.1",
+    "navigation": "24.5.1",
+    "aliases": [
+      "标签和按钮",
+      "24.5.1标签和按钮"
+    ],
+    "page": 451,
+    "source": "kt-src-413",
+    "printParent": "kt-src-412",
+    "children": [],
+    "goal": "区分文字与模型写入",
+    "prerequisites": [
+      "kotlin-lesson-412"
+    ],
+    "explanation": "标签展示当前信息，按钮触发动作。显示文字和背后的计数模型应保持一致。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "按钮触发一次刷新，旁边的状态标签显示最新时间。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-413.check",
+      "prompt": "按钮文字显示“加一”，仅修改按钮标题会使库存增加吗？",
+      "kind": "解释判断",
+      "hints": [
+        "标签展示当前信息，按钮触发动作。",
+        "按钮触发一次刷新，旁边的状态标签显示最新时间。"
+      ],
+      "answer": "不会。监听器要先更新库存，再让标签读取新值。",
+      "pitfall": "监听器要先更新库存，再让标签读取新值。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-414",
+    "order": 414,
+    "parent": "kotlin-lesson-412",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.5.2　文本输入组件",
+    "original": "24.5.2　文本输入组件",
+    "translation": null,
+    "number": "24.5.2",
+    "navigation": "24.5.2",
+    "aliases": [
+      "文本输入组件",
+      "24.5.2文本输入组件"
+    ],
+    "page": 453,
+    "source": "kt-src-414",
+    "printParent": "kt-src-412",
+    "children": [],
+    "goal": "分开验证格式和业务数量",
+    "prerequisites": [
+      "kotlin-lesson-412",
+      "kotlin-lesson-413"
+    ],
+    "explanation": "文本框保存字符。用于计算前要区分未填、格式错误和合法的零。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "文本框读出 \"12\"，成功转换后才可加一得到 13。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-414.check",
+      "prompt": "数量框输入 0，应该与输入空串一起当作转换失败吗？",
+      "kind": "解释判断",
+      "hints": [
+        "文本框保存字符。",
+        "文本框读出 \"12\"，成功转换后才可加一得到 13。"
+      ],
+      "answer": "0 能转成整数。是否允许零是另一个业务判断。",
+      "pitfall": "是否允许零是另一个业务判断。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-415",
+    "order": 415,
+    "parent": "kotlin-lesson-412",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.5.3　复选框和单选按钮",
+    "original": "24.5.3　复选框和单选按钮",
+    "translation": null,
+    "number": "24.5.3",
+    "navigation": "24.5.3",
+    "aliases": [
+      "复选框和单选按钮",
+      "24.5.3复选框和单选按钮"
+    ],
+    "page": 455,
+    "source": "kt-src-415",
+    "printParent": "kt-src-412",
+    "children": [],
+    "goal": "建立单选互斥关系",
+    "prerequisites": [
+      "kotlin-lesson-412",
+      "kotlin-lesson-414"
+    ],
+    "explanation": "复选框适合独立选择。单选按钮需要加入同一按钮组才形成互斥关系。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两个独立兴趣选项可以同时勾选，互斥的配送方式只能选一种。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-415.check",
+      "prompt": "两个配送方式都被选中，先查组件类型还是分组？",
+      "kind": "解释判断",
+      "hints": [
+        "复选框适合独立选择。",
+        "两个独立兴趣选项可以同时勾选，互斥的配送方式只能选一种。"
+      ],
+      "answer": "若已是单选按钮，先查是否共用 ButtonGroup。外观不会自动建立互斥。",
+      "pitfall": "外观不会自动建立互斥。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-416",
+    "order": 416,
+    "parent": "kotlin-lesson-412",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.5.4　下拉列表",
+    "original": "24.5.4　下拉列表",
+    "translation": null,
+    "number": "24.5.4",
+    "navigation": "24.5.4",
+    "aliases": [
+      "下拉列表",
+      "24.5.4下拉列表"
+    ],
+    "page": 457,
+    "source": "kt-src-416",
+    "printParent": "kt-src-412",
+    "children": [],
+    "goal": "捕获下拉项的稳定编号",
+    "prerequisites": [
+      "kotlin-lesson-412",
+      "kotlin-lesson-415"
+    ],
+    "explanation": "下拉框适合从候选集中选一个值。可见文本可能重复，业务标识要放在选项对象里。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "门店选项显示店名，提交时读取其中的编号 15。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-416.check",
+      "prompt": "两家同名门店分别编号 7 和 9，只传店名能定位第二家吗？",
+      "kind": "解释判断",
+      "hints": [
+        "下拉框适合从候选集中选一个值。",
+        "门店选项显示店名，提交时读取其中的编号 15。"
+      ],
+      "answer": "不能。应读取选中对象的编号 9。",
+      "pitfall": "应读取选中对象的编号 9。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-417",
+    "order": 417,
+    "parent": "kotlin-lesson-412",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.5.5　列表",
+    "original": "24.5.5　列表",
+    "translation": null,
+    "number": "24.5.5",
+    "navigation": "24.5.5",
+    "aliases": [
+      "列表",
+      "24.5.5列表"
+    ],
+    "page": 459,
+    "source": "kt-src-417",
+    "printParent": "kt-src-412",
+    "children": [],
+    "goal": "删除后重新定位列表项",
+    "prerequisites": [
+      "kotlin-lesson-412",
+      "kotlin-lesson-416"
+    ],
+    "explanation": "列表有独立的数据模型和选择模型。排序或删除之后，同一下标可能代表另一条数据。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "删除当前选中项目后，界面重新检查是否仍有有效选择。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-417.check",
+      "prompt": "从 A、B、C 中选中下标 1，再删 A，原来的 B 去了哪里？",
+      "kind": "解释判断",
+      "hints": [
+        "列表有独立的数据模型和选择模型。",
+        "删除当前选中项目后，界面重新检查是否仍有有效选择。"
+      ],
+      "answer": "B 移到下标 0。继续用旧下标会错选 C。",
+      "pitfall": "继续用旧下标会错选 C。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-418",
+    "order": 418,
+    "parent": "kotlin-lesson-412",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.5.6　分隔面板",
+    "original": "24.5.6　分隔面板",
+    "translation": null,
+    "number": "24.5.6",
+    "navigation": "24.5.6",
+    "aliases": [
+      "分隔面板",
+      "24.5.6分隔面板"
+    ],
+    "page": 460,
+    "source": "kt-src-418",
+    "printParent": "kt-src-412",
+    "children": [],
+    "goal": "计算分隔面板宽度",
+    "prerequisites": [
+      "kotlin-lesson-412",
+      "kotlin-lesson-417"
+    ],
+    "explanation": "分隔面板把两个组件放在可调整的区域中。移动分隔条会重新分配空间。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把左侧目录加宽 30，固定总宽下右侧内容区缩小 30。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-418.check",
+      "prompt": "忽略边距，横向总宽 600，分隔条宽 10，左侧 200，右侧有多少？",
+      "kind": "解释判断",
+      "hints": [
+        "分隔面板把两个组件放在可调整的区域中。",
+        "把左侧目录加宽 30，固定总宽下右侧内容区缩小 30。"
+      ],
+      "answer": "390。计算剩余尺寸时不能忘记分隔条本身。",
+      "pitfall": "计算剩余尺寸时不能忘记分隔条本身。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-419",
+    "order": 419,
+    "parent": "kotlin-lesson-412",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.5.7　使用表格",
+    "original": "24.5.7　使用表格",
+    "translation": null,
+    "number": "24.5.7",
+    "navigation": "24.5.7",
+    "aliases": [
+      "使用表格",
+      "24.5.7使用表格"
+    ],
+    "page": 462,
+    "source": "kt-src-419",
+    "printParent": "kt-src-412",
+    "children": [],
+    "goal": "还原排序前的模型行",
+    "prerequisites": [
+      "kotlin-lesson-412",
+      "kotlin-lesson-418"
+    ],
+    "explanation": "表格视图可以排序，选中行的视图位置未必等于模型下标。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一表格按单价倒序，价格最高的记录移到视图首行。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-419.check",
+      "prompt": "模型按 C、A、B 保存，视图升序，用户点第一行，实际模型下标是几？",
+      "kind": "解释判断",
+      "hints": [
+        "表格视图可以排序，选中行的视图位置未必等于模型下标。",
+        "同一表格按单价倒序，价格最高的记录移到视图首行。"
+      ],
+      "answer": "是 1，对应 A。直接删除模型第 0 行会误删 C。",
+      "pitfall": "直接删除模型第 0 行会误删 C。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-420",
+    "order": 420,
+    "parent": "kotlin-lesson-398",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "24.6　案例：图书库存",
+    "original": "24.6　案例：图书库存",
+    "translation": null,
+    "number": "24.6",
+    "navigation": "24.6",
+    "aliases": [
+      "案例：图书库存",
+      "24.6案例：图书库存"
+    ],
+    "page": 465,
+    "source": "kt-src-420",
+    "printParent": "kt-src-398",
+    "children": [],
+    "goal": "更新同名书中的指定记录",
+    "prerequisites": [
+      "kotlin-lesson-398",
+      "kotlin-lesson-419"
+    ],
+    "explanation": "库存表应按书号更新数量，更新成功后再通知对应行重绘。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "书号 3 的库存从 7 减到 6，表中只刷新对应记录。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-420.check",
+      "prompt": "两本同名书编号 7、8，给 8 号从 3 册增至 5 册，7 号会变吗？",
+      "kind": "解释判断",
+      "hints": [
+        "库存表应按书号更新数量，更新成功后再通知对应行重绘。",
+        "书号 3 的库存从 7 减到 6，表中只刷新对应记录。"
+      ],
+      "answer": "不应改变。按书名定位会污染同名记录，需保留稳定编号。",
+      "pitfall": "按书名定位会污染同名记录，需保留稳定编号。"
+    },
+    "limit": "不创建桌面窗口。"
+  },
+  {
+    "id": "kotlin-lesson-421",
+    "order": 421,
+    "parent": "kotlin-lesson-398",
+    "chapter": 24,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 469,
+    "source": "kt-src-421",
+    "printParent": "kt-src-398",
+    "children": [],
+    "goal": "追踪校验失败后的动作",
+    "prerequisites": [
+      "kotlin-lesson-398",
+      "kotlin-lesson-420"
+    ],
+    "explanation": "检查事件驱动程序可按点击、读取、校验、写入、刷新列观察点。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "合法数量 2 通过校验后写入模型，再由模型通知更新显示。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-421.check",
+      "prompt": "输入非法数量后表格新增一行，错误最迟应在哪步截住？",
+      "kind": "解释判断",
+      "hints": [
+        "检查事件驱动程序可按点击、读取、校验、写入、刷新列观察点。",
+        "合法数量 2 通过校验后写入模型，再由模型通知更新显示。"
+      ],
+      "answer": "校验失败时就应返回，不能先写模型再只显示错误提示。",
+      "pitfall": "校验失败时就应返回，不能先写模型再只显示错误提示。"
+    },
+    "limit": "不创建桌面窗口。"
+  }
+]

@@ -1,3 +1,6 @@
+import { practiceInstructions } from './practice-instructions';
+import { Difference } from '../practice/Correction';
+import { firstDifference, outputNode } from '../practice/difference';
 import type { C6CourseExercise } from '../content/c6-course-types';
 import { DiagnosticPanel } from '../diagnostics/DiagnosticPanel';
 import type { DisplayDiagnostic } from '../diagnostics/presentation';
@@ -118,6 +121,9 @@ export function PracticeFeedback({
   if (!failure || !test) return null;
   const actual = recordedOutput(failure.packet.trace);
   const outputMatches = outputsMatch(actual, test.expectedStdout);
+  const diff = firstDifference(test.expectedStdout, actual, 'c');
+  const node = outputNode(failure.packet.trace?.steps ?? [], diff?.offset ?? null);
+  const range = failure.packet.nodeMap.find((n) => n.nodeId === node)?.byteRange;
   const formatMismatch =
     !outputMatches && actual.replace(/\s/g, '') === test.expectedStdout.replace(/\s/g, '');
   return (
@@ -145,13 +151,19 @@ export function PracticeFeedback({
           </div>
         </div>
       )}
+      <Difference diff={diff} range={range} source={source} locate={onLocateSource} />
       {!failure.returnMatches && (
         <p>
           本题要求返回 <code>{test.expectedReturnCode}</code>，实际返回{' '}
           <code>{String(terminal?.returnValue)}</code>。
         </p>
       )}
-      {outputMatches && failure.returnMatches && <p>{exercise.nodeSpecificRequirement}</p>}
+      {outputMatches && failure.returnMatches && (
+        <p>
+          输出相同，仍需满足动作要求。{practiceInstructions(exercise)[0]}{' '}
+          请在回放里检查实际用到的值。
+        </p>
+      )}
     </section>
   );
 }

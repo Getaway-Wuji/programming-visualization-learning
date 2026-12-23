@@ -1,0 +1,1035 @@
+[
+  {
+    "id": "kotlin-lesson-100",
+    "order": 100,
+    "parent": null,
+    "chapter": 7,
+    "kind": "explain",
+    "title": "第 7 章　字符串",
+    "original": "第 7 章　字符串",
+    "translation": null,
+    "number": "7",
+    "navigation": "7",
+    "aliases": [
+      "字符串",
+      "第7章字符串"
+    ],
+    "page": 134,
+    "source": "kt-src-100",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-101",
+      "kotlin-lesson-104",
+      "kotlin-lesson-111",
+      "kotlin-lesson-114",
+      "kotlin-lesson-120"
+    ],
+    "goal": "选择字段提取方法",
+    "prerequisites": [
+      "kotlin-lesson-099"
+    ],
+    "explanation": "文本的表示、查找、构造和模式匹配解决不同问题。先决定按字符位置还是按内容取值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "\"A-7\" 以短横分隔可取出末段 7，前缀改为 AA 不影响分段。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "代码 AB-12 与 LONG-12 都要提取末段，固定从第 4 个字符截取可靠吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "文本的表示、查找、构造和模式匹配解决不同问题。",
+        "\"A-7\" 以短横分隔可取出末段 7，前缀改为 AA 不影响分段。"
+      ],
+      "answer": "第二份会多出前缀。若规则是取连字符之后的文本，就按分隔符处理。",
+      "pitfall": "若规则是取连字符之后的文本，就按分隔符处理。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。",
+    "transfer": {
+      "prompt": "把票号夹在方括号中，分别放入空串和 😀，再写出整体长度。",
+      "criteria": "得到 [] 和 [😀]。两个括号各占一个 UTF-16 码元，空串不占，表情占两个，故总长为 2 和 4。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-101",
+        "focus": "计算转义后的长度"
+      },
+      {
+        "target": "kotlin-lesson-104",
+        "focus": "追踪字符串重绑"
+      },
+      {
+        "target": "kotlin-lesson-111",
+        "focus": "保留文本快照"
+      },
+      {
+        "target": "kotlin-lesson-114",
+        "focus": "区分整串与局部匹配"
+      },
+      {
+        "target": "kotlin-lesson-120",
+        "focus": "防止前导零丢失"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-101",
+    "order": 101,
+    "parent": "kotlin-lesson-100",
+    "chapter": 7,
+    "kind": "explain",
+    "title": "7.1　字符串字面量",
+    "original": "7.1　字符串字面量",
+    "translation": null,
+    "number": "7.1",
+    "navigation": "7.1",
+    "aliases": [
+      "字符串字面量",
+      "7.1字符串字面量"
+    ],
+    "page": 135,
+    "source": "kt-src-101",
+    "printParent": "kt-src-100",
+    "children": [
+      "kotlin-lesson-102",
+      "kotlin-lesson-103"
+    ],
+    "goal": "计算转义后的长度",
+    "prerequisites": [
+      "kotlin-lesson-100"
+    ],
+    "explanation": "源码中的引号规定字符串边界，转义决定哪些记号会变成控制字符。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "\"A\\tB\" 中间一个制表符，整体占三个码元。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "写出 \"A\\nB\" 的实际长度。",
+      "kind": "课堂讨论",
+      "hints": [
+        "源码中的引号规定字符串边界，转义决定哪些记号会变成控制字符。",
+        "\"A\\tB\" 中间一个制表符，整体占三个码元。"
+      ],
+      "answer": "长度为 3。中间的反斜线和 n 合成一个换行码元。",
+      "pitfall": "中间的反斜线和 n 合成一个换行码元。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-102",
+        "focus": "保留普通反斜线"
+      },
+      {
+        "target": "kotlin-lesson-103",
+        "focus": "区分原始文本中的换行"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-102",
+    "order": 102,
+    "parent": "kotlin-lesson-101",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.1.1　普通字符串",
+    "original": "7.1.1　普通字符串",
+    "translation": null,
+    "number": "7.1.1",
+    "navigation": "7.1.1",
+    "aliases": [
+      "普通字符串",
+      "7.1.1普通字符串"
+    ],
+    "page": 135,
+    "source": "kt-src-102",
+    "printParent": "kt-src-101",
+    "children": [],
+    "goal": "保留普通反斜线",
+    "prerequisites": [
+      "kotlin-lesson-101"
+    ],
+    "explanation": "普通双引号字符串用反斜线引入转义。要保留反斜线本身就写两次。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "反斜线转义双引号后，可把一对引号作为书名的一部分输出。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-102.check",
+      "prompt": "\"C:\\\\tmp\" 中会出现制表符吗？",
+      "kind": "解释判断",
+      "hints": [
+        "普通双引号字符串用反斜线引入转义。",
+        "反斜线转义双引号后，可把一对引号作为书名的一部分输出。"
+      ],
+      "answer": "不会。双反斜线产生一个普通反斜线，后面的 t 保留。",
+      "pitfall": "双反斜线产生一个普通反斜线，后面的 t 保留。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-103",
+    "order": 103,
+    "parent": "kotlin-lesson-101",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.1.2　原始字符串",
+    "original": "7.1.2　原始字符串",
+    "translation": null,
+    "number": "7.1.2",
+    "navigation": "7.1.2",
+    "aliases": [
+      "原始字符串",
+      "7.1.2原始字符串"
+    ],
+    "page": 135,
+    "source": "kt-src-103",
+    "printParent": "kt-src-101",
+    "children": [],
+    "goal": "区分原始文本中的换行",
+    "prerequisites": [
+      "kotlin-lesson-101",
+      "kotlin-lesson-102"
+    ],
+    "explanation": "三引号文本可直接跨行，反斜线通常原样保留，但美元符仍可启动模板。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "三引号文本里写两行诗，行间的真实换行会被保留。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-103.check",
+      "prompt": "原始文本里的两个字符 \\n 会自动换行吗？",
+      "kind": "解释判断",
+      "hints": [
+        "三引号文本可直接跨行，反斜线通常原样保留，但美元符仍可启动模板。",
+        "三引号文本里写两行诗，行间的真实换行会被保留。"
+      ],
+      "answer": "仍占两个字符。应在原始文本里实际换行，别沿用普通字符串的转义习惯。",
+      "pitfall": "应在原始文本里实际换行，别沿用普通字符串的转义习惯。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-104",
+    "order": 104,
+    "parent": "kotlin-lesson-100",
+    "chapter": 7,
+    "kind": "explain",
+    "title": "7.2　不可变符串",
+    "original": "7.2　不可变符串",
+    "translation": null,
+    "number": "7.2",
+    "navigation": "7.2",
+    "aliases": [
+      "不可变符串",
+      "7.2不可变符串"
+    ],
+    "page": 137,
+    "source": "kt-src-104",
+    "printParent": "kt-src-100",
+    "children": [
+      "kotlin-lesson-105",
+      "kotlin-lesson-106",
+      "kotlin-lesson-107",
+      "kotlin-lesson-108",
+      "kotlin-lesson-109",
+      "kotlin-lesson-110"
+    ],
+    "goal": "追踪字符串重绑",
+    "prerequisites": [
+      "kotlin-lesson-100",
+      "kotlin-lesson-103"
+    ],
+    "explanation": "字符串值创建后不会原地改写。变量可以改指另一串，已有引用仍观察旧值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把“借”拼成“借阅”，原来的单字文本仍可单独使用。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "a 指向“南”，令 b = a，再把变量 a 改为“北”，b 呢？",
+      "kind": "课堂讨论",
+      "hints": [
+        "字符串值创建后不会原地改写。",
+        "把“借”拼成“借阅”，原来的单字文本仍可单独使用。"
+      ],
+      "answer": "b 仍表示“南”。重绑 a 不会追溯修改先前的值。",
+      "pitfall": "重绑 a 不会追溯修改先前的值。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-105",
+        "focus": "定位最后的码元"
+      },
+      {
+        "target": "kotlin-lesson-106",
+        "focus": "分清拼接和求和"
+      },
+      {
+        "target": "kotlin-lesson-107",
+        "focus": "划清变量边界"
+      },
+      {
+        "target": "kotlin-lesson-108",
+        "focus": "检查查找失败值"
+      },
+      {
+        "target": "kotlin-lesson-109",
+        "focus": "检查大小写差异"
+      },
+      {
+        "target": "kotlin-lesson-110",
+        "focus": "推导截取范围"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-105",
+    "order": 105,
+    "parent": "kotlin-lesson-104",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.2.1　String",
+    "original": "7.2.1　String",
+    "translation": null,
+    "number": "7.2.1",
+    "navigation": "7.2.1",
+    "aliases": [
+      "String",
+      "7.2.1String"
+    ],
+    "page": 137,
+    "source": "kt-src-105",
+    "printParent": "kt-src-104",
+    "children": [],
+    "goal": "定位最后的码元",
+    "prerequisites": [
+      "kotlin-lesson-104"
+    ],
+    "explanation": "String 的下标从零开始，length 统计 UTF-16 码元。按下标取一个 Char 未必得到整个可见符号。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "\"甲乙\" 长度为 2，下标 1 处是乙。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-105.check",
+      "prompt": "\"A😀\" 的最后一个有效下标是 1 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "String 的下标从零开始，length 统计 UTF-16 码元。",
+        "\"甲乙\" 长度为 2，下标 1 处是乙。"
+      ],
+      "answer": "是 2。表情本身占两个码元，取单个下标可能截断它。",
+      "pitfall": "表情本身占两个码元，取单个下标可能截断它。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-106",
+    "order": 106,
+    "parent": "kotlin-lesson-104",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.2.2　字符串拼接",
+    "original": "7.2.2　字符串拼接",
+    "translation": null,
+    "number": "7.2.2",
+    "navigation": "7.2.2",
+    "aliases": [
+      "字符串拼接",
+      "7.2.2字符串拼接"
+    ],
+    "page": 138,
+    "source": "kt-src-106",
+    "printParent": "kt-src-104",
+    "children": [],
+    "goal": "分清拼接和求和",
+    "prerequisites": [
+      "kotlin-lesson-104",
+      "kotlin-lesson-105"
+    ],
+    "explanation": "从左向右拼接时，已经成为文本的部分会按文本继续组合。此处讨论完整语言的字符串加法。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "\"A\" + (3*2) 先算乘法，结果为 A6。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-106.check",
+      "prompt": "\"票\"+1+2 和 \"票\"+(1+2) 的显示差在哪里？",
+      "kind": "解释判断",
+      "hints": [
+        "从左向右拼接时，已经成为文本的部分会按文本继续组合。",
+        "\"A\" + (3*2) 先算乘法，结果为 A6。"
+      ],
+      "answer": "依次为票12、票3。括号使后者先执行整数加法。",
+      "pitfall": "括号使后者先执行整数加法。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-107",
+    "order": 107,
+    "parent": "kotlin-lesson-104",
+    "chapter": 7,
+    "kind": "run+judge",
+    "title": "7.2.3　字符串模板",
+    "original": "7.2.3　字符串模板",
+    "translation": null,
+    "number": "7.2.3",
+    "navigation": "7.2.3",
+    "aliases": [
+      "字符串模板",
+      "7.2.3字符串模板"
+    ],
+    "page": 139,
+    "source": "kt-src-107",
+    "printParent": "kt-src-104",
+    "children": [],
+    "goal": "划清变量边界",
+    "prerequisites": [
+      "kotlin-lesson-104",
+      "kotlin-lesson-106"
+    ],
+    "explanation": "模板把引用或花括号内表达式的结果嵌入文本。变量名后紧跟字母时要明确边界。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "price 为 6 时模板 \"$price 元\" 展开成 6 元。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "n 为 4，想输出 4kg，写 \"$nkg\" 会读取什么？",
+      "kind": "课堂讨论",
+      "hints": [
+        "模板把引用或花括号内表达式的结果嵌入文本。",
+        "price 为 6 时模板 \"$price 元\" 展开成 6 元。"
+      ],
+      "answer": "会查找 nkg。用 ${n}kg 把名字和单位隔开，避免未定义引用。",
+      "pitfall": "用 ${n}kg 把名字和单位隔开，避免未定义引用。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-107.example",
+      "key": "KEX06",
+      "title": "书签标签",
+      "source": "fun main() {\n    val book = readlnOrNull() ?: \"?\"\n    println(\"[$book]\")\n}\n",
+      "input": "K",
+      "stdout": "[K]\n",
+      "observe": "模板只做一次求值，保留空格",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-107.exercise",
+      "key": "KJ06",
+      "title": "架位标签",
+      "task": "两行是架位名和 0 到 99 的格号，输出 架位名[格号+1]，方括号内写计算结果，保留空格。 运行时须观察到模板插值和算术。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "A\n4",
+      "stdout": "A[5]\n",
+      "caseCount": 4,
+      "hints": [
+        "架位名两端都留一个空格，检查输出是否保留。",
+        "方括号是文字，格号要先加一。"
+      ],
+      "solution": "help/KJ06.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    },
+    "bridge": {
+      "links": [
+        "kotlin-lesson-094",
+        "kotlin-lesson-104"
+      ],
+      "text": "先把 readlnOrNull() 看成读一行。?.toIntOrNull() 在有文本时尝试转数，?: 只在结果缺失时取备用值。println 把结果写成一行，美元符引入要显示的值。"
+    }
+  },
+  {
+    "id": "kotlin-lesson-108",
+    "order": 108,
+    "parent": "kotlin-lesson-104",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.2.4　字符串查找",
+    "original": "7.2.4　字符串查找",
+    "translation": null,
+    "number": "7.2.4",
+    "navigation": "7.2.4",
+    "aliases": [
+      "字符串查找",
+      "7.2.4字符串查找"
+    ],
+    "page": 140,
+    "source": "kt-src-108",
+    "printParent": "kt-src-104",
+    "children": [],
+    "goal": "检查查找失败值",
+    "prerequisites": [
+      "kotlin-lesson-104",
+      "kotlin-lesson-107"
+    ],
+    "explanation": "简单查找返回首次出现的位置，找不到时返回 -1。零也是有效位置。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "\"ABCA\" 查找 B 首次位置为 1。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-108.check",
+      "prompt": "在 \"ABA\" 中找 A 与 C，返回值各是多少？",
+      "kind": "解释判断",
+      "hints": [
+        "简单查找返回首次出现的位置，找不到时返回 -1。",
+        "\"ABCA\" 查找 B 首次位置为 1。"
+      ],
+      "answer": "分别为 0 和 -1。用大于 0 判断存在会漏掉首字符。",
+      "pitfall": "用大于 0 判断存在会漏掉首字符。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-109",
+    "order": 109,
+    "parent": "kotlin-lesson-104",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.2.5　字符串比较",
+    "original": "7.2.5　字符串比较",
+    "translation": null,
+    "number": "7.2.5",
+    "navigation": "7.2.5",
+    "aliases": [
+      "字符串比较",
+      "7.2.5字符串比较"
+    ],
+    "page": 142,
+    "source": "kt-src-109",
+    "printParent": "kt-src-104",
+    "children": [],
+    "goal": "检查大小写差异",
+    "prerequisites": [
+      "kotlin-lesson-104",
+      "kotlin-lesson-108"
+    ],
+    "explanation": "比较文本内容用 ==，对象身份则是另一个问题。大小写默认参与内容比较。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "来自不同输入行的两个 \"go\" 用 == 比较为 true。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-109.check",
+      "prompt": "用户输入 \"Ok\"，与 \"OK\" 相等吗？",
+      "kind": "解释判断",
+      "hints": [
+        "比较文本内容用 ==，对象身份则是另一个问题。",
+        "来自不同输入行的两个 \"go\" 用 == 比较为 true。"
+      ],
+      "answer": "不相等。若要忽略大小写，应明确选择相应比较规则。",
+      "pitfall": "若要忽略大小写，应明确选择相应比较规则。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-110",
+    "order": 110,
+    "parent": "kotlin-lesson-104",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.2.6　字符串截取",
+    "original": "7.2.6　字符串截取",
+    "translation": null,
+    "number": "7.2.6",
+    "navigation": "7.2.6",
+    "aliases": [
+      "字符串截取",
+      "7.2.6字符串截取"
+    ],
+    "page": 144,
+    "source": "kt-src-110",
+    "printParent": "kt-src-104",
+    "children": [],
+    "goal": "推导截取范围",
+    "prerequisites": [
+      "kotlin-lesson-104",
+      "kotlin-lesson-109"
+    ],
+    "explanation": "substring 的结束下标不计入结果。选定长度后，可用起点加长度确定终点。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "\"31415\" 截取 [1,4) 得 141。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-110.check",
+      "prompt": "从 \"K2026\" 取年份的前两位，substring(1,3) 得什么？",
+      "kind": "解释判断",
+      "hints": [
+        "substring 的结束下标不计入结果。",
+        "\"31415\" 截取 [1,4) 得 141。"
+      ],
+      "answer": "得到 20。终点 3 指向下一位 2，它不在结果内。",
+      "pitfall": "终点 3 指向下一位 2，它不在结果内。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-111",
+    "order": 111,
+    "parent": "kotlin-lesson-100",
+    "chapter": 7,
+    "kind": "explain",
+    "title": "7.3　可变字符串",
+    "original": "7.3　可变字符串",
+    "translation": null,
+    "number": "7.3",
+    "navigation": "7.3",
+    "aliases": [
+      "可变字符串",
+      "7.3可变字符串"
+    ],
+    "page": 145,
+    "source": "kt-src-111",
+    "printParent": "kt-src-100",
+    "children": [
+      "kotlin-lesson-112",
+      "kotlin-lesson-113"
+    ],
+    "goal": "保留文本快照",
+    "prerequisites": [
+      "kotlin-lesson-100",
+      "kotlin-lesson-110"
+    ],
+    "explanation": "需要逐段拼出长消息时，可以先操作可改写的缓冲区，完成后再取得文本快照。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先保存“北”再往缓冲区追加“京”，新文本成为北京。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "先取“甲”的快照，再往缓冲区添“乙”，旧快照变吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "需要逐段拼出长消息时，可以先操作可改写的缓冲区，完成后再取得文本快照。",
+        "先保存“北”再往缓冲区追加“京”，新文本成为北京。"
+      ],
+      "answer": "旧值仍为甲。可变的是构造缓冲区，已取得的字符串独立保存。",
+      "pitfall": "可变的是构造缓冲区，已取得的字符串独立保存。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-112",
+        "focus": "区分长度与容量"
+      },
+      {
+        "target": "kotlin-lesson-113",
+        "focus": "更新插入后的下标"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-112",
+    "order": 112,
+    "parent": "kotlin-lesson-111",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.3.1　StringBuilder",
+    "original": "7.3.1　StringBuilder",
+    "translation": null,
+    "number": "7.3.1",
+    "navigation": "7.3.1",
+    "aliases": [
+      "StringBuilder",
+      "7.3.1StringBuilder"
+    ],
+    "page": 145,
+    "source": "kt-src-112",
+    "printParent": "kt-src-111",
+    "children": [],
+    "goal": "区分长度与容量",
+    "prerequisites": [
+      "kotlin-lesson-111"
+    ],
+    "explanation": "StringBuilder 维护内容和预留容量。容量为后续追加留空间，不代表已有字符数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "缓冲区先追加 12 再追加 3，保存的文本为 123。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-112.check",
+      "prompt": "预留 20 个位置只追加 \"ab\"，length 是多少？",
+      "kind": "解释判断",
+      "hints": [
+        "StringBuilder 维护内容和预留容量。",
+        "缓冲区先追加 12 再追加 3，保存的文本为 123。"
+      ],
+      "answer": "为 2。未使用的容量不会显示成 18 个空格。",
+      "pitfall": "未使用的容量不会显示成 18 个空格。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-113",
+    "order": 113,
+    "parent": "kotlin-lesson-111",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.3.2　字符串追加、插入、删除和替换",
+    "original": "7.3.2　字符串追加、插入、删除和替换",
+    "translation": null,
+    "number": "7.3.2",
+    "navigation": "7.3.2",
+    "aliases": [
+      "字符串追加、插入、删除和替换",
+      "7.3.2字符串追加、插入、删除和替换"
+    ],
+    "page": 145,
+    "source": "kt-src-113",
+    "printParent": "kt-src-111",
+    "children": [],
+    "goal": "更新插入后的下标",
+    "prerequisites": [
+      "kotlin-lesson-111",
+      "kotlin-lesson-112"
+    ],
+    "explanation": "插入会推后原下标，删除和替换要按操作后的内容重新定位。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "在 AC 的下标 1 插入 B 得 ABC。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-113.check",
+      "prompt": "AB 末尾加 D，在下标 2 插入 C，再删 [1,3)，剩什么？",
+      "kind": "解释判断",
+      "hints": [
+        "插入会推后原下标，删除和替换要按操作后的内容重新定位。",
+        "在 AC 的下标 1 插入 B 得 ABC。"
+      ],
+      "answer": "先成 ABCD，删 BC 后为 AD。若还按插入前的位置删除就会误删 D。",
+      "pitfall": "若还按插入前的位置删除就会误删 D。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-114",
+    "order": 114,
+    "parent": "kotlin-lesson-100",
+    "chapter": 7,
+    "kind": "explain",
+    "title": "7.4　正则表达式",
+    "original": "7.4　正则表达式",
+    "translation": null,
+    "number": "7.4",
+    "navigation": "7.4",
+    "aliases": [
+      "正则表达式",
+      "7.4正则表达式"
+    ],
+    "page": 148,
+    "source": "kt-src-114",
+    "printParent": "kt-src-100",
+    "children": [
+      "kotlin-lesson-115",
+      "kotlin-lesson-116",
+      "kotlin-lesson-117",
+      "kotlin-lesson-118",
+      "kotlin-lesson-119"
+    ],
+    "goal": "区分整串与局部匹配",
+    "prerequisites": [
+      "kotlin-lesson-100",
+      "kotlin-lesson-113"
+    ],
+    "explanation": "正则把一类文本描述为模式。先判断目标是验证整段、找到片段还是改写内容。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "编号规则为两个大写字母，AZ 通过，A7 不通过。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "输入 X12Y，只要求找到数字，整串匹配数字模式合适吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "正则把一类文本描述为模式。",
+        "编号规则为两个大写字母，AZ 通过，A7 不通过。"
+      ],
+      "answer": "整串匹配会失败。搜索可定位中间的 12。",
+      "pitfall": "搜索可定位中间的 12。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-115",
+        "focus": "表达字面点号"
+      },
+      {
+        "target": "kotlin-lesson-116",
+        "focus": "检查编号位数"
+      },
+      {
+        "target": "kotlin-lesson-117",
+        "focus": "找出首次匹配"
+      },
+      {
+        "target": "kotlin-lesson-118",
+        "focus": "用量词计算替换次数"
+      },
+      {
+        "target": "kotlin-lesson-119",
+        "focus": "保留空字段"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-115",
+    "order": 115,
+    "parent": "kotlin-lesson-114",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.4.1　Regex类",
+    "original": "7.4.1　Regex类",
+    "translation": null,
+    "number": "7.4.1",
+    "navigation": "7.4.1",
+    "aliases": [
+      "Regex类",
+      "7.4.1Regex类"
+    ],
+    "page": 148,
+    "source": "kt-src-115",
+    "printParent": "kt-src-114",
+    "children": [],
+    "goal": "表达字面点号",
+    "prerequisites": [
+      "kotlin-lesson-114"
+    ],
+    "explanation": "Regex 对象保存可重复使用的匹配规则。先分清宿主字符串转义和正则语法。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "模式 [A-Z] 对单字符 Q 匹配成功。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-115.check",
+      "prompt": "匹配一个真正的点，模式 [.] 与 . 哪个更精确？",
+      "kind": "解释判断",
+      "hints": [
+        "Regex 对象保存可重复使用的匹配规则。",
+        "模式 [A-Z] 对单字符 Q 匹配成功。"
+      ],
+      "answer": "[.] 只匹配点号。单独的点能匹配许多其他字符。",
+      "pitfall": "单独的点能匹配许多其他字符。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-116",
+    "order": 116,
+    "parent": "kotlin-lesson-114",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.4.2　字符串匹配",
+    "original": "7.4.2　字符串匹配",
+    "translation": null,
+    "number": "7.4.2",
+    "navigation": "7.4.2",
+    "aliases": [
+      "字符串匹配",
+      "7.4.2字符串匹配"
+    ],
+    "page": 148,
+    "source": "kt-src-116",
+    "printParent": "kt-src-114",
+    "children": [],
+    "goal": "检查编号位数",
+    "prerequisites": [
+      "kotlin-lesson-114",
+      "kotlin-lesson-115"
+    ],
+    "explanation": "matches 要求整个输入被模式覆盖。数量限定符可以规定编号的位数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "[0-9]+ 要求至少一位数字，空串不通过。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-116.check",
+      "prompt": "[0-9]{3} 能匹配 \"07\" 或 \"007\" 中的哪一个？",
+      "kind": "解释判断",
+      "hints": [
+        "matches 要求整个输入被模式覆盖。",
+        "[0-9]+ 要求至少一位数字，空串不通过。"
+      ],
+      "answer": "只有 007。编号按字符计数，转成数再验证会丢失前导零。",
+      "pitfall": "编号按字符计数，转成数再验证会丢失前导零。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-117",
+    "order": 117,
+    "parent": "kotlin-lesson-114",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.4.3　字符串查找",
+    "original": "7.4.3　字符串查找",
+    "translation": null,
+    "number": "7.4.3",
+    "navigation": "7.4.3",
+    "aliases": [
+      "字符串查找",
+      "7.4.3字符串查找"
+    ],
+    "page": 149,
+    "source": "kt-src-117",
+    "printParent": "kt-src-114",
+    "children": [],
+    "goal": "找出首次匹配",
+    "prerequisites": [
+      "kotlin-lesson-114",
+      "kotlin-lesson-116"
+    ],
+    "explanation": "find 提供首个匹配及范围，findAll 才继续寻找后续片段。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "搜索 \"R12B3\" 中的连续数字，首段为 12。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-117.check",
+      "prompt": "用 [0-9]+ 搜索 A7B22，第一次就得到 722 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "find 提供首个匹配及范围，findAll 才继续寻找后续片段。",
+        "搜索 \"R12B3\" 中的连续数字，首段为 12。"
+      ],
+      "answer": "第一次得 7，下一段为 22。字母使两段数字断开。",
+      "pitfall": "字母使两段数字断开。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-118",
+    "order": 118,
+    "parent": "kotlin-lesson-114",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.4.4　字符串替换",
+    "original": "7.4.4　字符串替换",
+    "translation": null,
+    "number": "7.4.4",
+    "navigation": "7.4.4",
+    "aliases": [
+      "字符串替换",
+      "7.4.4字符串替换"
+    ],
+    "page": 150,
+    "source": "kt-src-118",
+    "printParent": "kt-src-114",
+    "children": [],
+    "goal": "用量词计算替换次数",
+    "prerequisites": [
+      "kotlin-lesson-114",
+      "kotlin-lesson-117"
+    ],
+    "explanation": "替换以匹配片段为单位，量词决定一段包含几个字符。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把多个连续空格统一替换成一个空格，A   B 变成 A B。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-118.check",
+      "prompt": "把 \"a123b\" 中 [0-9]+ 匹配的内容换成 *，有几颗星？",
+      "kind": "解释判断",
+      "hints": [
+        "替换以匹配片段为单位，量词决定一段包含几个字符。",
+        "把多个连续空格统一替换成一个空格，A   B 变成 A B。"
+      ],
+      "answer": "结果 a*b。去掉加号才会对三个数字分别替换。",
+      "pitfall": "去掉加号才会对三个数字分别替换。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-119",
+    "order": 119,
+    "parent": "kotlin-lesson-114",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "7.4.5　字符串分割",
+    "original": "7.4.5　字符串分割",
+    "translation": null,
+    "number": "7.4.5",
+    "navigation": "7.4.5",
+    "aliases": [
+      "字符串分割",
+      "7.4.5字符串分割"
+    ],
+    "page": 150,
+    "source": "kt-src-119",
+    "printParent": "kt-src-114",
+    "children": [],
+    "goal": "保留空字段",
+    "prerequisites": [
+      "kotlin-lesson-114",
+      "kotlin-lesson-118"
+    ],
+    "explanation": "分割把匹配的分隔符消耗掉，留下两侧字段。连续分隔符是否合并取决于模式。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "以逗号分隔甲,乙,丙得到三个字段。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-119.check",
+      "prompt": "A,,B 按单个逗号与按 ,+ 切开各有几段？",
+      "kind": "解释判断",
+      "hints": [
+        "分割把匹配的分隔符消耗掉，留下两侧字段。",
+        "以逗号分隔甲,乙,丙得到三个字段。"
+      ],
+      "answer": "前者有 3 段，中间为空。后者只有 2 段，丢了缺失字段。",
+      "pitfall": "后者只有 2 段，丢了缺失字段。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  },
+  {
+    "id": "kotlin-lesson-120",
+    "order": 120,
+    "parent": "kotlin-lesson-100",
+    "chapter": 7,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 152,
+    "source": "kt-src-120",
+    "printParent": "kt-src-100",
+    "children": [],
+    "goal": "防止前导零丢失",
+    "prerequisites": [
+      "kotlin-lesson-100",
+      "kotlin-lesson-119"
+    ],
+    "explanation": "一条消息常先拆字段，再验证，最后通过模板输出。要保留能解释错误的原始文本。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "\"A05\" 的数字段可先按两位文本核验，再按需解析为 5。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-120.check",
+      "prompt": "工号 \"007\" 经转数后再拼接，为什么只剩 7？",
+      "kind": "解释判断",
+      "hints": [
+        "一条消息常先拆字段，再验证，最后通过模板输出。",
+        "\"A05\" 的数字段可先按两位文本核验，再按需解析为 5。"
+      ],
+      "answer": "转数舍去了书写格式。按文本验证三位数字即可保留原样。",
+      "pitfall": "按文本验证三位数字即可保留原样。"
+    },
+    "limit": "完整字符串库及正则匹配仅供辨析。"
+  }
+]

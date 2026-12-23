@@ -19,13 +19,20 @@ export function c6Equal(a: unknown, b: unknown): boolean {
     return Array.isArray(b) && a.length === b.length && a.every((v, i) => c6Equal(v, b[i]));
   const x = a as Record<string, unknown>,
     y = b as Record<string, unknown>;
-  const keys = Object.keys(x);
-  return (
-    keys.length === Object.keys(y).length &&
-    keys.every((k) => Object.hasOwn(y, k) && c6Equal(x[k], y[k]))
-  );
+  let count = 0;
+  for (const key in x) {
+    if (!Object.hasOwn(x, key)) continue;
+    if (!Object.hasOwn(y, key) || !c6Equal(x[key], y[key])) return false;
+    count++;
+  }
+  for (const key in y) if (Object.hasOwn(y, key)) count--;
+  return count === 0;
 }
-const size = (s: string) => new TextEncoder().encode(s).length;
+const encoder = new TextEncoder();
+// Long prefixes repeatedly check byte offsets. ASCII is already one byte per
+// code unit. Retain the exact UTF-8 check for any other output.
+export const c6ByteLength = (s: string) =>
+  /[\u0080-\uffff]/.test(s) ? encoder.encode(s).length : s.length;
 export class C6TypeTable {
   readonly types: Map<string, C6Type>;
   constructor(types: C6Type[]) {
@@ -214,16 +221,84 @@ export class C6TypeTable {
       });
   }
 }
-function one(state: C6State, c: C6Change, types: C6TypeTable, reverse: boolean, kind: string) {
+// Scope entry and exit are frequent in long loops. Copy every nested list of
+// the closed STEP records without serializing the entire record each time.
+function copyRecord(record: C6State['frames' | 'scopes' | 'objects'][number]) {
+  if ('scopeIds' in record) return { ...record, scopeIds: record.scopeIds.slice() };
+  if ('aliases' in record)
+    return {
+      ...record,
+      objectIds: record.objectIds.slice(),
+      aliases: record.aliases.map((alias) => ({ ...alias })),
+    };
+  return structuredClone(record);
+}
+// During decode both records have already passed the closed schema. Compare
+// every field without enumerating the keys of every scalar before-image twice.
+function verifyScalar(
+  state: C6State,
+  c: Extract<C6Change, { op: 'control' | 'allocator' | 'counters' }>,
+  reverse: boolean,
+) {
+  switch (c.op) {
+    case 'control': {
+      const x = state.control,
+        y = reverse ? c.after : c.before;
+      c6Assert(
+        x.activeFrameId === y.activeFrameId &&
+          x.nextNodeId === y.nextNodeId &&
+          x.inputCursor === y.inputCursor &&
+          c6Equal(x.returnValue, y.returnValue),
+      );
+      state.control = reverse ? c.before : c.after;
+      break;
+    }
+    case 'allocator': {
+      const x = state.allocator,
+        y = reverse ? c.after : c.before;
+      c6Assert(
+        x.nextAddress === y.nextAddress &&
+          x.liveBytes === y.liveBytes &&
+          x.nextObject === y.nextObject &&
+          x.nextScope === y.nextScope &&
+          x.nextFrame === y.nextFrame,
+      );
+      state.allocator = reverse ? c.before : c.after;
+      break;
+    }
+    case 'counters': {
+      const x = state.counters,
+        y = reverse ? c.after : c.before;
+      c6Assert(
+        x.comparisons === y.comparisons &&
+          x.scalarWrites === y.scalarWrites &&
+          x.arrayWrites === y.arrayWrites &&
+          x.swaps === y.swaps,
+      );
+      state.counters = reverse ? c.before : c.after;
+    }
+  }
+}
+function one(
+  state: C6State,
+  c: C6Change,
+  types: C6TypeTable,
+  reverse: boolean,
+  kind: string,
+  verifying: boolean,
+) {
   if (c.op === 'output') {
     const before = reverse ? c.afterBytes : c.beforeBytes;
     const after = reverse ? c.beforeBytes : c.afterBytes;
-    c6Assert(size(state.output) === before && c.afterBytes === c.beforeBytes + size(c.append));
+    c6Assert(
+      c6ByteLength(state.output) === before &&
+        c.afterBytes === c.beforeBytes + c6ByteLength(c.append),
+    );
     if (reverse) {
       c6Assert(state.output.endsWith(c.append));
       state.output = state.output.slice(0, state.output.length - c.append.length);
     } else state.output += c.append;
-    c6Assert(size(state.output) === after);
+    c6Assert(c6ByteLength(state.output) === after);
     return;
   }
   if (c.op === 'record') {
@@ -233,13 +308,13 @@ function one(state: C6State, c: C6Change, types: C6TypeTable, reverse: boolean, 
     c6Assert(c.index >= 0 && c.index <= table.length);
     if (before === null) {
       c6Assert(after !== null && after.id === c.id && c.index <= table.length);
-      (table as (typeof after)[]).splice(c.index, 0, structuredClone(after));
+      (table as (typeof after)[]).splice(c.index, 0, verifying ? after : copyRecord(after));
     } else {
       c6Assert(before.id === c.id && c6Equal(table[c.index], before));
       if (after === null) table.splice(c.index, 1);
       else {
         c6Assert(after.id === c.id);
-        (table as (typeof after)[])[c.index] = structuredClone(after);
+        (table as (typeof after)[])[c.index] = verifying ? after : copyRecord(after);
       }
     }
   } else if (c.op === 'cell') {
@@ -256,26 +331,61 @@ function one(state: C6State, c: C6Change, types: C6TypeTable, reverse: boolean, 
     const changed = { ...object, cells: object.cells.slice() };
     types.set(changed, c.byteOffset, after as C6Value);
     state.objects[at] = changed;
+  } else if (verifying) {
+    verifyScalar(state, c, reverse);
   } else {
-    const before = reverse ? c.after : c.before,
-      after = reverse ? c.before : c.after;
+    const before = reverse ? c.after : c.before;
     c6Assert(c6Equal(state[c.op], before));
-    Object.assign(state, { [c.op]: structuredClone(after) });
+    // Allocators and counters are flat. A control record can carry a pointer
+    // or floating-point return value, which must not alias the trace.
+    if (c.op === 'allocator') state.allocator = { ...(reverse ? c.before : c.after) };
+    else if (c.op === 'counters') state.counters = { ...(reverse ? c.before : c.after) };
+    else {
+      const next = reverse ? c.before : c.after;
+      state.control =
+        next.returnValue !== null && typeof next.returnValue === 'object'
+          ? structuredClone(next)
+          : { ...next };
+    }
   }
 }
 /** A malformed later atom restores the entire previously accepted state. */
-export function applyC6Step(state: C6State, step: C6Step, types: C6TypeTable, reverse = false) {
-  const changes = reverse ? [...step.changes].reverse() : step.changes,
-    applied: C6Change[] = [];
+function project(
+  state: C6State,
+  step: C6Step,
+  types: C6TypeTable,
+  reverse: boolean,
+  verifying: boolean,
+) {
+  const changes = step.changes;
+  const direction = reverse ? -1 : 1;
+  const first = reverse ? changes.length - 1 : 0;
+  const end = reverse ? -1 : changes.length;
+  let index = first;
   try {
-    for (const c of changes) {
-      one(state, c, types, reverse, step.kind);
-      applied.push(c);
-    }
+    for (; index !== end; index += direction)
+      one(state, changes[index], types, reverse, step.kind, verifying);
   } catch (error) {
-    for (const c of applied.reverse()) one(state, c, types, !reverse, step.kind);
+    while (index !== first) {
+      index -= direction;
+      one(state, changes[index], types, !reverse, step.kind, verifying);
+    }
     throw error;
   }
+}
+export function applyC6Step(state: C6State, step: C6Step, types: C6TypeTable, reverse = false) {
+  project(state, step, types, reverse, false);
+}
+/** @internal Only the schema-checked, private JSON decoder can borrow records.
+ * Its scratch state is discarded. Object cell writes are always copy-on-write.
+ * The public player and individual step API keep their own copies. */
+export function verifyDecodedC6Step(
+  state: C6State,
+  step: C6Step,
+  types: C6TypeTable,
+  reverse = false,
+) {
+  project(state, step, types, reverse, true);
 }
 export class C6Player {
   readonly types: C6TypeTable;

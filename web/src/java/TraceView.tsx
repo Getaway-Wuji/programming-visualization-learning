@@ -47,6 +47,21 @@ export function TraceView({
   const [objectLimit, setObjectLimit] = useState(12);
   const trace = packet.trace;
   const player = useMemo(() => (trace ? new JavaPlayer(trace) : null), [trace]);
+  // Restoring a scope re-inserts its bindings in reverse order. Keep their
+  // first appearance in each frame independent of the playback direction.
+  const frameOrder = useMemo(() => {
+    const order = new Map<number, Set<string>>();
+    if (!trace) return order;
+    for (const frame of trace.initialState.frames)
+      order.set(frame.id, new Set(Object.keys(frame.bindings)));
+    for (const step of trace.steps)
+      for (const change of step.changes) {
+        if (change.op === 'frame' && change.after)
+          order.set(change.after.id, new Set(Object.keys(change.after.bindings)));
+        if (change.op === 'binding' && change.after) order.get(change.frameId)?.add(change.name);
+      }
+    return order;
+  }, [trace]);
   const positions = useMemo(() => javaPositions(source), [source]);
   const current = player?.seek(cursor).state;
   const max = trace?.steps.length ?? 0;
@@ -98,6 +113,12 @@ export function TraceView({
           {fault ? ' · ' + fault.code : ''}
         </p>
       </header>
+      {fault?.code === 'E_JAVA_SYNTAX' && (
+        <p>
+          从诊断位置往前看。检查分号、圆括号和大括号。本课子集要求 if 和 else 的语句体加大括号，标准
+          Java 允许单条语句省略它们。
+        </p>
+      )}
       {faultPosition && (
         <p>
           诊断位置为第 {faultPosition.line} 行、第 {faultPosition.column} 列。
@@ -205,12 +226,14 @@ export function TraceView({
                 <details key={frame.id} open>
                   <summary>调用帧 #{frame.id}</summary>
                   <dl className="python-state-values">
-                    {Object.entries(frame.bindings).map(([key, value]) => (
-                      <div key={key}>
-                        <dt>{key}</dt>
-                        <dd>{javaValue(value)}</dd>
-                      </div>
-                    ))}
+                    {Array.from(frameOrder.get(frame.id) ?? Object.keys(frame.bindings))
+                      .filter((key) => Object.hasOwn(frame.bindings, key))
+                      .map((key) => (
+                        <div key={key}>
+                          <dt>{key}</dt>
+                          <dd>{javaValue(frame.bindings[key])}</dd>
+                        </div>
+                      ))}
                   </dl>
                 </details>
               ))}

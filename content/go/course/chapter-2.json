@@ -1,0 +1,585 @@
+[
+  {
+    "key": "2",
+    "id": "go-ms-2",
+    "sourceId": "ms-cn-2013/2",
+    "parent": null,
+    "title": "布尔与数值类型",
+    "mode": "讲解",
+    "order": 10,
+    "prerequisite": {
+      "lesson": null,
+      "topic": "能分清输入、赋值和打印"
+    },
+    "goal": "从计时需求选择真值、整数、近似数或精确表示",
+    "explanation": "给运动会记成绩时，是否达标只要一个真值，完成圈数用整数，手表读数可能带小数。先看下游需要精确计数还是近似测量，再决定表示方法。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲跑 3 圈，共 1850 毫秒。要保存圈数、平均毫秒数和是否少于 2 秒。",
+      "result": "圈数为 3，平均约 616.67 毫秒，总时长少于 2000 毫秒，判断为真。"
+    },
+    "misconception": "把平均值提前取整再乘回去只得到 1848。",
+    "activity": {
+      "kind": "observe",
+      "task": "甲跑 3 圈，共 1850 毫秒。要保存圈数、平均毫秒数和是否少于 2 秒。",
+      "answer": "圈数为 3，平均约 616.67 毫秒，总时长少于 2000 毫秒，判断为真。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "把原始量和派生量分开。",
+      "判断总时长时直接比较两个毫秒整数。",
+      "圈数为 3，平均约 616.67 毫秒，总时长少于 2000 毫秒，判断为真。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.1",
+    "id": "go-ms-2-1",
+    "sourceId": "ms-cn-2013/2.1",
+    "parent": "go-ms-2",
+    "title": "基础",
+    "mode": "讲解",
+    "order": 11,
+    "prerequisite": {
+      "lesson": "go-ms-2",
+      "topic": "布尔与数值类型"
+    },
+    "goal": "识别预声明标识符、保留字和块作用域",
+    "explanation": "名字在声明生效的范围内指向一个对象。for 这类保留字只能充当语法成分。预声明的名字如 len 原本指向内置函数，也可能被更近的同名声明遮住。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "外层计数为 4，内层另声明同名计数为 1。先在内层读，再退出读取。",
+      "result": "依次读到 1 和 4。离开内层后，外层绑定重新可见。"
+    },
+    "misconception": "用常用内置名当变量会让附近代码失去原来的含义。",
+    "activity": {
+      "kind": "observe",
+      "task": "外层计数为 4，内层另声明同名计数为 1。先在内层读，再退出读取。",
+      "answer": "依次读到 1 和 4。离开内层后，外层绑定重新可见。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "给每对花括号编一个号。",
+      "从观察点向外找第一次命中的声明。",
+      "依次读到 1 和 4。离开内层后，外层绑定重新可见。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.1.u1",
+    "id": "go-ms-2-1-u1",
+    "sourceId": "ms-cn-2013/2.1.u1",
+    "parent": "go-ms-2-1",
+    "title": "常量和变量",
+    "mode": "讲解",
+    "order": 12,
+    "prerequisite": {
+      "lesson": "go-ms-2-1",
+      "topic": "基础"
+    },
+    "goal": "区分常量表示范围、类型推断、零值以及短声明更新",
+    "explanation": "常量表达式可先精确计算，落入变量时才需要适合具体类型。明确类型但没有初值的变量从零值开始。短声明从右边推断类型，同层旧名要更新时可直接赋值。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "常量取 2147483648，先减 1 再存入本课 int，与直接存入相比如何？",
+      "result": "减后得到上界 2147483647，可以保存。直接保存超出 32 位有符号范围。"
+    },
+    "misconception": "常量不能通过后续赋值改变。超范围常量也不会自动变成负数。",
+    "activity": {
+      "kind": "observe",
+      "task": "常量取 2147483648，先减 1 再存入本课 int，与直接存入相比如何？",
+      "answer": "减后得到上界 2147483647，可以保存。直接保存超出 32 位有符号范围。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先把减法写在常量一侧。",
+      "标出哪一行第一次需要 32 位变量。",
+      "减后得到上界 2147483647，可以保存。直接保存超出 32 位有符号范围。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.1.u1.u1",
+    "id": "go-ms-2-1-u1-u1",
+    "sourceId": "ms-cn-2013/2.1.u1.u1",
+    "parent": "go-ms-2-1-u1",
+    "title": "枚举",
+    "mode": "阅读自检",
+    "order": 13,
+    "prerequisite": {
+      "lesson": "go-ms-2-1-u1",
+      "topic": "常量和变量"
+    },
+    "goal": "手算分组常量中的 iota 编号",
+    "explanation": "iota 在同一组常量声明中按声明规格逐行编号，从 0 开始。省去后续表达式时，前一表达式会在当前行重新求值。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "第一组依次写等待、运行、完成，均取 iota。下一组把低优先级也设为 iota。",
+      "result": "第一组为 0、1、2，第二组的首项重新得到 0。"
+    },
+    "misconception": "同一行写两个名字不等于前进两次。插入新行也可能改变后续编号。",
+    "activity": {
+      "kind": "explain",
+      "task": "同组的三行常量都用 iota，下一组首行也用 iota。按顺序写出四个编号。",
+      "answer": "前组 0、1、2，新组从 0 开始",
+      "reveal": "afterAttempt",
+      "id": "go-ms-2-1-u1-u1.read"
+    },
+    "hints": [
+      "给两组各画一根从零开始的数轴。",
+      "每遇到下一条声明规格再加一。",
+      "第一组为 0、1、2，第二组的首项重新得到 0。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.2",
+    "id": "go-ms-2-2",
+    "sourceId": "ms-cn-2013/2.2",
+    "parent": "go-ms-2",
+    "title": "布尔值和布尔表达式",
+    "mode": "执行示例+独立判题",
+    "order": 14,
+    "prerequisite": {
+      "lesson": "go-ms-2-1-u1",
+      "topic": "常量和变量"
+    },
+    "goal": "判断成绩是否在闭区间[50,60]。",
+    "explanation": "区间有左右两道门，闭区间允许两个端点。用逻辑与要求两边都成立，用逻辑或描述任一侧越界。逻辑与左侧已为假时，右边无需再求值。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "先运行单一条件“低于 60”。再在纸上画从 50 到 60 的实心端点，比较读数 60。",
+      "result": "示例给 60 判假，闭区间题要判真。还要检查 50 本身和紧邻区间外的整数。"
+    },
+    "misconception": "把两道门用或连接，会让过低的成绩凭上界检查过关。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q02",
+      "profile": "go-ms-2-2.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "先写出一个太小的分数和一个太大的分数。",
+      "把低于下界、位于区间、高于上界分别填进真值表。",
+      "左端包括 50，所以左边可以用 n >= 50。再写出另一端的条件，想想两边应同时成立还是任选其一。"
+    ],
+    "originItems": [],
+    "example": {
+      "id": "go.e02",
+      "title": "达标区间",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    fmt.Println(n < 60)\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "59",
+          "stdout": "true\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "60",
+          "stdout": "false\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "61",
+          "stdout": "false\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "0",
+          "stdout": "true\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "2.3",
+    "id": "go-ms-2-3",
+    "sourceId": "ms-cn-2013/2.3",
+    "parent": "go-ms-2",
+    "title": "数值类型",
+    "mode": "讲解",
+    "order": 15,
+    "prerequisite": {
+      "lesson": "go-ms-2-1-u1",
+      "topic": "常量和变量"
+    },
+    "goal": "对比无类型常量、整数和浮点运算何时丢失信息",
+    "explanation": "决定一次除法精度的是参与运算的数。两边都是整型时先得到整数商，之后才转为浮点也找不回余下的部分。需要保留精确关系时还可以同时保存分子和分母。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把 5 张票分给 2 组，比较每组整票数和平均票数。",
+      "result": "整票数 2，余 1 张。按平均份额算是 2.5 张。"
+    },
+    "misconception": "把整数商 2 显示成 2.0 不会补回那半张。",
+    "activity": {
+      "kind": "observe",
+      "task": "把 5 张票分给 2 组，比较每组整票数和平均票数。",
+      "answer": "整票数 2，余 1 张。按平均份额算是 2.5 张。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先问结果可否有分数部分。",
+      "把商乘以除数，检查还差多少。",
+      "整票数 2，余 1 张。按平均份额算是 2.5 张。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.3.1",
+    "id": "go-ms-2-3-1",
+    "sourceId": "ms-cn-2013/2.3.1",
+    "parent": "go-ms-2-3",
+    "title": "整型",
+    "mode": "讲解",
+    "order": 16,
+    "prerequisite": {
+      "lesson": "go-ms-2-3",
+      "topic": "数值类型"
+    },
+    "goal": "以有符号范围、截断和回绕划定 int32 边界",
+    "explanation": "本课 int 取 32 位二补数，范围从 −2147483648 到 2147483647。变量在上界再加一会回到下界。整数除法向零截断，余数与被除数同号或为零。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把 −7 除以 3，分别写商、余数并还原原值。",
+      "result": "商为 −2，余数为 −1，三乘负二再减一回到 −7。"
+    },
+    "misconception": "按向下取整取 −3 会得到正余数，和这里的规则不同。",
+    "activity": {
+      "kind": "observe",
+      "task": "把 −7 除以 3，分别写商、余数并还原原值。",
+      "answer": "商为 −2，余数为 −1，三乘负二再减一回到 −7。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先算绝对值的商。",
+      "用被除数减去商和除数的乘积。",
+      "商为 −2，余数为 −1，三乘负二再减一回到 −7。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.3.1.u1",
+    "id": "go-ms-2-3-1-u1",
+    "sourceId": "ms-cn-2013/2.3.1.u1",
+    "parent": "go-ms-2-3-1",
+    "title": "大整数",
+    "mode": "阅读自检",
+    "order": 17,
+    "prerequisite": {
+      "lesson": "go-ms-2-3-1",
+      "topic": "整型"
+    },
+    "goal": "根据数据位数选择能保留精度的表示",
+    "explanation": "需要很多有效数字时，可把大整数分成多段，由专门的运算处理跨段进位。计算圆周率的多位数字时，也能先放大成整数再逐位提取，并保留额外位控制截断。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "用十进制每段两位保存 9999。最右段加一后，两段都装满了怎么办？",
+      "result": "99 加一写 00 并进位，左段再次进位，扩成 1、00、00，整体为 10000。"
+    },
+    "misconception": "把十的二十次方强制转为 32 位整数无法凭空增加位数。",
+    "activity": {
+      "kind": "explain",
+      "task": "用 int32 存十的二十次方行吗",
+      "answer": "超过 2147483647，任意精度方案另需库，不能靠强制转换保值",
+      "reveal": "afterAttempt",
+      "id": "go-ms-2-3-1-u1.read"
+    },
+    "hints": [
+      "写出 int32 的最大值有几位。",
+      "把它和 1 后面二十个零比较，再考虑增加存储段。",
+      "99 加一写 00 并进位，左段再次进位，扩成 1、00、00，整体为 10000。"
+    ],
+    "originItems": [
+      {
+        "id": "2.3.1.u1-E1",
+        "label": "大整数与圆周率",
+        "pdf": 62,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.3.2",
+    "id": "go-ms-2-3-2",
+    "sourceId": "ms-cn-2013/2.3.2",
+    "parent": "go-ms-2-3",
+    "title": "浮点类型",
+    "mode": "讲解",
+    "order": 18,
+    "prerequisite": {
+      "lesson": "go-ms-2-3",
+      "topic": "数值类型"
+    },
+    "goal": "用小数表示误差说明近似比较和舍入时机",
+    "explanation": "二进制浮点数能精确表示某些分数，例如二分之一。另一些十进制小数在二进制下需要无限多位，存储时只能取邻近值。比较测量值时应先选符合用途的误差限。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "读数为 1.0003 和 1.0007，仪器允许相差 0.001。",
+      "result": "两数差约 0.0004，在约定容差内。若容差改为 0.0001，结论反转。"
+    },
+    "misconception": "显示相同的小数位不能证明内部完全相等，容差也不能脱离单位。",
+    "activity": {
+      "kind": "observe",
+      "task": "读数为 1.0003 和 1.0007，仪器允许相差 0.001。",
+      "answer": "两数差约 0.0004，在约定容差内。若容差改为 0.0001，结论反转。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先算绝对差。",
+      "在同一单位下与两档容差分别比较。",
+      "两数差约 0.0004，在约定容差内。若容差改为 0.0001，结论反转。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.3.2.u1",
+    "id": "go-ms-2-3-2-u1",
+    "sourceId": "ms-cn-2013/2.3.2.u1",
+    "parent": "go-ms-2-3-2",
+    "title": "复数类型",
+    "mode": "阅读自检",
+    "order": 19,
+    "prerequisite": {
+      "lesson": "go-ms-2-3-2",
+      "topic": "浮点类型"
+    },
+    "goal": "展开复数乘积并分别合并实部和虚部",
+    "explanation": "复数由实部和虚部组成。乘法先按分配律展开，再把 i 的平方替换成 −1，把带 i 的项归到一起。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "计算 (1+i) 与 (1−i) 的乘积，再单独看 i 乘 i。",
+      "result": "前者的虚部相消，实部为 2。后者结果为 −1，虚部也为 0。"
+    },
+    "misconception": "把 i 当成普通正数会把平方项的符号写反。",
+    "activity": {
+      "kind": "explain",
+      "task": "两个虚数单位相乘仍有虚部吗",
+      "answer": "平方为负一，虚部为零",
+      "reveal": "afterAttempt",
+      "id": "go-ms-2-3-2-u1.read"
+    },
+    "hints": [
+      "先标出一共有几项带一个 i。",
+      "将含两个 i 的项移到实部。",
+      "前者的虚部相消，实部为 2。后者结果为 −1，虚部也为 0。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.4",
+    "id": "go-ms-2-4",
+    "sourceId": "ms-cn-2013/2.4",
+    "parent": "go-ms-2",
+    "title": "例子：statistics",
+    "mode": "讲解",
+    "order": 20,
+    "prerequisite": {
+      "lesson": "go-ms-2-3",
+      "topic": "数值类型"
+    },
+    "goal": "把统计计算与 HTTP 交互拆开，指出可单测部分",
+    "explanation": "统计网页有两个边界。外层把请求中的文字变成数列，再把结果排成页面。内层只接收数列并计算，因而可以脱离浏览器检查它。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "客户端送来文本“2 4 6”。若页面把均值显示成 46，先检查哪里？",
+      "result": "解析后应有三项，合计 12，均值 4。若函数给出 4，继续查模板是否把末项 6 拼到了后面。"
+    },
+    "misconception": "只重载页面无法区分解析、计算和显示的错误。",
+    "activity": {
+      "kind": "observe",
+      "task": "客户端送来文本“2 4 6”。若页面把均值显示成 46，先检查哪里？",
+      "answer": "解析后应有三项，合计 12，均值 4。若函数给出 4，继续查模板是否把末项 6 拼到了后面。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "分别记录文本、数组和结果。",
+      "用相同数组单独推算函数的返回值。",
+      "解析后应有三项，合计 12，均值 4。若函数给出 4，继续查模板是否把末项 6 拼到了后面。"
+    ],
+    "originItems": [
+      {
+        "id": "2.4-E1",
+        "label": "statistics · 统计 Web 应用",
+        "pdf": 71,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.4.1",
+    "id": "go-ms-2-4-1",
+    "sourceId": "ms-cn-2013/2.4.1",
+    "parent": "go-ms-2-4",
+    "title": "实现一个简单的统计函数",
+    "mode": "阅读自检",
+    "order": 21,
+    "prerequisite": {
+      "lesson": "go-ms-2-4",
+      "topic": "例子：statistics"
+    },
+    "goal": "比较异常大值对不同统计量的影响",
+    "explanation": "均值用总和除以样本数。中位数要先排序，奇数个取中间那项，偶数个取中间两项的平均。极大的观测值能把均值推高，却未必改变中位数。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把 10、1、1 排序，再把 10 改为 100。",
+      "result": "第一次均值 4，中位数 1。第二次均值 34，中位数仍为 1。"
+    },
+    "misconception": "空集合没有中间项，也不能用零作为除数。",
+    "activity": {
+      "kind": "explain",
+      "task": "输入 1、1、10 的均值和中位数是否相同",
+      "answer": "均值 4，中位数 1，后者依赖排序位置",
+      "reveal": "afterAttempt",
+      "id": "go-ms-2-4-1.read"
+    },
+    "hints": [
+      "先把中间位置圈出来。",
+      "比较修改前后总和相差多少。",
+      "第一次均值 4，中位数 1。第二次均值 34，中位数仍为 1。"
+    ],
+    "originItems": [
+      {
+        "id": "2.4.1-E1",
+        "label": "统计函数",
+        "pdf": 72,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.4.2",
+    "id": "go-ms-2-4-2",
+    "sourceId": "ms-cn-2013/2.4.2",
+    "parent": "go-ms-2-4",
+    "title": "实现一个基本的 HTTP 服务器",
+    "mode": "阅读自检",
+    "order": 22,
+    "prerequisite": {
+      "lesson": "go-ms-2-4",
+      "topic": "例子：statistics"
+    },
+    "goal": "为提交的数字设计进入统计函数前的检查",
+    "explanation": "HTTP 处理函数把每次请求当成独立作业。先检查字段是否存在，再解析数值，最后调用统计函数。错误应告诉读者具体是哪一个字段。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲提交“0 4”，乙没有提交数字字段。两人都能得到均值吗？",
+      "result": "甲的均值为 2。乙应收到缺少数字的提示，不能生成一份零分报告。"
+    },
+    "misconception": "把缺失和解析失败都改成 0 会改变样本数。",
+    "activity": {
+      "kind": "explain",
+      "task": "请求字段缺失能当作数值 0 吗",
+      "answer": "先校验输入，有效零与错误响应分开",
+      "reveal": "afterAttempt",
+      "id": "go-ms-2-4-2.read"
+    },
+    "hints": [
+      "给字段缺失和合法零各放一张纸条。",
+      "只让通过解析的纸条进入求和步骤。",
+      "甲的均值为 2。乙应收到缺少数字的提示，不能生成一份零分报告。"
+    ],
+    "originItems": [
+      {
+        "id": "2.4.2-E1",
+        "label": "HTTP 请求处理",
+        "pdf": 73,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  },
+  {
+    "key": "2.5",
+    "id": "go-ms-2-5",
+    "sourceId": "ms-cn-2013/2.5",
+    "parent": "go-ms-2",
+    "title": "练习",
+    "mode": "阅读自检",
+    "order": 23,
+    "prerequisite": {
+      "lesson": "go-ms-2-4-1",
+      "topic": "实现一个简单的统计函数"
+    },
+    "goal": "计算重复样本的波动并检验方程的特殊根",
+    "explanation": "给统计页加众数和标准差，要分别保存频次与相对均值的偏差。另一个计算页面求二次方程的根，先看二次项系数是否为零，再看判别式的符号。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "用 4、4 测统计，再用 x²−4x+4=0 测方程的重根。",
+      "result": "众数和均值均为 4，两次偏差为零，标准差为 0。方程判别式为 0，只有重根 2。"
+    },
+    "misconception": "均值大不代表波动大。二次项系数为零时直接套求根公式还会除零。",
+    "activity": {
+      "kind": "explain",
+      "task": "两次同值观测的离散程度如何",
+      "answer": "偏差均为零，不能把均值当标准差",
+      "reveal": "afterAttempt",
+      "id": "go-ms-2-5.read"
+    },
+    "hints": [
+      "把两个样本各自减去均值。",
+      "对方程另列系数 1、−4、4，先求判别式。",
+      "众数和均值均为 4，两次偏差为零，标准差为 0。方程判别式为 0，只有重根 2。"
+    ],
+    "originItems": [
+      {
+        "id": "2.5-Q1",
+        "label": "statistics 增加众数与标准差",
+        "pdf": 76,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "2.5-Q2",
+        "label": "二次方程 Web 求解",
+        "pdf": 77,
+        "kind": "bookExercise",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节用纸面数值推演，工作台限 32 位整数等基础类型，不执行浮点库或 HTTP 服务。"
+  }
+]

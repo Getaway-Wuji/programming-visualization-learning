@@ -1,0 +1,713 @@
+[
+  {
+    "id": "kotlin-lesson-422",
+    "order": 422,
+    "parent": null,
+    "chapter": 25,
+    "kind": "explain",
+    "title": "第 25 章　轻量级SQL框架——Exposed",
+    "original": "第 25 章　轻量级SQL框架——Exposed",
+    "translation": null,
+    "number": "25",
+    "navigation": "25",
+    "aliases": [
+      "轻量级SQL框架——Exposed",
+      "第25章轻量级SQL框架——Exposed"
+    ],
+    "page": 470,
+    "source": "kt-src-422",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-423",
+      "kotlin-lesson-427",
+      "kotlin-lesson-428",
+      "kotlin-lesson-432",
+      "kotlin-lesson-436"
+    ],
+    "goal": "区分映射声明与真实建表",
+    "prerequisites": [
+      "kotlin-lesson-421"
+    ],
+    "explanation": "Exposed 把 Kotlin 中的表、列或实体操作转成数据库访问。本章按给定表和结果推演，不建立真实连接。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "表映射定义一个整数字段，执行查询后才能看到实际存入的 8。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "定义 Books 表对象后，没有执行建表或迁移，数据库会自行新增表吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "Exposed 把 Kotlin 中的表、列或实体操作转成数据库访问。",
+        "表映射定义一个整数字段，执行查询后才能看到实际存入的 8。"
+      ],
+      "answer": "不会。代码中的映射和数据库里的实际结构要分别核实。",
+      "pitfall": "代码中的映射和数据库里的实际结构要分别核实。"
+    },
+    "limit": "不连接数据库或执行框架代码。",
+    "transfer": {
+      "prompt": "查商品 7 成功却在订单提交时失败，能把查询结果当成成交记录吗？",
+      "criteria": "查询只说明读到对应行，库存约束或提交仍可能失败。回滚后核对订单与明细，不能把空结果归因于已成交。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-423",
+        "focus": "确认当前数据库"
+      },
+      {
+        "target": "kotlin-lesson-427",
+        "focus": "区分条件表达与执行"
+      },
+      {
+        "target": "kotlin-lesson-428",
+        "focus": "确认查询需要的事务范围"
+      },
+      {
+        "target": "kotlin-lesson-432",
+        "focus": "手算一对多连接行数"
+      },
+      {
+        "target": "kotlin-lesson-436",
+        "focus": "逐项对照两种访问结果"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-423",
+    "order": 423,
+    "parent": "kotlin-lesson-422",
+    "chapter": 25,
+    "kind": "explain",
+    "title": "25.1　MySQL数据库管理系统",
+    "original": "25.1　MySQL数据库管理系统",
+    "translation": null,
+    "number": "25.1",
+    "navigation": "25.1",
+    "aliases": [
+      "MySQL数据库管理系统",
+      "25.1MySQL数据库管理系统"
+    ],
+    "page": 471,
+    "source": "kt-src-423",
+    "printParent": "kt-src-422",
+    "children": [
+      "kotlin-lesson-424",
+      "kotlin-lesson-425",
+      "kotlin-lesson-426"
+    ],
+    "goal": "确认当前数据库",
+    "prerequisites": [
+      "kotlin-lesson-422"
+    ],
+    "explanation": "数据库服务负责保存和查询数据，应用通过连接向指定数据库提出请求。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一实例的测试库只有一条样例，展示库则可能有几十条。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "两个项目连到同一实例的不同库，书目表同名，查询结果应相同吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "数据库服务负责保存和查询数据，应用通过连接向指定数据库提出请求。",
+        "同一实例的测试库只有一条样例，展示库则可能有几十条。"
+      ],
+      "answer": "不一定。还要看选择的库和各自记录。",
+      "pitfall": "还要看选择的库和各自记录。"
+    },
+    "limit": "不连接数据库或执行框架代码。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-424",
+        "focus": "检查服务可用条件"
+      },
+      {
+        "target": "kotlin-lesson-425",
+        "focus": "核对查询上下文"
+      },
+      {
+        "target": "kotlin-lesson-426",
+        "focus": "选择查看列定义的命令"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-424",
+    "order": 424,
+    "parent": "kotlin-lesson-423",
+    "chapter": 25,
+    "kind": "read-check",
+    "title": "25.1.1　数据库安装与配置",
+    "original": "25.1.1　数据库安装与配置",
+    "translation": null,
+    "number": "25.1.1",
+    "navigation": "25.1.1",
+    "aliases": [
+      "数据库安装与配置",
+      "25.1.1数据库安装与配置"
+    ],
+    "page": 471,
+    "source": "kt-src-424",
+    "printParent": "kt-src-423",
+    "children": [],
+    "goal": "检查服务可用条件",
+    "prerequisites": [
+      "kotlin-lesson-423"
+    ],
+    "explanation": "配置实例时分别记下服务状态、监听位置和数据目录。客户端工具是否打开不能代表服务是否可用。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "管理工具已安装但数据库服务未启动时，无法建立正常会话。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-424.check",
+      "prompt": "管理窗口可启动，连接却被拒绝，应先确认哪一层？",
+      "kind": "解释判断",
+      "hints": [
+        "配置实例时分别记下服务状态、监听位置和数据目录。",
+        "管理工具已安装但数据库服务未启动时，无法建立正常会话。"
+      ],
+      "answer": "核实目标服务是否运行并监听约定的端口，先别改查询条件。",
+      "pitfall": "核实目标服务是否运行并监听约定的端口，先别改查询条件。"
+    },
+    "limit": "不连接数据库或执行框架代码。"
+  },
+  {
+    "id": "kotlin-lesson-425",
+    "order": 425,
+    "parent": "kotlin-lesson-423",
+    "chapter": 25,
+    "kind": "read-check",
+    "title": "25.1.2　连接MySQL服务器",
+    "original": "25.1.2　连接MySQL服务器",
+    "translation": null,
+    "number": "25.1.2",
+    "navigation": "25.1.2",
+    "aliases": [
+      "连接MySQL服务器",
+      "25.1.2连接MySQL服务器"
+    ],
+    "page": 476,
+    "source": "kt-src-425",
+    "printParent": "kt-src-423",
+    "children": [],
+    "goal": "核对查询上下文",
+    "prerequisites": [
+      "kotlin-lesson-423",
+      "kotlin-lesson-424"
+    ],
+    "explanation": "建立连接后仍要选择实际操作的数据库。用户能登录不等于能访问所有表。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "显式指定馆藏库后，同名表按该库的结构解析。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-425.check",
+      "prompt": "会话已连通，查询 Books 提示没有选库，换一条筛选条件有用吗？",
+      "kind": "解释判断",
+      "hints": [
+        "建立连接后仍要选择实际操作的数据库。",
+        "显式指定馆藏库后，同名表按该库的结构解析。"
+      ],
+      "answer": "没用。先确认当前库或明确限定表名。",
+      "pitfall": "先确认当前库或明确限定表名。"
+    },
+    "limit": "不连接数据库或执行框架代码。"
+  },
+  {
+    "id": "kotlin-lesson-426",
+    "order": 426,
+    "parent": "kotlin-lesson-423",
+    "chapter": 25,
+    "kind": "read-check",
+    "title": "25.1.3　常见的管理命令",
+    "original": "25.1.3　常见的管理命令",
+    "translation": null,
+    "number": "25.1.3",
+    "navigation": "25.1.3",
+    "aliases": [
+      "常见的管理命令",
+      "25.1.3常见的管理命令"
+    ],
+    "page": 478,
+    "source": "kt-src-426",
+    "printParent": "kt-src-423",
+    "children": [],
+    "goal": "选择查看列定义的命令",
+    "prerequisites": [
+      "kotlin-lesson-423",
+      "kotlin-lesson-425"
+    ],
+    "explanation": "管理时先辨认当前库，再看表清单和具体列定义。不同命令回答不同层次的问题。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "列清单显示库存使用整数类型，便于核对映射。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-426.check",
+      "prompt": "想确认 price 的类型，只查看 SHOW TABLES 够吗？",
+      "kind": "解释判断",
+      "hints": [
+        "管理时先辨认当前库，再看表清单和具体列定义。",
+        "列清单显示库存使用整数类型，便于核对映射。"
+      ],
+      "answer": "不够。它只列出表名，需查看目标表的列定义。",
+      "pitfall": "它只列出表名，需查看目标表的列定义。"
+    },
+    "limit": "不连接数据库或执行框架代码。"
+  },
+  {
+    "id": "kotlin-lesson-427",
+    "order": 427,
+    "parent": "kotlin-lesson-422",
+    "chapter": 25,
+    "kind": "read-check",
+    "title": "25.2　Kotlin与DSL语言",
+    "original": "25.2　Kotlin与DSL语言",
+    "translation": null,
+    "number": "25.2",
+    "navigation": "25.2",
+    "aliases": [
+      "Kotlin与DSL语言",
+      "25.2Kotlin与DSL语言"
+    ],
+    "page": 484,
+    "source": "kt-src-427",
+    "printParent": "kt-src-422",
+    "children": [],
+    "goal": "区分条件表达与执行",
+    "prerequisites": [
+      "kotlin-lesson-422",
+      "kotlin-lesson-426"
+    ],
+    "explanation": "领域专用语言把某类操作组织成接近问题本身的表达式。Exposed 的条件表达式描述数据库应做的筛选。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把价格和库存条件组合成一个筛选表达式，可一次描述两个要求。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-427.check",
+      "prompt": "构造价格大于 20 的条件，是否已经拿到符合条件的商品？",
+      "kind": "解释判断",
+      "hints": [
+        "领域专用语言把某类操作组织成接近问题本身的表达式。",
+        "把价格和库存条件组合成一个筛选表达式，可一次描述两个要求。"
+      ],
+      "answer": "还没有。条件只是查询的一部分，仍要执行并读取结果。",
+      "pitfall": "条件只是查询的一部分，仍要执行并读取结果。"
+    },
+    "limit": "不连接数据库或执行框架代码。"
+  },
+  {
+    "id": "kotlin-lesson-428",
+    "order": 428,
+    "parent": "kotlin-lesson-422",
+    "chapter": 25,
+    "kind": "explain",
+    "title": "25.3　使用Exposed框架",
+    "original": "25.3　使用Exposed框架",
+    "translation": null,
+    "number": "25.3",
+    "navigation": "25.3",
+    "aliases": [
+      "使用Exposed框架",
+      "25.3使用Exposed框架"
+    ],
+    "page": 485,
+    "source": "kt-src-428",
+    "printParent": "kt-src-422",
+    "children": [
+      "kotlin-lesson-429",
+      "kotlin-lesson-430",
+      "kotlin-lesson-431"
+    ],
+    "goal": "确认查询需要的事务范围",
+    "prerequisites": [
+      "kotlin-lesson-422",
+      "kotlin-lesson-427"
+    ],
+    "explanation": "使用框架要把连接、映射和事务范围连起来。查询结果何时真正读取也影响资源寿命。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "在事务内取出书名列表，再把普通文本列表交给窗口。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "在事务外才开始遍历依赖该连接的查询，哪里有风险？",
+      "kind": "课堂讨论",
+      "hints": [
+        "使用框架要把连接、映射和事务范围连起来。",
+        "在事务内取出书名列表，再把普通文本列表交给窗口。"
+      ],
+      "answer": "原事务可能已经结束。可在事务内提取页面需要的普通数据。",
+      "pitfall": "可在事务内提取页面需要的普通数据。"
+    },
+    "limit": "不连接数据库或执行框架代码。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-429",
+        "focus": "排查运行时驱动"
+      },
+      {
+        "target": "kotlin-lesson-430",
+        "focus": "计算筛选与投影后的形状"
+      },
+      {
+        "target": "kotlin-lesson-431",
+        "focus": "识别关联加载的额外访问"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-429",
+    "order": 429,
+    "parent": "kotlin-lesson-428",
+    "chapter": 25,
+    "kind": "read-check",
+    "title": "25.3.1　配置项目",
+    "original": "25.3.1　配置项目",
+    "translation": null,
+    "number": "25.3.1",
+    "navigation": "25.3.1",
+    "aliases": [
+      "配置项目",
+      "25.3.1配置项目"
+    ],
+    "page": 485,
+    "source": "kt-src-429",
+    "printParent": "kt-src-428",
+    "children": [],
+    "goal": "排查运行时驱动",
+    "prerequisites": [
+      "kotlin-lesson-428"
+    ],
+    "explanation": "框架模块提供查询能力，数据库驱动负责对应连接协议。两项依赖不能互相替代。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "项目依赖里既有查询模块又有适配目标数据库的驱动。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-429.check",
+      "prompt": "表声明能编译，启动提示缺少合适驱动，应该先补哪项？",
+      "kind": "解释判断",
+      "hints": [
+        "框架模块提供查询能力，数据库驱动负责对应连接协议。",
+        "项目依赖里既有查询模块又有适配目标数据库的驱动。"
+      ],
+      "answer": "核对运行时驱动和连接地址。表定义通过只说明编译依赖齐全。",
+      "pitfall": "表定义通过只说明编译依赖齐全。"
+    },
+    "limit": "不连接数据库或执行框架代码。"
+  },
+  {
+    "id": "kotlin-lesson-430",
+    "order": 430,
+    "parent": "kotlin-lesson-428",
+    "chapter": 25,
+    "kind": "read-check",
+    "title": "25.3.2　面向DSL API",
+    "original": "25.3.2　面向DSL API",
+    "translation": null,
+    "number": "25.3.2",
+    "navigation": "25.3.2",
+    "aliases": [
+      "面向DSL API",
+      "25.3.2面向DSLAPI"
+    ],
+    "page": 485,
+    "source": "kt-src-430",
+    "printParent": "kt-src-428",
+    "children": [],
+    "goal": "计算筛选与投影后的形状",
+    "prerequisites": [
+      "kotlin-lesson-428",
+      "kotlin-lesson-429"
+    ],
+    "explanation": "DSL 以表和列构造查询，投影决定返回哪些列，条件决定返回哪些行。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "只取姓名列，三个满足条件的用户会形成三行姓名。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-430.check",
+      "prompt": "库存依次为 0、3、5，只选库存大于 2 的书名，有几行几列？",
+      "kind": "解释判断",
+      "hints": [
+        "DSL 以表和列构造查询，投影决定返回哪些列，条件决定返回哪些行。",
+        "只取姓名列，三个满足条件的用户会形成三行姓名。"
+      ],
+      "answer": "两行一列。参与过滤的库存列未必也要返回。",
+      "pitfall": "参与过滤的库存列未必也要返回。"
+    },
+    "limit": "不连接数据库或执行框架代码。"
+  },
+  {
+    "id": "kotlin-lesson-431",
+    "order": 431,
+    "parent": "kotlin-lesson-428",
+    "chapter": 25,
+    "kind": "read-check",
+    "title": "25.3.3　面向对象API",
+    "original": "25.3.3　面向对象API",
+    "translation": null,
+    "number": "25.3.3",
+    "navigation": "25.3.3",
+    "aliases": [
+      "面向对象API",
+      "25.3.3面向对象API"
+    ],
+    "page": 489,
+    "source": "kt-src-431",
+    "printParent": "kt-src-428",
+    "children": [],
+    "goal": "识别关联加载的额外访问",
+    "prerequisites": [
+      "kotlin-lesson-428",
+      "kotlin-lesson-430"
+    ],
+    "explanation": "实体接口让一条记录通过对象属性访问。按对象导航关系时要留意潜在的额外查询。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一条商品记录可以通过实体属性读出名称和库存。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-431.check",
+      "prompt": "列出十本书再逐本读取作者，能仅凭一个循环断言只访问一次数据库吗？",
+      "kind": "解释判断",
+      "hints": [
+        "实体接口让一条记录通过对象属性访问。",
+        "一条商品记录可以通过实体属性读出名称和库存。"
+      ],
+      "answer": "不能。关联可能在访问时才加载，可查看实际查询日志。",
+      "pitfall": "关联可能在访问时才加载，可查看实际查询日志。"
+    },
+    "limit": "不连接数据库或执行框架代码。"
+  },
+  {
+    "id": "kotlin-lesson-432",
+    "order": 432,
+    "parent": "kotlin-lesson-422",
+    "chapter": 25,
+    "kind": "explain",
+    "title": "25.4　案例：多表连接查询操作",
+    "original": "25.4　案例：多表连接查询操作",
+    "translation": null,
+    "number": "25.4",
+    "navigation": "25.4",
+    "aliases": [
+      "案例：多表连接查询操作",
+      "25.4案例：多表连接查询操作"
+    ],
+    "page": 491,
+    "source": "kt-src-432",
+    "printParent": "kt-src-422",
+    "children": [
+      "kotlin-lesson-433",
+      "kotlin-lesson-434",
+      "kotlin-lesson-435"
+    ],
+    "goal": "手算一对多连接行数",
+    "prerequisites": [
+      "kotlin-lesson-422",
+      "kotlin-lesson-431"
+    ],
+    "explanation": "连接查询把相关表按键组合。一对多关系会让同一侧的字段在结果里重复。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一个订单对应两条明细，按订单号连接会得到两行。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "作者甲有两本书，乙没有书，按作者号内连接得到几行？",
+      "kind": "课堂讨论",
+      "hints": [
+        "连接查询把相关表按键组合。",
+        "一个订单对应两条明细，按订单号连接会得到两行。"
+      ],
+      "answer": "两行都属于甲。内连接不会为乙补一行空书。",
+      "pitfall": "内连接不会为乙补一行空书。"
+    },
+    "limit": "不连接数据库或执行框架代码。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-433",
+        "focus": "选择不产生错配的连接键"
+      },
+      {
+        "target": "kotlin-lesson-434",
+        "focus": "从日志数出查询次数"
+      },
+      {
+        "target": "kotlin-lesson-435",
+        "focus": "保留投影后的重复值"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-433",
+    "order": 433,
+    "parent": "kotlin-lesson-432",
+    "chapter": 25,
+    "kind": "read-check",
+    "title": "25.4.1　创建数据库",
+    "original": "25.4.1　创建数据库",
+    "translation": null,
+    "number": "25.4.1",
+    "navigation": "25.4.1",
+    "aliases": [
+      "创建数据库",
+      "25.4.1创建数据库"
+    ],
+    "page": 491,
+    "source": "kt-src-433",
+    "printParent": "kt-src-432",
+    "children": [],
+    "goal": "选择不产生错配的连接键",
+    "prerequisites": [
+      "kotlin-lesson-432"
+    ],
+    "explanation": "建模时先确定主键和引用方向。书表保存作者号，可以把作者姓名等共用信息留在作者表。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "作者表先有编号 7，书表可用 7 表达所属作者。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-433.check",
+      "prompt": "两位作者都叫林，用姓名连接为什么可能多出行？",
+      "kind": "解释判断",
+      "hints": [
+        "建模时先确定主键和引用方向。",
+        "作者表先有编号 7，书表可用 7 表达所属作者。"
+      ],
+      "answer": "每本书可能同时匹配两位作者。使用唯一作者号才能消除歧义。",
+      "pitfall": "使用唯一作者号才能消除歧义。"
+    },
+    "limit": "不连接数据库或执行框架代码。"
+  },
+  {
+    "id": "kotlin-lesson-434",
+    "order": 434,
+    "parent": "kotlin-lesson-432",
+    "chapter": 25,
+    "kind": "read-check",
+    "title": "25.4.2　配置SQL日志",
+    "original": "25.4.2　配置SQL日志",
+    "translation": null,
+    "number": "25.4.2",
+    "navigation": "25.4.2",
+    "aliases": [
+      "配置SQL日志",
+      "25.4.2配置SQL日志"
+    ],
+    "page": 492,
+    "source": "kt-src-434",
+    "printParent": "kt-src-432",
+    "children": [],
+    "goal": "从日志数出查询次数",
+    "prerequisites": [
+      "kotlin-lesson-432",
+      "kotlin-lesson-433"
+    ],
+    "explanation": "SQL 日志可观察发送到数据库的语句数量和条件。记录时应避免包含真实个人数据。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两次加载各执行一次查询，日志至少可看到两条对应语句。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-434.check",
+      "prompt": "点一次页面出现一次主查询和三次逐项查询，共多少次数据库请求？",
+      "kind": "解释判断",
+      "hints": [
+        "SQL 日志可观察发送到数据库的语句数量和条件。",
+        "两次加载各执行一次查询，日志至少可看到两条对应语句。"
+      ],
+      "answer": "按这份日志共四次。界面点击次数与执行语句数没有一一对应关系。",
+      "pitfall": "界面点击次数与执行语句数没有一一对应关系。"
+    },
+    "limit": "不连接数据库或执行框架代码。"
+  },
+  {
+    "id": "kotlin-lesson-435",
+    "order": 435,
+    "parent": "kotlin-lesson-432",
+    "chapter": 25,
+    "kind": "read-check",
+    "title": "25.4.3　实现查询",
+    "original": "25.4.3　实现查询",
+    "translation": null,
+    "number": "25.4.3",
+    "navigation": "25.4.3",
+    "aliases": [
+      "实现查询",
+      "25.4.3实现查询"
+    ],
+    "page": 492,
+    "source": "kt-src-435",
+    "printParent": "kt-src-432",
+    "children": [],
+    "goal": "保留投影后的重复值",
+    "prerequisites": [
+      "kotlin-lesson-432",
+      "kotlin-lesson-434"
+    ],
+    "explanation": "验证查询时先手列连接对，再做筛选和投影，最后比较结果。不指定排序时不要依赖先后。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "结果先按价格再按编号排序，同价条目也有确定的顺序。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-435.check",
+      "prompt": "三条连接结果库存分别 0、4、4，筛选正数并只显示库存，会剩一个 4 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "验证查询时先手列连接对，再做筛选和投影，最后比较结果。",
+        "结果先按价格再按编号排序，同价条目也有确定的顺序。"
+      ],
+      "answer": "通常有两行 4。只选列不会自动去重。",
+      "pitfall": "只选列不会自动去重。"
+    },
+    "limit": "不连接数据库或执行框架代码。"
+  },
+  {
+    "id": "kotlin-lesson-436",
+    "order": 436,
+    "parent": "kotlin-lesson-422",
+    "chapter": 25,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 495,
+    "source": "kt-src-436",
+    "printParent": "kt-src-422",
+    "children": [],
+    "goal": "逐项对照两种访问结果",
+    "prerequisites": [
+      "kotlin-lesson-422",
+      "kotlin-lesson-435"
+    ],
+    "explanation": "用同一张小表对照 DSL 和实体写法，要比较返回内容、访问次数和事务范围。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一题用两种查询都取回书号 8 和 9，可进一步核对各自的价格。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-436.check",
+      "prompt": "两段查询都返回两行就能证明等价吗？",
+      "kind": "解释判断",
+      "hints": [
+        "用同一张小表对照 DSL 和实体写法，要比较返回内容、访问次数和事务范围。",
+        "同一题用两种查询都取回书号 8 和 9，可进一步核对各自的价格。"
+      ],
+      "answer": "不能。还要比较键和值，两条错配的记录也能凑成两行。",
+      "pitfall": "还要比较键和值，两条错配的记录也能凑成两行。"
+    },
+    "limit": "不连接数据库或执行框架代码。"
+  }
+]

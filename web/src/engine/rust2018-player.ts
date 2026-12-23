@@ -31,7 +31,10 @@ export function rustEqual(left: unknown, right: unknown): boolean {
   return true;
 }
 const encoder = new TextEncoder();
-const size = (text: string) => encoder.encode(text).byteLength;
+// ASCII JSON has one byte per UTF-16 code unit. Keep TextEncoder for
+// everything else, including multibyte input and unpaired surrogates.
+const size = (text: string) =>
+  /[\u0080-\uffff]/.test(text) ? encoder.encode(text).byteLength : text.length;
 const initial: RustState = {
   frames: [],
   bindings: [],
@@ -69,7 +72,11 @@ function indexed<T extends { id: number }>(rows: T[], next: number) {
 function objectValue(value: RustValue) {
   return value.kind === 'string-object' || value.kind === 'array-object' ? value.objectId : null;
 }
-function validateState(state: RustState, nodes: ReadonlyMap<number, RustNode>, input: string) {
+function validateState(
+  state: RustState,
+  nodes: ReadonlyMap<number, RustNode>,
+  inputBytes: Uint8Array,
+) {
   const allocator = state.allocator;
   const frames = indexed(state.frames, allocator.nextFrame);
   const bindings = indexed(state.bindings, allocator.nextBinding);
@@ -182,8 +189,7 @@ function validateState(state: RustState, nodes: ReadonlyMap<number, RustNode>, i
     checkValue(null, state.control.returnValue, false);
   }
   rustAssert(state.control.nodeId === null || nodes.has(state.control.nodeId));
-  rustAssert(state.control.inputCursor <= size(input));
-  const inputBytes = encoder.encode(input);
+  rustAssert(state.control.inputCursor <= inputBytes.length);
   rustAssert(
     state.control.inputCursor === inputBytes.length ||
       (inputBytes[state.control.inputCursor] & 0xc0) !== 0x80,
@@ -347,7 +353,8 @@ export function* verifyRustTrace(
   let state = trace.initialState;
   let resultBytes = 0;
   let entered = false;
-  validateState(state, nodes, input);
+  const inputBytes = encoder.encode(input);
+  validateState(state, nodes, inputBytes);
   for (let cursor = 0; cursor <= trace.steps.length; cursor++) {
     if (cursor % 128 === 0) {
       const checkpoint = trace.checkpoints[cursor / 128];
@@ -358,7 +365,7 @@ export function* verifyRustTrace(
     const step = trace.steps[cursor];
     rustAssert(step.seq === cursor + 1 && nodes.has(step.nodeId));
     const next = projectRustStep(state, step);
-    validateState(next, nodes, input);
+    validateState(next, nodes, inputBytes);
     validateTransition(state, next, step);
     rustAssert(rustEqual(projectRustStep(next, step, false), state));
     entered ||= next.frames.length > 0;

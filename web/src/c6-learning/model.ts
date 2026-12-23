@@ -1,12 +1,13 @@
+import { recordKey, validateEvidence, type TopicRecord } from './evidence';
 import type { Ref } from '../storage/model';
 import type { LearningCommand } from '../learning/types';
 export type C6LearningCommand = LearningCommand & { readonly learnVersion: '2.0.0' };
 import { StorageError } from '../storage/errors';
 import { isPositiveInt, isUtcTime, isUuid, validationInternals } from '../storage/validation';
-import type { C6LearningIndex } from './index';
-import { isC6SourceNode } from './index';
+import type { C6RecordIdentities } from './index';
 import { c6LearningRelease } from './release.generated';
 import { engineBuild } from '../generated/c6-teaching/engine-build';
+import { assertArchive, type Archive } from './projects/archive';
 
 export interface C6Attempt {
   eventId: string;
@@ -37,7 +38,9 @@ export type C6CourseActivity = ActivityBase &
     | { kind: 'exercise'; firstPass: C6Attempt | null; latestAttempt: C6Attempt }
   );
 export interface C6CourseDraft {
-  draftVersion: '2.0.0';
+  draftVersion: '2.0.0' | '2.1.0' | '2.2.0';
+  evidence?: TopicRecord[];
+  project?: Archive;
   generation: string;
   documentId: string;
   nodeRef: Ref;
@@ -131,7 +134,7 @@ export function assertC6Attempt(value: unknown, profileId: string): asserts valu
 }
 export function assertC6CourseActivity(
   value: unknown,
-  index: C6LearningIndex,
+  index: C6RecordIdentities,
   generation: string,
   revision: number,
 ): asserts value is C6CourseActivity {
@@ -167,7 +170,7 @@ export function assertC6CourseActivity(
   );
   if (kind === 'lesson') {
     check(
-      index.lessons.some((l) => l[0] === subject.id) &&
+      index.lessonIds.has(subject.id) &&
         isUtcTime(r.startedAt) &&
         r.firstAt <= r.startedAt &&
         r.startedAt <= r.lastAt,
@@ -176,12 +179,12 @@ export function assertC6CourseActivity(
       check(r[key] === null || (isUtcTime(r[key]) && r.firstAt <= r[key] && r[key] <= r.lastAt));
     check(r.completedAt === null || r.readAt !== null);
   } else {
-    const exercise = index.exercises.find((e) => e[0] === subject.id);
+    const exercise = index.exercises.get(subject.id);
     check(exercise);
-    assertC6Attempt(r.latestAttempt, exercise[3]);
+    assertC6Attempt(r.latestAttempt, exercise.profileId);
     check(r.latestAttempt.at <= r.lastAt && r.latestAttempt.at >= r.firstAt);
     if (r.firstPass !== null) {
-      assertC6Attempt(r.firstPass, exercise[3]);
+      assertC6Attempt(r.firstPass, exercise.profileId);
       check(
         r.firstPass.status === 'passed' &&
           r.firstPass.at <= r.lastAt &&
@@ -193,12 +196,21 @@ export function assertC6CourseActivity(
 }
 export function assertC6CourseDraft(
   value: unknown,
-  index: C6LearningIndex,
+  index: C6RecordIdentities,
   generation: string,
   revision: number,
 ): asserts value is C6CourseDraft {
-  version(value, 'draftVersion');
+  const project =
+    !!value &&
+    typeof value === 'object' &&
+    Object.getOwnPropertyDescriptor(value, 'draftVersion')?.value === '2.1.0';
+  const log =
+    !!value &&
+    typeof value === 'object' &&
+    Object.getOwnPropertyDescriptor(value, 'draftVersion')?.value === '2.2.0';
+  if (!project && !log) version(value, 'draftVersion');
   const r = row(value, [
+    ...(project ? ['project'] : log ? ['evidence'] : []),
     'draftVersion',
     'generation',
     'documentId',
@@ -212,7 +224,7 @@ export function assertC6CourseDraft(
   ]);
   const node = ref(r.nodeRef);
   check(
-    r.draftVersion === '2.0.0' &&
+    r.draftVersion === (project ? '2.1.0' : log ? '2.2.0' : '2.0.0') &&
       r.generation === generation &&
       opaque(r.documentId) &&
       opaque(r.sourceRevision) &&
@@ -220,31 +232,53 @@ export function assertC6CourseDraft(
       new TextEncoder().encode(r.source).length <= 32768 &&
       typeof r.input === 'string' &&
       r.input.length <= 256 &&
-      [...r.input].every((c) => c.charCodeAt(0) <= 127) &&
+      (project || [...r.input].every((c) => c.charCodeAt(0) <= 127)) &&
       isPositiveInt(r.revision) &&
       r.revision <= revision &&
       isUtcTime(r.updatedAt) &&
-      isC6SourceNode(index, node.id),
+      index.nodes.has(node.id),
   );
+  if (log) {
+    check(
+      r.documentId === recordKey &&
+        r.source === '' &&
+        r.input === '' &&
+        r.exerciseRef === null &&
+        node.id === 'node.c6.s7.1' &&
+        isUuid(r.sourceRevision),
+    );
+    validateEvidence(r.evidence);
+  }
+  if (project) {
+    check(r.exerciseRef === null && isUuid(r.sourceRevision));
+    assertArchive(r.documentId, r.project);
+  }
   if (r.exerciseRef !== null) {
     const exerciseRef = ref(r.exerciseRef);
-    check(index.exercises.some((e) => e[0] === exerciseRef.id && e[1] === node.id));
+    check(index.exercises.get(exerciseRef.id)?.nodeId === node.id);
   }
 }
 export function assertC6CourseRows(
   rows: C6CourseRows,
-  index: C6LearningIndex,
+  index: C6RecordIdentities,
   generation: string,
   revision: number,
 ): void {
   row(rows, ['activities', 'drafts']);
   dense(rows.activities, 871);
-  dense(rows.drafts, 64);
+  dense(rows.drafts, 65);
   for (const r of rows.activities) assertC6CourseActivity(r, index, generation, revision);
   for (const r of rows.drafts) assertC6CourseDraft(r, index, generation, revision);
   check(
-    bytes(rows.activities) <= 2097152 &&
-      rows.drafts.reduce((n, d) => n + new TextEncoder().encode(d.source).length, 0) <= 2097152,
+    rows.drafts.filter((d) => !d.evidence).length <= 64 &&
+      bytes(rows.activities) <= 2097152 &&
+      rows.drafts.reduce(
+        (n, d) =>
+          n +
+          new TextEncoder().encode(d.source).length +
+          (d.project ? bytes(d.project) : d.evidence ? bytes(d.evidence) : 0),
+        0,
+      ) <= 2097152,
   );
   check(
     new Set(rows.activities.map((r) => r.subjectRef.id)).size === rows.activities.length &&

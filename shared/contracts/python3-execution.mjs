@@ -1,8 +1,8 @@
 // Closed EXEC1.6 / STEP1.5 / DIAG1.5 / JUDGE2.1 / EDIT2.1 wire contract.
-const object = (properties) => ({
+const object = (properties, optional = {}) => ({
   type: 'object',
   required: Object.keys(properties),
-  properties,
+  properties: { ...properties, ...optional },
   additionalProperties: false,
 });
 const integer = (minimum, maximum) => ({ type: 'integer', minimum, maximum });
@@ -140,6 +140,6 @@ export const python3ResponseSchema = {
       trace: nullable(ref('trace')) }),
     case: object({ caseKey: integer(1, 4), stdoutMatches: bool, observationMatches: bool,
       observations: list(object({ seq: integer(1, 20000), nodeId, tag: eventKind, value: nullable(ref('value')) }), 24),
-      packet: ref('packet') }),
+      packet: ref('packet') }, { boundary: ref('packet') }),
   },
 };

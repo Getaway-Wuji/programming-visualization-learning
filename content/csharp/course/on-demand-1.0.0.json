@@ -1,0 +1,1656 @@
+{
+  "language": "csharp",
+  "edition": "9",
+  "version": "1.0.1",
+  "packageRef": "content.csharp.book@1.0.0",
+  "judgeVersion": "1.1.0",
+  "sourceSha256": "00bb8368c1c068eb0b7eebc5f8648003beb2370275e5baa8a058094208a00018",
+  "buildId": "01080f50969358ccdaba703545ca4b3a3bd73d2534cd7fa4d65339f8f1f8c1c5",
+  "profileSha256": "db45084d120924ee1451544cbe5bbfdcf8862d0174ef7d0715c4b0298116c39c",
+  "answers": {
+    "csharp.exercise.j01": {
+      "reference": "using System;\n\nstring s = Console.ReadLine();\nConsole.WriteLine(\"[\" + s + \"]\");",
+      "explanation": "文本是票面标识，直接在原行两端加符号即可。",
+      "hints": [
+        "看清票号的数据类型",
+        "先保留整行",
+        "左括号→原文本→右括号→换行"
+      ]
+    },
+    "csharp.exercise.j02": {
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(a - b);",
+      "explanation": "按收款视角，用实收扣掉应收；相等时差为零。",
+      "hints": [
+        "辨认两次读取的顺序",
+        "列出钱够与不够两种情形",
+        "用实收＝应收＋差额反验"
+      ]
+    },
+    "csharp.exercise.j03": {
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(\"净\" + (a - b));",
+      "explanation": "让减法在数值阶段完成，再把得到的整数接到标签之后。",
+      "hints": [
+        "定位最先变成字符串的节点",
+        "先单独算净变化",
+        "入库与出库→有符号差→标签"
+      ]
+    },
+    "csharp.exercise.j04": {
+      "reference": "using System;\n\nint n = int.Parse(Console.ReadLine());\nConsole.WriteLine(n / 60);\nConsole.WriteLine(n % 60);",
+      "explanation": "以 60 为一组，完整组数给小时，未成组的部分给分钟。",
+      "hints": [
+        "标明一分钟与一小时的关系",
+        "先数完整的小时",
+        "总分钟＝小时×60＋余下分钟"
+      ]
+    },
+    "csharp.exercise.j05": {
+      "reference": "using System;\n\nint n = int.Parse(Console.ReadLine());\nConsole.WriteLine(n >= 1 && n <= 30);",
+      "explanation": "要求同时满足两个边界，也可先判断是否越界，再把结果取反。",
+      "hints": [
+        "各画一条上下界数轴",
+        "取重叠区",
+        "试着把下界外一格和上界本身代入"
+      ]
+    },
+    "csharp.exercise.j06": {
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nint c = int.Parse(Console.ReadLine());\nConsole.WriteLine((a + b) * c);",
+      "explanation": "把每箱成本作为整体乘箱数，或分别求出两种商品的总价后再相加。",
+      "hints": [
+        "找出每箱包括哪些费用",
+        "先写一箱的小计",
+        "按箱相加与按品类相乘互验"
+      ]
+    },
+    "csharp.exercise.j07": {
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nint t = a;\na = b;\nb = t;\nConsole.WriteLine(a);\nConsole.WriteLine(b);",
+      "explanation": "暂存一个旧值，先用另一个填入空出的位置，再把暂存值放回另一槽。",
+      "hints": [
+        "记录两个原槽的编号",
+        "标出第一次覆盖前要保存的数",
+        "交换完成再按原槽顺序输出"
+      ]
+    },
+    "csharp.exercise.j08": {
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nif (b <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    Console.WriteLine(\"每人\" + (a / b));\n    Console.WriteLine(\"剩余\" + (a % b));\n}",
+      "explanation": "分好两条路后，仅在有效路径计算份额与剩余，再给两个数分别加标签。",
+      "hints": [
+        "找第一次使用除数的位置",
+        "令无效人数单独结束处理",
+        "合法分支依次给每人份额和剩余"
+      ]
+    },
+    "csharp.exercise.j09": {
+      "reference": "using System;\n\nint n = int.Parse(Console.ReadLine());\nint s = 0;\nfor (int i = 2; i <= n; i = i + 2)\n{\n    s = s + 1;\n}\nConsole.WriteLine(s);",
+      "explanation": "从首个正偶数出发，每隔两个数计一次；也可逐个检查余数。",
+      "hints": [
+        "从 1 到 n 圈出偶数",
+        "每遇一个只加一次计数",
+        "用偶数上界核末轮"
+      ]
+    },
+    "csharp.exercise.j10": {
+      "reference": "using System;\n\nint[] a = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint v = int.Parse(Console.ReadLine());\nint pos = int.Parse(Console.ReadLine());\nint[] b = new int[a.Length];\nfor (int i = 0; i < a.Length; i = i + 1)\n{\n    b[i] = a[i];\n}\nb[pos] = v;\nConsole.WriteLine(a[pos]);\nConsole.WriteLine(b[0]);\nConsole.WriteLine(b[1]);",
+      "explanation": "按下标逐项复制，确认对象编号不同。仅向第二个数组写新值，再分别读取两份数据。",
+      "hints": [
+        "先数对象号",
+        "逐项检查修改前两表是否一致",
+        "写目标位置→读原同位置→读备份两项"
+      ]
+    },
+    "csharp.exercise.j11": {
+      "reference": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        int a = int.Parse(Console.ReadLine());\n        int b = int.Parse(Console.ReadLine());\n        Console.WriteLine(Max(a, b));\n    }\n\n    static int Max(int x, int y)\n    {\n        if (x > y)\n        {\n            return x;\n        }\n        return y;\n    }\n}",
+      "explanation": "调用时检查两个参数槽的来源，把返回的整数交给输出方法。",
+      "hints": [
+        "核对两个实参的来源",
+        "在返回前标出被选的槽",
+        "调用→比较→返回→输出"
+      ]
+    },
+    "csharp.exercise.j12": {
+      "reference": "using System;\n\nint[] f = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint n = int.Parse(Console.ReadLine());\nif (n <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    int s = 0;\n    for (int i = 0; i < f.Length; i = i + 1)\n    {\n        s = s + f[i];\n    }\n    int q = 0;\n    for (int j = 0; j < f.Length; j = j + 1)\n    {\n        q = q + f[j] / n;\n    }\n    Console.WriteLine(s / n - q);\n}",
+      "explanation": "把每项拆为整份与余数，三项整份相互抵消。剩下的差就是合并余数能凑出的整份数。",
+      "hints": [
+        "圈出三项费用与人数",
+        "各类写成商×人数＋余数",
+        "把余数汇总，数还能凑出几份"
+      ]
+    },
+    "read-csharp-1-1": {
+      "explanation": "区分语言、编译器与运行环境。本平台需先解析受限语法。",
+      "hints": [
+        "找到源码的读者",
+        "比较浏览器与教学解释器",
+        "画出文本→语法树→执行轨迹"
+      ]
+    },
+    "read-csharp-1-2-1": {
+      "explanation": "前者属类库，后者是运行时职责。",
+      "hints": [
+        "先找显式调用",
+        "圈出程序未发出的清理动作",
+        "把取子串和释放托管内存分别连到提供者"
+      ]
+    },
+    "read-csharp-1-2-2": {
+      "explanation": "编辑期诊断不能代替运行和测试。",
+      "hints": [
+        "固定源码",
+        "只换输入九",
+        "分列编辑期信息和运行值"
+      ]
+    },
+    "read-csharp-1-2-3": {
+      "explanation": "核对工作负载与目标框架组件。",
+      "hints": [
+        "记下缺少的项目种类",
+        "重查语言筛选",
+        "从模板追到工作负载和目标框架"
+      ]
+    },
+    "read-csharp-1-3-1": {
+      "explanation": "由启动项目设置决定，项目与解决方案层次不同。",
+      "hints": [
+        "数一数项目节点",
+        "定位启动设置",
+        "将入口分别画在 A、B 下"
+      ]
+    },
+    "read-csharp-ex1": {
+      "explanation": "控件可能未初始化，画出构造、初始化、点击、更新顺序。",
+      "hints": [
+        "列举回调所读的控件",
+        "在构造过程标出首次可用点",
+        "按创建→初始化→点击→更新排列"
+      ]
+    },
+    "read-csharp-2-1-2": {
+      "explanation": "表示和舍入可能有误差，整数分可避开该问题。",
+      "hints": [
+        "检查十分之一能否有限表示",
+        "比较 0.1 与 10 分",
+        "把金额统一到最小单位再求和"
+      ]
+    },
+    "read-csharp-2-1-4": {
+      "explanation": "条件需要布尔表达式，可比较人数是否大于零。",
+      "hints": [
+        "标出人数的类型",
+        "在 1 和 0 之间加比较符",
+        "把比较结果送入 if"
+      ]
+    },
+    "read-csharp-2-2-3": {
+      "explanation": "赋值返回整数，比较 x==0 才给布尔结果。",
+      "hints": [
+        "看符号个数",
+        "列出前后 x 的值",
+        "给条件标上所需的 bool 类型"
+      ]
+    },
+    "read-csharp-2-2-4": {
+      "explanation": "若初值 2 和 5，最终都为 2，需保存旧 y。",
+      "hints": [
+        "画两栏",
+        "第一行后划掉旧 y",
+        "再加第三栏保存即将消失的值"
+      ]
+    },
+    "read-csharp-2-2-5": {
+      "explanation": "只求值被选分支，两个分支仍需通过静态检查。",
+      "hints": [
+        "标记问号前的真假",
+        "划掉运行时未选的一侧",
+        "再单独核两侧类型"
+      ]
+    },
+    "read-csharp-2-3-1": {
+      "explanation": "大小写敏感，命名风格不改变绑定。",
+      "hints": [
+        "逐字符比对",
+        "把两个声明分别编号",
+        "给每处使用连一条指向声明的线"
+      ]
+    },
+    "read-csharp-2-3-2": {
+      "explanation": "读入值不是编译期常量。",
+      "hints": [
+        "暂时遮住输入",
+        "找仍能算出的量",
+        "按编译前已知与运行时获得分类"
+      ]
+    },
+    "read-csharp-2-4-2": {
+      "explanation": "不能隐式贯穿非空段，可合并标签或显式结束。",
+      "hints": [
+        "分开标签和语句",
+        "圈出共用的处理",
+        "检查每个非空段最后的去向"
+      ]
+    },
+    "read-csharp-2-5-2": {
+      "explanation": "先测后做，执行零次。",
+      "hints": [
+        "抄下初始值",
+        "在进入大括号前代入",
+        "划出第一次失败的比较"
+      ]
+    },
+    "read-csharp-2-5-3": {
+      "explanation": "先做再测，至少一次。",
+      "hints": [
+        "从 do 处进入",
+        "先执行一次更新",
+        "在末尾画回到开头的箭头"
+      ]
+    },
+    "read-csharp-2-5-4": {
+      "explanation": "仅退出最近适用循环，外层仍可继续。",
+      "hints": [
+        "给内外层编号",
+        "从 break 连到内层后第一句",
+        "继续外层更新并数访问次数"
+      ]
+    },
+    "read-csharp-ex2": {
+      "explanation": "跟踪 i=3 时的上界条件，正确和是 6。",
+      "hints": [
+        "列出 1、2、3 三行",
+        "在第三行写下比较值",
+        "核对是否执行加法再更新"
+      ]
+    },
+    "read-csharp-3-1-1": {
+      "explanation": "字符串不可变，返回值需另接收。",
+      "hints": [
+        "从零开始标位置",
+        "把返回值另写一行",
+        "分别读出原变量和接收者"
+      ]
+    },
+    "read-csharp-3-1-2": {
+      "explanation": "空行是空串，末尾为 null，均不能直接当已成功解析的零。",
+      "hints": [
+        "画一个换行符",
+        "读两次并记游标",
+        "分别送入解析步骤"
+      ]
+    },
+    "read-csharp-3-1-3": {
+      "explanation": "须约束首尾并明确字符集，a12b 是反例。",
+      "hints": [
+        "写出匹配起点",
+        "尝试 a12b",
+        "同时限制字符集、长度和首尾"
+      ]
+    },
+    "read-csharp-3-2-2": {
+      "explanation": "总长 6，两个维度分别为 2 和 3。",
+      "hints": [
+        "画出两行",
+        "每行填三格",
+        "把总格数与行列各自的上界并列"
+      ]
+    },
+    "read-csharp-3-3-1": {
+      "explanation": "未定义整数也能显式转换，需额外验证。",
+      "hints": [
+        "写出全部命名值",
+        "取集合外的 7",
+        "分开记录能否转换和能否解释"
+      ]
+    },
+    "read-csharp-3-3-2": {
+      "explanation": "结构值按字段复制，数组引用仍共享。",
+      "hints": [
+        "将字段分两行",
+        "给数组画对象号",
+        "分别改编号与元素并检查甲"
+      ]
+    },
+    "read-csharp-ex3": {
+      "explanation": "相同内容不能证明身份，改一侧再观察另一侧及对象号。",
+      "hints": [
+        "选择不同于旧值的新数",
+        "同时对照对象编号",
+        "写一边→读另一边→撤回"
+      ]
+    },
+    "read-csharp-4-1": {
+      "explanation": "领域对象管订单约束，界面负责显示。",
+      "hints": [
+        "分别改数量和颜色",
+        "观察哪项影响总额",
+        "按业务与显示分两栏"
+      ]
+    },
+    "read-csharp-4-2-1": {
+      "explanation": "类型定义和实例化是两个动作。",
+      "hints": [
+        "数出创建动作",
+        "给每个对象编号",
+        "将容量分别写在编号下"
+      ]
+    },
+    "read-csharp-4-2-2": {
+      "explanation": "实例字段各自独立，静态字段随类型共享。",
+      "hints": [
+        "给两个计数器画格子",
+        "分别按两次和一次",
+        "尝试合并格子后再读值"
+      ]
+    },
+    "read-csharp-4-2-4": {
+      "explanation": "可用属性或操作校验负值，封装约束。",
+      "hints": [
+        "写出余额下限",
+        "找所有写入入口",
+        "在写入前加检查并保留旧状态"
+      ]
+    },
+    "read-csharp-4-2-5": {
+      "explanation": "不可从无权代码直接访问，走可见成员。",
+      "hints": [
+        "区分调用者与类型内部",
+        "圈出公开方法",
+        "从查询动作回到私有数据"
+      ]
+    },
+    "read-csharp-4-3-1": {
+      "explanation": "普通类不再自动获得默认无参构造。",
+      "hints": [
+        "列出声明过的构造方法",
+        "数每个入口的参数",
+        "尝试匹配空参数表"
+      ]
+    },
+    "read-csharp-4-3-2": {
+      "explanation": "终结时间不确定，需及时释放时显式管理资源。",
+      "hints": [
+        "标出最后一次使用",
+        "区分失去引用和实际清理",
+        "为文件关闭单列确定的步骤"
+      ]
+    },
+    "read-csharp-4-3-3": {
+      "explanation": "同一参数签名不足以区分。",
+      "hints": [
+        "遮住方法体",
+        "只抄参数类型列表",
+        "用同一实参分别试配"
+      ]
+    },
+    "read-csharp-4-3-4": {
+      "explanation": "默认复制引用，只重绑定形参槽，元素写入可共享。",
+      "hints": [
+        "给实参和形参分槽",
+        "在重绑处换一根箭头",
+        "沿调用方原箭头读第 0 项"
+      ]
+    },
+    "read-csharp-4-4-1": {
+      "explanation": "类型作用域不能代替实例引用。",
+      "hints": [
+        "画两份外层实例",
+        "给盘点器一个引用",
+        "沿引用确定字段值"
+      ]
+    },
+    "read-csharp-4-4-2": {
+      "explanation": "同一类型各部分由编译器合并。",
+      "hints": [
+        "比较两份完整类型名",
+        "确认同属一次编译",
+        "将成员合到一张类型表"
+      ]
+    },
+    "read-csharp-4-5-1": {
+      "explanation": "后者追加换行，前者不自动换行。",
+      "hints": [
+        "给光标画竖线",
+        "每次调用后移动它",
+        "只在附加换行处换纸行"
+      ]
+    },
+    "read-csharp-4-5-2": {
+      "explanation": "上界排除，可取 2、3、4。",
+      "hints": [
+        "标空心右端点",
+        "逐个写下可取整数",
+        "用区间宽度核数量"
+      ]
+    },
+    "read-csharp-4-5-3": {
+      "explanation": "时区差可能跨日，需明确时间基准。",
+      "hints": [
+        "选一个接近午夜的时刻",
+        "加上时区偏移",
+        "检查小时进位有没有改变日期"
+      ]
+    },
+    "read-csharp-4-5-4": {
+      "explanation": "值相等不证明引用相等。",
+      "hints": [
+        "分别记录两段文本的来源",
+        "逐字符比较",
+        "把内容一样和同一实例分列"
+      ]
+    },
+    "read-csharp-ex4": {
+      "explanation": "调用方只需返回值，不应改写费用元素。",
+      "hints": [
+        "保留调用前快照",
+        "连续求和两次",
+        "比较两次返回值与原始元素"
+      ]
+    },
+    "read-csharp-5-1-1": {
+      "explanation": "学生拥有学号，不能推导学生是一种学号。",
+      "hints": [
+        "读出“是一种”这句话",
+        "再试“拥有”",
+        "比较哪种关系允许点名"
+      ]
+    },
+    "read-csharp-5-1-2": {
+      "explanation": "空心三角指向较一般的学生。",
+      "hints": [
+        "找共同字段",
+        "上移共有特征",
+        "将三角尖端放在共有类型"
+      ]
+    },
+    "read-csharp-5-1-3": {
+      "explanation": "ToString 的输出不能代替 Equals 契约。",
+      "hints": [
+        "保留两个不同编号",
+        "分别写显示结果",
+        "再依相等规则比较"
+      ]
+    },
+    "read-csharp-5-2-1": {
+      "explanation": "运行时实现决定实际调用。",
+      "hints": [
+        "固定输入 3",
+        "画出两条对象引用",
+        "分别跟踪实际计费方法"
+      ]
+    },
+    "read-csharp-5-2-2": {
+      "explanation": "按实际对象类型分派，区分 new 隐藏。",
+      "hints": [
+        "找 virtual",
+        "核对派生处是 override 还是 new",
+        "从基类变量沿虚调用寻找实现"
+      ]
+    },
+    "read-csharp-5-3-1": {
+      "explanation": "抽象标记本身仍阻止直接实例化。",
+      "hints": [
+        "圈出类修饰符",
+        "设想全部方法都写完",
+        "再检查创建表达式的目标"
+      ]
+    },
+    "read-csharp-5-3-2": {
+      "explanation": "声明保留签名，具体实现由派生类给出。",
+      "hints": [
+        "抄出面积方法的返回类型",
+        "分开声明和算法",
+        "把乘法写到具体图形栏"
+      ]
+    },
+    "read-csharp-5-3-3": {
+      "explanation": "非抽象派生类必须完成抽象成员。",
+      "hints": [
+        "列出父类待办",
+        "勾掉祖先已经实现的项",
+        "核对具体类型是否仍有空项"
+      ]
+    },
+    "read-csharp-5-4-1": {
+      "explanation": "接口约定可调用行为，可不暴露内部布局。",
+      "hints": [
+        "站到收银方一侧",
+        "列出必须传入和读出的值",
+        "删去只有某渠道才用的字段"
+      ]
+    },
+    "read-csharp-5-4-2": {
+      "explanation": "隐式实现需要匹配的公开成员。",
+      "hints": [
+        "比对完整签名",
+        "检查 public",
+        "区分普通成员与显式接口成员"
+      ]
+    },
+    "read-csharp-5-4-3": {
+      "explanation": "接口允许跨继承树实现。",
+      "hints": [
+        "先画两棵树",
+        "只留下共同动作",
+        "用同一接口连到两类"
+      ]
+    },
+    "read-csharp-5-4-4": {
+      "explanation": "通过相同接口调用，由实现决定行为。",
+      "hints": [
+        "固定消息",
+        "替换接收对象",
+        "比较哪一行调用可以原样保留"
+      ]
+    },
+    "read-csharp-ex5": {
+      "explanation": "车轮是组成部分，可组合而非泛化。",
+      "hints": [
+        "数轮子和车辆",
+        "模拟更换一个轮子",
+        "重画整体指向多个部件的关系"
+      ]
+    },
+    "read-csharp-6-1-1": {
+      "explanation": "固定数组可用，按增删和查询选择。",
+      "hints": [
+        "数固定名额",
+        "模拟替补",
+        "判断动作是替换还是新增"
+      ]
+    },
+    "read-csharp-6-1-2": {
+      "explanation": "元素按 object 取出，须验证并转换。",
+      "hints": [
+        "给两个 7 标类型",
+        "查取出表达式的静态类型",
+        "分别安排拆箱与解析"
+      ]
+    },
+    "read-csharp-6-1-3": {
+      "explanation": "队列甲先，栈乙先。",
+      "hints": [
+        "标记两个入口",
+        "画出取出端",
+        "移走一项后再读下一项"
+      ]
+    },
+    "read-csharp-6-1-4": {
+      "explanation": "需要显式排序或有序键集合。",
+      "hints": [
+        "列插入次序",
+        "另写数值升序",
+        "查哪种容器承诺这种次序"
+      ]
+    },
+    "read-csharp-6-2-1": {
+      "explanation": "静态类型检查可提前拦截。",
+      "hints": [
+        "写出列表元素类型",
+        "把添加参数替换成具体类型",
+        "判断哪一步首先不匹配"
+      ]
+    },
+    "read-csharp-6-2-2": {
+      "explanation": "可空值类型可区分无值和零，区别引用可空标注。",
+      "hints": [
+        "数有成绩的人",
+        "单列缺考标记",
+        "比较分母 2 和 3"
+      ]
+    },
+    "read-csharp-6-2-3": {
+      "explanation": "类型参数可复用同一算法，交换调用方槽另需引用传参。",
+      "hints": [
+        "标出两种值的共同动作",
+        "用 T 表示临时量类型",
+        "检查被写的是形参还是调用槽"
+      ]
+    },
+    "read-csharp-6-2-4": {
+      "explanation": "构造类型不同，普通泛型类无此隐式转换。",
+      "hints": [
+        "展开两个盒子的读取签名",
+        "比较返回类型",
+        "再检查各自允许写入什么"
+      ]
+    },
+    "read-csharp-6-2-5": {
+      "explanation": "已有键 Add 会失败，索引可覆盖。",
+      "hints": [
+        "先列已有键",
+        "分别模拟两种写法",
+        "记录操作结果和最终条数"
+      ]
+    },
+    "read-csharp-6-2-6": {
+      "explanation": "需要相应约束或先做类型检查。",
+      "hints": [
+        "圈出比较动作",
+        "找提供该动作的接口",
+        "把约定加入类型参数约束"
+      ]
+    },
+    "read-csharp-ex6": {
+      "explanation": "候场先进先出，撤销后进先出。",
+      "hints": [
+        "给动作标时间",
+        "分别找最早和最新一次",
+        "画一边进另一边出与同端进出"
+      ]
+    },
+    "read-csharp-7-1": {
+      "explanation": "区分格式问题和范围溢出。",
+      "hints": [
+        "先逐字符看数字",
+        "再与最大值比",
+        "给两次失败各写一句修复提示"
+      ]
+    },
+    "read-csharp-7-2-1": {
+      "explanation": "无条件基类捕获会使后续子类分支不可达。",
+      "hints": [
+        "把格式异常画在大集合里",
+        "从上往下试配",
+        "将具体类型放到一般类型前"
+      ]
+    },
+    "read-csharp-7-2-2": {
+      "explanation": "正常离开前仍运行清理。",
+      "hints": [
+        "标出返回值求出的位置",
+        "在离开前插入关闭动作",
+        "最后才回到调用处"
+      ]
+    },
+    "read-csharp-7-2-3": {
+      "explanation": "先处理再清理，finally 不要求存在未处理异常。",
+      "hints": [
+        "分写成功与失败",
+        "在失败线上加入处理",
+        "找两线共有的收尾"
+      ]
+    },
+    "read-csharp-7-3": {
+      "explanation": "优先合适的既有类型，独立领域语义再专门定义。",
+      "hints": [
+        "列出调用者能做的事",
+        "合并处理相同的错误",
+        "检查剩余类型是否表达独立业务含义"
+      ]
+    },
+    "read-csharp-7-4-1": {
+      "explanation": "调试表达式夹带了业务副作用。",
+      "hints": [
+        "删去调试调用作纸面对照",
+        "找到消失的写入",
+        "先计算再记录结果"
+      ]
+    },
+    "read-csharp-7-4-2": {
+      "explanation": "区分执行前和执行后，单步再核实。",
+      "hints": [
+        "标出当前语句",
+        "记录单步前的余额",
+        "跨过该行再和 6 比较"
+      ]
+    },
+    "read-csharp-ex7": {
+      "explanation": "须区分有效空结果、格式失败和资源故障。",
+      "hints": [
+        "检查是否已发起查询",
+        "确认查询是否正常结束",
+        "再决定纠正输入、重试还是显示空表"
+      ]
+    },
+    "read-csharp-8-1-1": {
+      "explanation": "需要兼容的参数与返回值。",
+      "hints": [
+        "列输入数量",
+        "核对每个类型",
+        "检查返回结果能否交给调用者"
+      ]
+    },
+    "read-csharp-8-1-2": {
+      "explanation": "按调用列表顺序先 A 后 B。",
+      "hints": [
+        "按注册顺序编号",
+        "让首个方法正常结束",
+        "依次拼接日志"
+      ]
+    },
+    "read-csharp-8-1-3": {
+      "explanation": "闭包捕获变量，可能看到新值。",
+      "hints": [
+        "在时间轴写创建和调用",
+        "在中间插入赋值",
+        "沿同一变量追到读取点"
+      ]
+    },
+    "read-csharp-8-2": {
+      "explanation": "外部通常只能订阅和退订。",
+      "hints": [
+        "标出数据来源",
+        "找拥有触发逻辑的类型",
+        "给订阅与通知画相反方向的线"
+      ]
+    },
+    "read-csharp-ex8": {
+      "explanation": "若未去重则两次，检查注册与退订位置。",
+      "hints": [
+        "列出进入页面的次数",
+        "每次添加都写一行",
+        "扣掉退订项再数剩余目标"
+      ]
+    },
+    "read-csharp-9-1-1": {
+      "explanation": "Text 控制显示文字，Name 是控件标识。",
+      "hints": [
+        "记录原标识",
+        "只改 Text",
+        "对照点击时被引用的对象"
+      ]
+    },
+    "read-csharp-9-1-2": {
+      "explanation": "加载和用户操作是不同事件。",
+      "hints": [
+        "画打开时刻",
+        "标出第一次点击",
+        "将准备和提交分别挂到事件上"
+      ]
+    },
+    "read-csharp-9-1-3": {
+      "explanation": "Hide 改可见性，实例和状态可仍在。",
+      "hints": [
+        "记住窗口编号",
+        "标记可见性",
+        "重新显示同一编号并读取文本"
+      ]
+    },
+    "read-csharp-9-1-4": {
+      "explanation": "仍需显示及消息循环。",
+      "hints": [
+        "区分对象表和屏幕",
+        "标出显示动作",
+        "再找负责响应点击的消息循环"
+      ]
+    },
+    "read-csharp-9-1-5": {
+      "explanation": "只在明确肯定返回值后变更。",
+      "hints": [
+        "列出每种返回值",
+        "给肯定项画删除箭头",
+        "对照取消前后条数"
+      ]
+    },
+    "read-csharp-9-2-1": {
+      "explanation": "Text 是字符串，应先校验转换再算数。",
+      "hints": [
+        "在两份 Text 下写类型",
+        "对照 E03 的两棵表达式树",
+        "画输入→解析→运算→写回并标出失败出口"
+      ]
+    },
+    "read-csharp-9-2-2": {
+      "explanation": "提交时还需读 Checked 状态。",
+      "hints": [
+        "固定点击次数",
+        "切换勾选状态",
+        "在提交点再读取 Checked"
+      ]
+    },
+    "read-csharp-9-2-3": {
+      "explanation": "可编辑时允许自由输入，需检查选择状态。",
+      "hints": [
+        "抄下候选项",
+        "输入不存在的文字",
+        "比较 Text 与 SelectedIndex"
+      ]
+    },
+    "read-csharp-9-2-4": {
+      "explanation": "等比缩放以较紧边为限。",
+      "hints": [
+        "算宽度比和高度比",
+        "取较小比例",
+        "从框高减去实际图高"
+      ]
+    },
+    "read-csharp-9-2-5": {
+      "explanation": "区分显示格式和 Value。",
+      "hints": [
+        "先写完整值",
+        "遮住时分",
+        "再检查 Value 是否经过赋值"
+      ]
+    },
+    "read-csharp-9-2-6": {
+      "explanation": "应调用同一保存操作并同步可用状态。",
+      "hints": [
+        "分别走两个入口",
+        "找共同写入点",
+        "把校验放在汇合处"
+      ]
+    },
+    "read-csharp-9-2-7": {
+      "explanation": "父子生命周期不同，其他子窗体可保留。",
+      "hints": [
+        "给父窗画外框",
+        "圈出活动子窗",
+        "只移除被圈的节点"
+      ]
+    },
+    "read-csharp-9-2-8": {
+      "explanation": "取所选节点的稳定 ID 或完整路径。",
+      "hints": [
+        "标出父节点",
+        "读取所选节点的键",
+        "用完整路径核对键对应的目标"
+      ]
+    },
+    "read-csharp-9-3-1": {
+      "explanation": "应在确认后再提交字体。",
+      "hints": [
+        "记录原字号",
+        "标出确认返回值",
+        "只让确认分支覆盖原字体"
+      ]
+    },
+    "read-csharp-9-3-2": {
+      "explanation": "对话框只返回选择，还需单独读取。",
+      "hints": [
+        "画打开和取消两支",
+        "确认后再分读成功和读失败",
+        "仅成功分支替换内容"
+      ]
+    },
+    "read-csharp-9-3-3": {
+      "explanation": "先保留旧值，取消时不提交新颜色。",
+      "hints": [
+        "记录打开时的颜色",
+        "给两次试色单列临时栏",
+        "按确认或取消选择取值栏"
+      ]
+    },
+    "read-csharp-9-4-1": {
+      "explanation": "要持有正在显示的目标实例或共享模型。",
+      "hints": [
+        "给窗口写编号",
+        "标出屏幕上可见的那个",
+        "从赋值语句追到接收实例"
+      ]
+    },
+    "read-csharp-9-4-2": {
+      "explanation": "按值复制不会自动建立后续绑定。",
+      "hints": [
+        "标注构造发生时刻",
+        "画两个数值槽",
+        "只改主窗一格再读另一格"
+      ]
+    },
+    "read-csharp-ex9": {
+      "explanation": "订阅目标、数据转换与目标控件实例。",
+      "hints": [
+        "确认回调次数",
+        "检查两次转换和中间值",
+        "比较写入对象与可见对象"
+      ]
+    },
+    "read-csharp-10-1-1": {
+      "explanation": "须考虑设备未就绪和权限。",
+      "hints": [
+        "先数枚举项",
+        "逐个标注就绪状态",
+        "只汇总成功读出的容量"
+      ]
+    },
+    "read-csharp-10-1-2": {
+      "explanation": "目录状态可能变化，实际操作仍要处理失败。",
+      "hints": [
+        "给检查和写入标时间",
+        "在中间加入改名",
+        "重新推演写入所指的路径"
+      ]
+    },
+    "read-csharp-10-1-3": {
+      "explanation": "File 静态操作与 FileInfo 实例缓存有区别，必要时刷新。",
+      "hints": [
+        "记住首次长度",
+        "标外部写入点",
+        "对照刷新前后的实例信息"
+      ]
+    },
+    "read-csharp-10-1-4": {
+      "explanation": "路径处理不等于访问验证。",
+      "hints": [
+        "列出路径片段",
+        "只做字符组合",
+        "另列检查存在性所需的访问"
+      ]
+    },
+    "read-csharp-10-2-1": {
+      "explanation": "字节到字符的解释依赖编码。",
+      "hints": [
+        "保留原字节",
+        "对照写入编码",
+        "按完整字符边界重新解码"
+      ]
+    },
+    "read-csharp-10-2-2": {
+      "explanation": "按实际返回量累计，读取结束另判。",
+      "hints": [
+        "画 8 格缓冲",
+        "标前 5 格有效",
+        "从返回量累计下一次位置"
+      ]
+    },
+    "read-csharp-10-2-3": {
+      "explanation": "类型宽度不匹配会让后续位置错位。",
+      "hints": [
+        "逐字节编号",
+        "分别前进 2 和 4",
+        "比较下一字节是否为 07"
+      ]
+    },
+    "read-csharp-10-2-4": {
+      "explanation": "需要格式版本和缺省处理，先验证再读取。",
+      "hints": [
+        "并排列出两版字段",
+        "标出缺项",
+        "先验版本再补允许的默认值"
+      ]
+    },
+    "read-csharp-10-3-1": {
+      "explanation": "文件写入和错误处理是后续步骤。",
+      "hints": [
+        "分开选名与写入",
+        "在写入时加入失败情形",
+        "最后再决定是否清除修改标记"
+      ]
+    },
+    "read-csharp-10-3-2": {
+      "explanation": "本次没有确认，不能发起新读取。",
+      "hints": [
+        "写下上次路径",
+        "让本次返回取消",
+        "检查是否还有读取箭头"
+      ]
+    },
+    "read-csharp-10-3-3": {
+      "explanation": "目录和文件名分开处理。",
+      "hints": [
+        "分出目录栏与文件名栏",
+        "填两个组号",
+        "比较组合后的完整目标"
+      ]
+    },
+    "read-csharp-ex10": {
+      "explanation": "区分解码配置与读取循环是否消费完整。",
+      "hints": [
+        "累计两次有效长度",
+        "在第四字节画分界",
+        "检查解码状态是否延续到末块"
+      ]
+    },
+    "read-csharp-11-1-1": {
+      "explanation": "名称不唯一，需结合进程标识和生命周期。",
+      "hints": [
+        "先保留同名的两行",
+        "再加入编号",
+        "用开始和结束时间区分各次运行"
+      ]
+    },
+    "read-csharp-11-1-2": {
+      "explanation": "还应核对退出状态与实际结果。",
+      "hints": [
+        "找退出时间",
+        "核对约定状态码",
+        "检查产出数量与本次身份"
+      ]
+    },
+    "read-csharp-11-2-1": {
+      "explanation": "对象创建后还需启动调度。",
+      "hints": [
+        "画对象创建点",
+        "另画启动点",
+        "把第一条日志放在任务体内"
+      ]
+    },
+    "read-csharp-11-2-2": {
+      "explanation": "启动异步于完成，需明确等待点。",
+      "hints": [
+        "画两条时间线",
+        "交换读取与计算的先后",
+        "把最终读取放到完成通知之后"
+      ]
+    },
+    "read-csharp-11-2-3": {
+      "explanation": "都先读到 0 再写回 1 会丢失一次更新。",
+      "hints": [
+        "拆成读算写",
+        "让两次读都排在首次写之前",
+        "按时间顺序覆盖同一格"
+      ]
+    },
+    "read-csharp-11-2-4": {
+      "explanation": "必须共享保护同一临界区的同步机制。",
+      "hints": [
+        "比较锁对象身份",
+        "框住整段读改写",
+        "验证第二次读取能否仍为旧值"
+      ]
+    },
+    "read-csharp-ex11": {
+      "explanation": "存在循环等待，需要打破同步依赖。",
+      "hints": [
+        "各写一句“正在等谁”",
+        "把两条箭头连成环",
+        "选择一条改成完成后通知"
+      ]
+    },
+    "read-csharp-12-1-1": {
+      "explanation": "前者提供数据访问接口，后者管理存储与查询。",
+      "hints": [
+        "标出原表的位置",
+        "画出请求与返回方向",
+        "把保存和展示分别交给对应一侧"
+      ]
+    },
+    "read-csharp-12-1-2": {
+      "explanation": "客户端可能持有本地数据集。",
+      "hints": [
+        "给副本标取回时间",
+        "断开两端连线",
+        "仅在数据源增加一行再对照"
+      ]
+    },
+    "read-csharp-12-2-1": {
+      "explanation": "需区分创建、打开、关闭。",
+      "hints": [
+        "标记构造完成",
+        "加入打开失败分支",
+        "用颜色圈出实际可访问时段"
+      ]
+    },
+    "read-csharp-12-2-2": {
+      "explanation": "值通过参数传入，语句结构独立。",
+      "hints": [
+        "找两次请求的相同部分",
+        "圈出变化的值",
+        "为它标明参数类型"
+      ]
+    },
+    "read-csharp-12-2-3": {
+      "explanation": "顺序读取器通常单向，需缓存或重查。",
+      "hints": [
+        "把游标画在第三行",
+        "指出后续所需的旧字段",
+        "决定何时缓存它"
+      ]
+    },
+    "read-csharp-12-2-4": {
+      "explanation": "填充与回写是不同操作。",
+      "hints": [
+        "画出两份价格",
+        "标清填充方向",
+        "检查从内存回到数据源的箭头"
+      ]
+    },
+    "read-csharp-12-2-5": {
+      "explanation": "可保留表和关系的内存表示。",
+      "hints": [
+        "保留两张表",
+        "标出共同编号",
+        "沿编号从课程行找到关联行"
+      ]
+    },
+    "read-csharp-12-2-6": {
+      "explanation": "列改变结构，课程记录是行。",
+      "hints": [
+        "分别数课程与字段",
+        "给旧课都补一个学时值",
+        "再在底部添一条新记录"
+      ]
+    },
+    "read-csharp-12-3-1": {
+      "explanation": "连接式读取依赖活动连接。",
+      "hints": [
+        "标出第一行和末行",
+        "把关闭点提前",
+        "检查后续 Read 还依赖什么"
+      ]
+    },
+    "read-csharp-12-3-2": {
+      "explanation": "原始记录在此期间可能已变化。",
+      "hints": [
+        "给副本写版本",
+        "只更新源端版本",
+        "将乙的预期版本和当前版本比较"
+      ]
+    },
+    "read-csharp-12-4-1": {
+      "explanation": "仅确认成功后更新界面，失败保留输入。",
+      "hints": [
+        "写出现有键集",
+        "试插入重复键",
+        "比较失败与换号成功后的行数"
+      ]
+    },
+    "read-csharp-12-4-2": {
+      "explanation": "可能记录不存在或版本不匹配，需核实。",
+      "hints": [
+        "拆开编号和版本",
+        "分别核对两个条件",
+        "重新读取目标后再判断"
+      ]
+    },
+    "read-csharp-12-4-3": {
+      "explanation": "重名会误删，应按唯一标识并核对影响行。",
+      "hints": [
+        "构造两个同名人",
+        "写出姓名筛选的集合",
+        "改按选中键后核对受影响数量"
+      ]
+    },
+    "read-csharp-ex12": {
+      "explanation": "检查回写、提交以及冲突结果。",
+      "hints": [
+        "保留新旧两个值",
+        "寻找命令结果和提交记录",
+        "重读同一键验证"
+      ]
+    },
+    "read-csharp-13-1": {
+      "explanation": "用绑定值里的唯一课程号。",
+      "hints": [
+        "把显示列与值列并排",
+        "选第二个同名项",
+        "取出它所绑定的键"
+      ]
+    },
+    "read-csharp-13-2": {
+      "explanation": "视图顺序可变，需取绑定对象的键。",
+      "hints": [
+        "记录两行键值",
+        "颠倒顺序",
+        "从新的第一行追到源对象"
+      ]
+    },
+    "read-csharp-13-3-1": {
+      "explanation": "数据表还需类型和有效范围规则。",
+      "hints": [
+        "列出允许值",
+        "试填 9",
+        "分别指出显示设置和数据规则负责什么"
+      ]
+    },
+    "read-csharp-13-3-2": {
+      "explanation": "先看持久化，再看筛选条件与绑定刷新。",
+      "hints": [
+        "先按键查源表",
+        "暂时清除筛选",
+        "核对绑定刷新后的行集"
+      ]
+    },
+    "read-csharp-13-3-3": {
+      "explanation": "会误认为旧结果有效，应显示空集合。",
+      "hints": [
+        "给结果标条件",
+        "切到无匹配词",
+        "核对条件、行数与空提示"
+      ]
+    },
+    "read-csharp-13-3-4": {
+      "explanation": "提交时比较原版本，冲突需重读。",
+      "hints": [
+        "并列两份初始版本",
+        "推演甲先提交",
+        "查乙提交时哪一项不匹配"
+      ]
+    },
+    "read-csharp-13-3-5": {
+      "explanation": "核对源操作、提交结果与刷新。",
+      "hints": [
+        "保存目标课号",
+        "查删除返回结果",
+        "用原课号重新查询"
+      ]
+    },
+    "read-csharp-ex13": {
+      "explanation": "行号随视图变化，应按稳定键操作。",
+      "hints": [
+        "画两列行号",
+        "连线到真实课号",
+        "写出正确删除后应保留的两个键"
+      ]
+    },
+    "read-csharp-14-1": {
+      "explanation": "按角色列功能与禁止的越权操作。",
+      "hints": [
+        "先填查看范围",
+        "再填修改范围",
+        "给每个角色补一个应拒绝的操作"
+      ]
+    },
+    "read-csharp-14-2-1": {
+      "explanation": "库、表、行分阶段建立。",
+      "hints": [
+        "画三层容器",
+        "在建表后数行",
+        "再加一次插入"
+      ]
+    },
+    "read-csharp-14-2-2": {
+      "explanation": "以唯一学生标识和外键建立关联。",
+      "hints": [
+        "准备同名样本",
+        "在成绩行写入编号",
+        "沿外键寻找唯一学生"
+      ]
+    },
+    "read-csharp-14-3-1": {
+      "explanation": "界面、业务约束和数据访问难以独立验证。",
+      "hints": [
+        "给原处理过程分段",
+        "圈出与控件无关的规则",
+        "分成取值、判断、访问三列"
+      ]
+    },
+    "read-csharp-14-3-2": {
+      "explanation": "数据层确认后由业务层返回结果，再由表示层提示。",
+      "hints": [
+        "标出发起时刻",
+        "跟踪数据层确认",
+        "把提示放到结果返回之后"
+      ]
+    },
+    "read-csharp-14-4-1": {
+      "explanation": "掩码只影响显示。",
+      "hints": [
+        "记录可见符号",
+        "换一组等长输入",
+        "再问是否已有验证结果"
+      ]
+    },
+    "read-csharp-14-4-2": {
+      "explanation": "限制重复提交并区分每次请求状态。",
+      "hints": [
+        "排出两次点击时刻",
+        "标记等待区间",
+        "按请求号接收当前结果"
+      ]
+    },
+    "read-csharp-14-4-3": {
+      "explanation": "只传必要状态与身份信息。",
+      "hints": [
+        "列出下一页要用的字段",
+        "移除用不到的输入",
+        "分别画成功和拒绝结果"
+      ]
+    },
+    "read-csharp-14-4-4": {
+      "explanation": "区分空结果与故障，内部保留原因。",
+      "hints": [
+        "先判断访问是否完成",
+        "再数行",
+        "把空结果与故障分别交回上层"
+      ]
+    },
+    "read-csharp-14-4-5": {
+      "explanation": "业务层根据验证结果和权限作决定。",
+      "hints": [
+        "区分身份和权限",
+        "列出目标操作",
+        "核对允许范围后再选页面"
+      ]
+    },
+    "read-csharp-14-4-6": {
+      "explanation": "保持原界面并给可恢复提示。",
+      "hints": [
+        "画提交前后两个页面",
+        "把失败箭头连回输入页",
+        "检查按钮是否恢复"
+      ]
+    },
+    "read-csharp-14-4-7": {
+      "explanation": "至少覆盖空输入、拒绝、异常与再次尝试。",
+      "hints": [
+        "先列失败类别",
+        "逐项确认未跳转",
+        "紧接着再试一份有效请求"
+      ]
+    },
+    "read-csharp-14-5-1": {
+      "explanation": "新增依赖唯一约束，冲突提示另选编号。",
+      "hints": [
+        "检索原编号",
+        "模拟冲突",
+        "对照旧行是否完整保留"
+      ]
+    },
+    "read-csharp-14-5-2": {
+      "explanation": "只显示实际行，下一页不可用。",
+      "hints": [
+        "先减去两整页",
+        "只画剩下的记录",
+        "检查再向后是否有数据"
+      ]
+    },
+    "read-csharp-14-5-3": {
+      "explanation": "显示字段可变，定位键稳定。",
+      "hints": [
+        "把身份与内容分栏",
+        "只划掉姓名",
+        "沿原编号读回结果"
+      ]
+    },
+    "read-csharp-14-5-4": {
+      "explanation": "取消不应触发删除或先行移除行。",
+      "hints": [
+        "记录原键集",
+        "沿取消分支走一次",
+        "核请求次数与列表内容"
+      ]
+    },
+    "read-csharp-14-5-5": {
+      "explanation": "展示唯一命中或明确空结果。",
+      "hints": [
+        "固定两个已存在编号",
+        "先命中再查缺号",
+        "核对详情与提示是否属于同一次查询"
+      ]
+    },
+    "read-csharp-14-5-6": {
+      "explanation": "同编号重提后只保留一行，返回冲突。",
+      "hints": [
+        "记录初始条数",
+        "提交同号两次",
+        "比对两次反馈和最终键集"
+      ]
+    },
+    "read-csharp-14-5-7": {
+      "explanation": "确认只改目标字段和记录。",
+      "hints": [
+        "保留邻行快照",
+        "圈定允许变化的一格",
+        "对照所有未授权变化"
+      ]
+    },
+    "read-csharp-14-5-8": {
+      "explanation": "记录已不存在，不得误删邻行。",
+      "hints": [
+        "先记录被删键",
+        "重画第一次后的行号",
+        "复查第二次影响行数"
+      ]
+    },
+    "read-csharp-14-5-9": {
+      "explanation": "准备两个同名不同号和一个无匹配输入，比较返回键集合。",
+      "hints": [
+        "写出两个同名键",
+        "再加入一个近似名",
+        "比较命中集合与无匹配集合"
+      ]
+    },
+    "read-csharp-lab1": {
+      "explanation": "用 1、1、1 除以 3，合后除得 1，分开除再加得 0。",
+      "hints": [
+        "选三个小于除数的值",
+        "列出三份余数",
+        "比较先合计与先舍余的两列"
+      ]
+    },
+    "read-csharp-lab3": {
+      "explanation": "固定输入输出并检查未改变传入数据。",
+      "hints": [
+        "准备全新清单",
+        "手算预期",
+        "比较返回值与前后两份快照"
+      ]
+    },
+    "read-csharp-lab4": {
+      "explanation": "同一基类入口调用不同实现并比较结果。",
+      "hints": [
+        "统一实参 3",
+        "固定基类调用",
+        "依次连接两种派生对象"
+      ]
+    },
+    "read-csharp-lab5": {
+      "explanation": "区分去重与保序，核对首次出现顺序。",
+      "hints": [
+        "为每人标首次位置",
+        "划掉后续重复",
+        "按余下位置读出序列"
+      ]
+    },
+    "read-csharp-lab6": {
+      "explanation": "退订前后分别触发，后一次计数不增加。",
+      "hints": [
+        "记录初值",
+        "确认首次触发加一",
+        "解除同一处理器后再测增量"
+      ]
+    },
+    "read-csharp-lab7": {
+      "explanation": "列出初始、编辑、点击、错误、更正后状态。",
+      "hints": [
+        "列四个状态栏",
+        "插入一次空输入",
+        "对比错误前和修正后的标签"
+      ]
+    },
+    "read-csharp-lab8": {
+      "explanation": "对比内存行、回写结果和重新查询。",
+      "hints": [
+        "保存旧单价",
+        "记录回写确认",
+        "从新查询按同一编号取值"
+      ]
+    },
+    "read-csharp-lab9": {
+      "explanation": "同键记录有新值，其他记录不变。",
+      "hints": [
+        "记下修改前的键",
+        "重排后沿键定位",
+        "刷新并逐键核对新旧值"
+      ]
+    },
+    "A1": {
+      "hints": [
+        "圈出第一对相加的值",
+        "写下这个中间结果的类型",
+        "继续接入第三项，对比先加两个整数"
+      ],
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(\"合计\" + a + b);",
+      "expected": "合计23\n",
+      "explanation": "两次均为 string，逆到第一步应为合计2"
+    },
+    "A2": {
+      "hints": [
+        "找到表达式左端的标签",
+        "用括号圈住两个数量",
+        "负数与正数先相加，再生成完整文本"
+      ],
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(\"合计\" + (a + b));",
+      "expected": "合计1\n",
+      "explanation": "括号内是 int 1，外层才转成文字"
+    },
+    "A3": {
+      "hints": [
+        "查看报错前的等号",
+        "写出小计应接收的类型",
+        "让两个费用先产生一个 int"
+      ],
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nint total = a + b;\nConsole.WriteLine(\"合计\" + total);",
+      "expected": "合计30\n",
+      "explanation": "初稿语法错误，定位缺失表达式，指出槽类型"
+    },
+    "A4": {
+      "hints": [
+        "圈出箱数乘到了谁",
+        "逐类数买了几箱",
+        "先合并单价再作用于全部箱数"
+      ],
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nint c = int.Parse(Console.ReadLine());\nConsole.WriteLine(\"总\" + ((a + b) * c));",
+      "expected": "总20\n",
+      "explanation": "原为总14，先合两项再乘箱数"
+    },
+    "A5": {
+      "hints": [
+        "辨认入库方向",
+        "查出库量的位置",
+        "算差再做标签"
+      ],
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(\"净\" + (a - b));",
+      "expected": "净5\n",
+      "explanation": "读两项后先求差再拼接"
+    },
+    "B1": {
+      "hints": [
+        "标明人数与总量",
+        "找第一次输出后的游标",
+        "用商乘人数加余数验算"
+      ],
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(a / b);\nConsole.WriteLine(a % b);",
+      "expected": "3\n1\n",
+      "explanation": "商乘人数加余数还原总数"
+    },
+    "B2": {
+      "hints": [
+        "把正总数改成负数",
+        "记录商向哪侧截断",
+        "把余数符号与总数比较"
+      ],
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(a / b);\nConsole.WriteLine(a % b);",
+      "expected": "-3\n-1\n",
+      "explanation": "向零截断，余数与被除数同号或为零"
+    },
+    "B3": {
+      "hints": [
+        "查看 if 括号",
+        "区分人数合法与非法",
+        "让非正人数进入提示块"
+      ],
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nif (b <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    Console.WriteLine(a / b);\n}",
+      "expected": "人数无效\n",
+      "explanation": "补 b<=0，核对零除法步"
+    },
+    "B4": {
+      "hints": [
+        "定位第一条除法",
+        "标出它执行时人数的值",
+        "把求商移动到通过校验的路径"
+      ],
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nif (b <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    Console.WriteLine(a / b);\n}",
+      "expected": "人数无效\n",
+      "explanation": "旧稿 E_ZERO，修订后不进入除法"
+    },
+    "B5": {
+      "hints": [
+        "保留两行读入顺序",
+        "设计一个非正人数",
+        "先保证无效路径安全再写标签"
+      ],
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nif (b <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    Console.WriteLine(\"每人\" + (a / b));\n    Console.WriteLine(\"剩余\" + (a % b));\n}",
+      "expected": "每人3\n剩余2\n",
+      "explanation": "额外检查负人数和零库存"
+    },
+    "C1": {
+      "hints": [
+        "给两个 int 分槽",
+        "单独改第二个",
+        "在输出前读回第一个"
+      ],
+      "reference": "using System;\n\nint a = 3;\nint b = a;\nb = 9;\nConsole.WriteLine(a);",
+      "expected": "3\n",
+      "explanation": "整数槽各自持值"
+    },
+    "C2": {
+      "hints": [
+        "从两个变量沿箭头找数组",
+        "观察同一个对象号",
+        "退回写入前比较两边"
+      ],
+      "reference": "using System;\n\nint[] a = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint v = int.Parse(Console.ReadLine());\nint[] b = a;\nb[0] = v;\nConsole.WriteLine(a[0]);",
+      "expected": "9\n",
+      "explanation": "同一对象，退回写步骤之前均为 3"
+    },
+    "C3": {
+      "hints": [
+        "检查备份是否已有对象",
+        "看本轮下标",
+        "在同位置从原件取一个值"
+      ],
+      "reference": "using System;\n\nint[] a = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint v = int.Parse(Console.ReadLine());\nint[] b = new int[a.Length];\nfor (int i = 0; i < a.Length; i = i + 1)\n{\n    b[i] = a[i];\n}\nb[0] = v;\nConsole.WriteLine(a[0]);\nConsole.WriteLine(b[0]);\nConsole.WriteLine(b[1]);",
+      "expected": "3\n9\n8\n",
+      "explanation": "新对象独立，第二项也必须复制"
+    },
+    "C4": {
+      "hints": [
+        "写出长度为二的合法下标",
+        "跟踪最后一次条件",
+        "排除等于长度的情况"
+      ],
+      "reference": "using System;\n\nint[] a = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint v = int.Parse(Console.ReadLine());\nint[] b = new int[a.Length];\nfor (int i = 0; i < a.Length; i = i + 1)\n{\n    b[i] = a[i];\n}\nb[0] = v;\nConsole.WriteLine(a[0]);\nConsole.WriteLine(b[0]);\nConsole.WriteLine(b[1]);",
+      "expected": "2\n4\n5\n",
+      "explanation": "先出现 E_INDEX，检验 i 从 0 到 Length-1"
+    },
+    "C5": {
+      "hints": [
+        "先画两个对象",
+        "标出写入目标",
+        "同时检查原值和完整备份"
+      ],
+      "reference": "using System;\n\nint[] a = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint v = int.Parse(Console.ReadLine());\nint pos = int.Parse(Console.ReadLine());\nint[] b = new int[a.Length];\nfor (int i = 0; i < a.Length; i = i + 1)\n{\n    b[i] = a[i];\n}\nb[pos] = v;\nConsole.WriteLine(a[pos]);\nConsole.WriteLine(b[0]);\nConsole.WriteLine(b[1]);",
+      "expected": "8\n3\n9\n",
+      "explanation": "检查两个不同对象及修改后的原值"
+    },
+    "D1": {
+      "hints": [
+        "给每项标下标",
+        "手写部分和",
+        "用商余复原合计"
+      ],
+      "reference": "using System;\n\nint[] f = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint n = int.Parse(Console.ReadLine());\nint s = 0;\nfor (int i = 0; i < f.Length; i = i + 1)\n{\n    s = s + f[i];\n}\nif (n <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    Console.WriteLine(\"合计\" + s);\n    Console.WriteLine(\"每人\" + (s / n));\n    Console.WriteLine(\"结余\" + (s % n));\n}",
+      "expected": "合计7\n每人3\n结余1\n",
+      "explanation": "分开标注三个元素的位置，累计额依次为 2、5、7。"
+    },
+    "D2": {
+      "hints": [
+        "只改第三笔",
+        "比较两次总额",
+        "看余数何时够再分一轮"
+      ],
+      "reference": "using System;\n\nint[] f = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint n = int.Parse(Console.ReadLine());\nint s = 0;\nfor (int i = 0; i < f.Length; i = i + 1)\n{\n    s = s + f[i];\n}\nif (n <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    Console.WriteLine(\"合计\" + s);\n    Console.WriteLine(\"每人\" + (s / n));\n    Console.WriteLine(\"结余\" + (s % n));\n}",
+      "expected": "合计8\n每人4\n结余0\n",
+      "explanation": "第三项多一分，余下的一分和它正好再分一轮。"
+    },
+    "D3": {
+      "hints": [
+        "圈出循环体",
+        "标记当前下标",
+        "累计量接收旧和与本项的和"
+      ],
+      "reference": "using System;\n\nint[] f = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint n = int.Parse(Console.ReadLine());\nint s = 0;\nfor (int i = 0; i < f.Length; i = i + 1)\n{\n    s = s + f[i];\n}\nif (n <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    Console.WriteLine(\"合计\" + s);\n    Console.WriteLine(\"每人\" + (s / n));\n    Console.WriteLine(\"结余\" + (s % n));\n}",
+      "expected": "合计7\n每人3\n结余1\n",
+      "explanation": "每一轮把当前元素加进 s，不能反复覆盖已经算出的和。"
+    },
+    "D4": {
+      "hints": [
+        "看第一个除号",
+        "检查人数是否已经验证",
+        "只把运算留在有效分支"
+      ],
+      "reference": "using System;\n\nint[] f = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint n = int.Parse(Console.ReadLine());\nint s = 0;\nfor (int i = 0; i < f.Length; i = i + 1)\n{\n    s = s + f[i];\n}\nif (n <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    Console.WriteLine(\"合计\" + s);\n    Console.WriteLine(\"每人\" + (s / n));\n    Console.WriteLine(\"结余\" + (s % n));\n}",
+      "expected": "人数无效\n",
+      "explanation": "人数为零时应在首次除法之前选中提示分支。"
+    },
+    "D5": {
+      "hints": [
+        "画三份商余表",
+        "比较整体和分类结果",
+        "完成分类差后转到物资分配"
+      ],
+      "reference": "using System;\n\nint[] f = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint n = int.Parse(Console.ReadLine());\nif (n <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    int s = 0;\n    for (int i = 0; i < f.Length; i = i + 1)\n    {\n        s = s + f[i];\n    }\n    int q = 0;\n    for (int j = 0; j < f.Length; j = j + 1)\n    {\n        q = q + f[j] / n;\n    }\n    Console.WriteLine(s / n - q);\n}",
+      "expected": "1\n",
+      "explanation": "三笔费用的余数可以合并。再做物资题时，还要考虑标签和剩余量。"
+    }
+  }
+}

@@ -127,6 +127,7 @@ export interface JavaPacket {
 }
 
 export interface JavaCase {
+  boundary?: JavaPacket;
   caseKey: number;
   stdoutMatches: boolean;
   observationMatches: boolean;

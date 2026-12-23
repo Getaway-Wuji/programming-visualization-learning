@@ -1,3 +1,4 @@
+import { CURRENT_DB_VERSION } from './course-versions';
 import { useEffect, useRef, useState } from 'react';
 import { useLearning } from '../learning/react';
 import { downloadSnapshot } from '../snapshot-export/browser';
@@ -41,7 +42,7 @@ function RestoreConfirmation({ cancel, confirm }: { cancel(): void; confirm(): v
       </div>
       <div className="modal-body">
         <p id="backup-confirm-detail">
-          这会用已预览的备份替换当前浏览器的六语言学习记录、奖励、草稿、笔记来源和外观设置。请先下载当前档案的备份；覆盖完成后不能撤销，期间未保存的编辑与临时快照会失效。
+          这会用已预览的备份替换当前浏览器的全部课程学习记录、奖励、草稿、笔记来源和外观设置。请先下载当前档案的备份；覆盖完成后不能撤销，期间未保存的编辑与临时快照会失效。
         </p>
         <div className="inline-actions">
           <button
@@ -80,9 +81,10 @@ export function BackupPanel() {
   );
   const available =
     !!state.snapshot &&
-    state.snapshot.meta.dbVersion === 15 &&
+    state.snapshot.meta.dbVersion === CURRENT_DB_VERSION &&
     state.status !== 'loading' &&
     state.status !== 'saving';
+  const canExport = available || (!state.snapshot && state.c6?.status === 'failed');
   const changed =
     !!preview &&
     (state.snapshot?.meta.generation !== preview.generation ||
@@ -97,7 +99,14 @@ export function BackupPanel() {
       downloadSnapshot(file, `编程学习档案-${new Date().toISOString().slice(0, 10)}.json`);
       setMessage('完整备份已开始下载。请将文件保存到可靠的位置。');
     } catch (error) {
-      if (token === lifetime.current) setMessage(backupMessage(error));
+      if (token === lifetime.current) {
+        const code = error && typeof error === 'object' && 'code' in error ? error.code : '';
+        setMessage(
+          !available && (code === 'S_CONTENT_INCOMPATIBLE' || code === 'S_VERSION_UNKNOWN')
+            ? '当前浏览器没有可导出的全部课程档案。'
+            : backupMessage(error),
+        );
+      }
     } finally {
       if (token === lifetime.current) setBusy(false);
     }
@@ -135,7 +144,7 @@ export function BackupPanel() {
     <section aria-labelledby="local-backup-title">
       <h3 id="local-backup-title">完整档案备份与恢复</h3>
       <p>
-        备份当前浏览器已保存的 C、Python、Java、C++、Rust、MySQL
+        备份当前浏览器已保存的 C、Python、Java、C++、Rust、MySQL、C#、Go、Kotlin
         记录、全部草稿、积分与奖励防重记录、错题、复习、笔记来源、偏好和背景图片。文件仅在本机处理，不上传服务器。
       </p>
       <p className="muted">
@@ -145,7 +154,7 @@ export function BackupPanel() {
         <button
           type="button"
           className="button button-secondary"
-          disabled={!available || busy}
+          disabled={!canExport || busy}
           onClick={() => void exportFile()}
         >
           下载完整档案备份
@@ -171,7 +180,7 @@ export function BackupPanel() {
         !state.temporary &&
         !preview && (
           <p role="status">
-            备份已恢复。六语言记录、草稿与偏好已重新读取，旧的运行和待保存操作已失效。
+            备份已恢复。全部课程记录、草稿与偏好已重新读取，旧的运行和待保存操作已失效。
           </p>
         )}
       {message && (
@@ -202,8 +211,14 @@ export function BackupPanel() {
             <div className="info-item">
               <dt>完整范围</dt>
               <dd>
-                六种语言、{Object.keys(summary.storeCounts).length} 类存储，共 {summary.records}{' '}
-                条记录
+                {summary.sourceDb === 15
+                  ? 'C、Python、Java、C++、Rust、MySQL（旧版，不含 C#、Go 和 Kotlin）'
+                  : summary.sourceDb === 16
+                    ? 'C、Python、Java、C++、Rust、MySQL、C#（旧版，不含 Go 和 Kotlin）'
+                    : summary.sourceDb === 17
+                      ? '八门课程（旧版，不含 Kotlin）'
+                      : '全部课程'}
+                、{summary.partitions} 类存储，共 {summary.records} 条记录
               </dd>
             </div>
           </dl>

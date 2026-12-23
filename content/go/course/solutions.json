@@ -1,0 +1,86 @@
+[
+  {
+    "id": "go.q01",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    lap := n\n    lap = lap + 1\n    fmt.Println(lap)\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q02",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    fmt.Println(n >= 50 && n <= 60)\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q03",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var i int\n    fmt.Scan(&i)\n    s := \"甲A\"\n    fmt.Println(int(s[i]))\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q04",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var s int\n    fmt.Scan(&s)\n    fmt.Printf(\"%d %d\\n\", s / 60, s % 60)\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q05",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var x int\n    fmt.Scan(&x)\n    var y int\n    fmt.Scan(&y)\n    x, y = y, x\n    fmt.Println(x, y)\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q06",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var i int\n    fmt.Scan(&i)\n    a := [4]int{4, 7, 8, 9}\n    b := a[i:3]\n    fmt.Println(len(b), cap(b))\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q07",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var a int\n    fmt.Scan(&a)\n    var b int\n    fmt.Scan(&b)\n    var c int\n    fmt.Scan(&c)\n    var t int\n    fmt.Scan(&t)\n    xs := [3]int{a, b, c}\n    n := 0\n    for _, v := range xs {\n        if v < t {\n            n++\n        }\n    }\n    fmt.Println(n)\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q08",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var x int\n    fmt.Scan(&x)\n    var y int\n    fmt.Scan(&y)\n    var v int\n    fmt.Scan(&v)\n    var w int\n    fmt.Scan(&w)\n    a := [2]int{x, y}\n    b := a\n    b[0] = v\n    view := a[:]\n    view[0] = w\n    fmt.Println(a[0], b[0])\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q09",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    r := rune(n)\n    fmt.Printf(\"%d %c\\n\", r, r)\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q10",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var x int\n    fmt.Scan(&x)\n    var y int\n    fmt.Scan(&y)\n    v := 0\n    if x < y {\n        v = -1\n    } else if x > y {\n        v = 1\n    }\n    fmt.Println(v)\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q11",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    s := 0\n    for i := 1; i <= n; i++ {\n        s = s + i\n    }\n    fmt.Println(s)\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q12",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc show(a int, b int) {\n    fmt.Println(a, b)\n}\n\nfunc main() {\n    var x int\n    fmt.Scan(&x)\n    var y int\n    fmt.Scan(&y)\n    show(order(x, y))\n}\n\nfunc order(a int, b int) (int, int) {\n    if a > b {\n        return b, a\n    }\n    return a, b\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q13",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    fmt.Println(steps(n))\n}\n\nfunc steps(n int) int {\n    if n == 0 {\n        return 0\n    }\n    return 1 + steps(n / 2)\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  },
+  {
+    "id": "go.q14",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var a int\n    fmt.Scan(&a)\n    var b int\n    fmt.Scan(&b)\n    var c int\n    fmt.Scan(&c)\n    var t int\n    fmt.Scan(&t)\n    xs := [3]int{a, b, c}\n    m, n := stats(xs, t)\n    fmt.Println(len(xs), m, n)\n}\n\nfunc stats(xs [3]int, t int) (int, int) {\n    m, n := xs[0], 0\n    for _, v := range xs {\n        if v < m {\n            m = v\n        }\n        if v < t {\n            n++\n        }\n    }\n    return m, n\n}\n",
+    "onlyOnRequest": true,
+    "countsAsIndependent": false
+  }
+]

@@ -1,0 +1,2135 @@
+[
+  {
+    "id": "kotlin-lesson-163",
+    "order": 163,
+    "parent": null,
+    "chapter": 11,
+    "kind": "explain",
+    "title": "第 11 章　面向对象编程",
+    "original": "第 11 章　面向对象编程",
+    "translation": null,
+    "number": "11",
+    "navigation": "11",
+    "aliases": [
+      "面向对象编程",
+      "第11章面向对象编程"
+    ],
+    "page": 196,
+    "source": "kt-src-163",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-164",
+      "kotlin-lesson-165",
+      "kotlin-lesson-169",
+      "kotlin-lesson-170",
+      "kotlin-lesson-177",
+      "kotlin-lesson-182",
+      "kotlin-lesson-186",
+      "kotlin-lesson-192",
+      "kotlin-lesson-196",
+      "kotlin-lesson-200",
+      "kotlin-lesson-203",
+      "kotlin-lesson-207"
+    ],
+    "goal": "找到维护库存的对象",
+    "prerequisites": [
+      "kotlin-lesson-162"
+    ],
+    "explanation": "按对象分配职责时，把变化的数据交给维护其规则的对象。外部发出请求，对象决定能否执行。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "账户余额 10，取款方法拒绝 12 元请求后余额仍为 10。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "一本书只剩一册，同时收到两次顺序借出请求，哪个对象应防止负库存？",
+      "kind": "课堂讨论",
+      "hints": [
+        "按对象分配职责时，把变化的数据交给维护其规则的对象。",
+        "账户余额 10，取款方法拒绝 12 元请求后余额仍为 10。"
+      ],
+      "answer": "由维护库存的书目对象统一检查。分散在两个按钮上各减一次会越界。",
+      "pitfall": "分散在两个按钮上各减一次会越界。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "transfer": {
+      "prompt": "同一类的两张借书卡各有 private count 和公开 borrow，甲借一次后谁能读写什么？",
+      "criteria": "甲的 borrow 可更新自己的计数，乙的值不随之变化。外部可调用公开方法，却不能直接把私有计数写成负数。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-164",
+        "focus": "区分模板与实例"
+      },
+      {
+        "target": "kotlin-lesson-165",
+        "focus": "分配借期计算职责"
+      },
+      {
+        "target": "kotlin-lesson-169",
+        "focus": "辨认构造参数和属性"
+      },
+      {
+        "target": "kotlin-lesson-170",
+        "focus": "判断剩余页数何时更新"
+      },
+      {
+        "target": "kotlin-lesson-177",
+        "focus": "确认扩展可见范围"
+      },
+      {
+        "target": "kotlin-lesson-182",
+        "focus": "合并多条初始化路径"
+      },
+      {
+        "target": "kotlin-lesson-186",
+        "focus": "限制外部写入"
+      },
+      {
+        "target": "kotlin-lesson-192",
+        "focus": "找出参与相等判断的属性"
+      },
+      {
+        "target": "kotlin-lesson-196",
+        "focus": "限定合法状态集"
+      },
+      {
+        "target": "kotlin-lesson-200",
+        "focus": "选择是否携带外层引用"
+      },
+      {
+        "target": "kotlin-lesson-203",
+        "focus": "选择共享或独立计数"
+      },
+      {
+        "target": "kotlin-lesson-207",
+        "focus": "对比值相等与引用身份"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-164",
+    "order": 164,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.1　面向对象概述",
+    "original": "11.1　面向对象概述",
+    "translation": null,
+    "number": "11.1",
+    "navigation": "11.1",
+    "aliases": [
+      "面向对象概述",
+      "11.1面向对象概述"
+    ],
+    "page": 197,
+    "source": "kt-src-164",
+    "printParent": "kt-src-163",
+    "children": [],
+    "goal": "区分模板与实例",
+    "prerequisites": [
+      "kotlin-lesson-163"
+    ],
+    "explanation": "类描述一批实例共享的结构，实例分别持有自己的状态。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两辆车用同一车型创建，却能各自记录不同里程。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-164.check",
+      "prompt": "同一张借书证模板建了甲乙两张卡，甲借一本后乙的借阅数呢？",
+      "kind": "解释判断",
+      "hints": [
+        "类描述一批实例共享的结构，实例分别持有自己的状态。",
+        "两辆车用同一车型创建，却能各自记录不同里程。"
+      ],
+      "answer": "若计数是实例属性，乙仍为 0。共用类定义不会共享每个字段。",
+      "pitfall": "共用类定义不会共享每个字段。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-165",
+    "order": 165,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "explain",
+    "title": "11.2　面向对象三个基本特性",
+    "original": "11.2　面向对象三个基本特性",
+    "translation": null,
+    "number": "11.2",
+    "navigation": "11.2",
+    "aliases": [
+      "面向对象三个基本特性",
+      "11.2面向对象三个基本特性"
+    ],
+    "page": 198,
+    "source": "kt-src-165",
+    "printParent": "kt-src-163",
+    "children": [
+      "kotlin-lesson-166",
+      "kotlin-lesson-167",
+      "kotlin-lesson-168"
+    ],
+    "goal": "分配借期计算职责",
+    "prerequisites": [
+      "kotlin-lesson-163",
+      "kotlin-lesson-164"
+    ],
+    "explanation": "封装保护内部约束，继承表达可替代的种类关系，多态让相同请求得到不同实现。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "读者类型决定借期，借期计算又由各类型自己维护，结账处只询问结果。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "学生证和教师证都有借期算法，调用处能只写一次查询吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "封装保护内部约束，继承表达可替代的种类关系，多态让相同请求得到不同实现。",
+        "读者类型决定借期，借期计算又由各类型自己维护，结账处只询问结果。"
+      ],
+      "answer": "可以约定统一的借期接口。若调用者还必须读出所有私有规则，就没有把职责交出去。",
+      "pitfall": "若调用者还必须读出所有私有规则，就没有把职责交出去。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-166",
+        "focus": "封装借书上限"
+      },
+      {
+        "target": "kotlin-lesson-167",
+        "focus": "区分包含与继承"
+      },
+      {
+        "target": "kotlin-lesson-168",
+        "focus": "汇总不同商品的运费"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-166",
+    "order": 166,
+    "parent": "kotlin-lesson-165",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.2.1　封装性",
+    "original": "11.2.1　封装性",
+    "translation": null,
+    "number": "11.2.1",
+    "navigation": "11.2.1",
+    "aliases": [
+      "封装性",
+      "11.2.1封装性"
+    ],
+    "page": 198,
+    "source": "kt-src-166",
+    "printParent": "kt-src-165",
+    "children": [],
+    "goal": "封装借书上限",
+    "prerequisites": [
+      "kotlin-lesson-165"
+    ],
+    "explanation": "封装把允许的状态变化集中到方法中，避免外部绕开检查。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "票价字段只允许通过校验方法更新，负数写入会在入口被拦下。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-166.check",
+      "prompt": "读者只允许借 5 册，第六次调用借书方法应留下什么计数？",
+      "kind": "解释判断",
+      "hints": [
+        "封装把允许的状态变化集中到方法中，避免外部绕开检查。",
+        "票价字段只允许通过校验方法更新，负数写入会在入口被拦下。"
+      ],
+      "answer": "拒绝并保留 5。公开可写计数会让限制失效。",
+      "pitfall": "公开可写计数会让限制失效。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-167",
+    "order": 167,
+    "parent": "kotlin-lesson-165",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.2.2　继承性",
+    "original": "11.2.2　继承性",
+    "translation": null,
+    "number": "11.2.2",
+    "navigation": "11.2.2",
+    "aliases": [
+      "继承性",
+      "11.2.2继承性"
+    ],
+    "page": 198,
+    "source": "kt-src-167",
+    "printParent": "kt-src-165",
+    "children": [],
+    "goal": "区分包含与继承",
+    "prerequisites": [
+      "kotlin-lesson-165",
+      "kotlin-lesson-166"
+    ],
+    "explanation": "继承要求子类可以作为父类使用。仅有包含关系时可把另一个对象保存为属性。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "电子书属于图书的一种，书架则通过列表容纳多本书。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-167.check",
+      "prompt": "图书馆拥有很多书，适合让图书馆继承图书吗？",
+      "kind": "解释判断",
+      "hints": [
+        "继承要求子类可以作为父类使用。",
+        "电子书属于图书的一种，书架则通过列表容纳多本书。"
+      ],
+      "answer": "不适合。图书馆无法替代一本书，持有书目集合更准确。",
+      "pitfall": "图书馆无法替代一本书，持有书目集合更准确。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-168",
+    "order": 168,
+    "parent": "kotlin-lesson-165",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.2.3　多态性",
+    "original": "11.2.3　多态性",
+    "translation": null,
+    "number": "11.2.3",
+    "navigation": "11.2.3",
+    "aliases": [
+      "多态性",
+      "11.2.3多态性"
+    ],
+    "page": 198,
+    "source": "kt-src-168",
+    "printParent": "kt-src-165",
+    "children": [],
+    "goal": "汇总不同商品的运费",
+    "prerequisites": [
+      "kotlin-lesson-165",
+      "kotlin-lesson-167"
+    ],
+    "explanation": "多态让调用方发送同一个请求，由实际对象提供行为。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一 draw 请求交给圆和矩形，分别画出不同轮廓。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-168.check",
+      "prompt": "纸书和电子书分别计算运费 6 元和 0 元，统一结算各一本要付多少运费？",
+      "kind": "解释判断",
+      "hints": [
+        "多态让调用方发送同一个请求，由实际对象提供行为。",
+        "同一 draw 请求交给圆和矩形，分别画出不同轮廓。"
+      ],
+      "answer": "为 6。不能因为都按商品接口访问，就给电子书也加 6。",
+      "pitfall": "不能因为都按商品接口访问，就给电子书也加 6。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-169",
+    "order": 169,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.3　类声明",
+    "original": "11.3　类声明",
+    "translation": null,
+    "number": "11.3",
+    "navigation": "11.3",
+    "aliases": [
+      "类声明",
+      "11.3类声明"
+    ],
+    "page": 199,
+    "source": "kt-src-169",
+    "printParent": "kt-src-163",
+    "children": [],
+    "goal": "辨认构造参数和属性",
+    "prerequisites": [
+      "kotlin-lesson-163",
+      "kotlin-lesson-168"
+    ],
+    "explanation": "类声明把构造参数和成员组织为可复用的类型。只有带 val 或 var 的主构造参数才直接声明属性。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "class Box(val size: Int) 创建 Box(3) 后可从外部读到 3。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-169.check",
+      "prompt": "class Box(size: Int) 建好后一定能读 box.size 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "类声明把构造参数和成员组织为可复用的类型。",
+        "class Box(val size: Int) 创建 Box(3) 后可从外部读到 3。"
+      ],
+      "answer": "不能。size 只是构造参数，需声明为属性或另提供读取方法。",
+      "pitfall": "size 只是构造参数，需声明为属性或另提供读取方法。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-170",
+    "order": 170,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "explain",
+    "title": "11.4　属性",
+    "original": "11.4　属性",
+    "translation": null,
+    "number": "11.4",
+    "navigation": "11.4",
+    "aliases": [
+      "属性",
+      "11.4属性"
+    ],
+    "page": 201,
+    "source": "kt-src-170",
+    "printParent": "kt-src-163",
+    "children": [
+      "kotlin-lesson-171",
+      "kotlin-lesson-172",
+      "kotlin-lesson-173",
+      "kotlin-lesson-174",
+      "kotlin-lesson-175",
+      "kotlin-lesson-176"
+    ],
+    "goal": "判断剩余页数何时更新",
+    "prerequisites": [
+      "kotlin-lesson-163",
+      "kotlin-lesson-169"
+    ],
+    "explanation": "属性提供读取和可选的写入入口。某些属性可根据其他数据实时计算。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "单价 8 乘以 3 件得到计算属性总额 24。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "总页 100，已读 35，若 remaining 用 getter 相减，已读改为 40 后还剩多少？",
+      "kind": "课堂讨论",
+      "hints": [
+        "属性提供读取和可选的写入入口。",
+        "单价 8 乘以 3 件得到计算属性总额 24。"
+      ],
+      "answer": "读出 60。若只在创建时算一次并保存，就会停在 65。",
+      "pitfall": "若只在创建时算一次并保存，就会停在 65。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-171",
+        "focus": "识别缺少的写入口"
+      },
+      {
+        "target": "kotlin-lesson-172",
+        "focus": "避免递归调用自身"
+      },
+      {
+        "target": "kotlin-lesson-173",
+        "focus": "核实首次读取时机"
+      },
+      {
+        "target": "kotlin-lesson-174",
+        "focus": "判断委托读取次数"
+      },
+      {
+        "target": "kotlin-lesson-175",
+        "focus": "追踪惰性初始化"
+      },
+      {
+        "target": "kotlin-lesson-176",
+        "focus": "识别通知发生时刻"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-171",
+    "order": 171,
+    "parent": "kotlin-lesson-170",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.4.1　回顾JavaBean",
+    "original": "11.4.1　回顾JavaBean",
+    "translation": null,
+    "number": "11.4.1",
+    "navigation": "11.4.1",
+    "aliases": [
+      "回顾JavaBean",
+      "11.4.1回顾JavaBean"
+    ],
+    "page": 201,
+    "source": "kt-src-171",
+    "printParent": "kt-src-170",
+    "children": [],
+    "goal": "识别缺少的写入口",
+    "prerequisites": [
+      "kotlin-lesson-170"
+    ],
+    "explanation": "JavaBean 常通过访问器表达属性，Kotlin 调用 Java 时可以把合适的访问器当属性使用。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Java 的公开 getName() 可在合适的 Kotlin 调用处读作 name。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-171.check",
+      "prompt": "只有 getTitle() 没有 setTitle()，能直接给 title 赋值吗？",
+      "kind": "解释判断",
+      "hints": [
+        "JavaBean 常通过访问器表达属性，Kotlin 调用 Java 时可以把合适的访问器当属性使用。",
+        "Java 的公开 getName() 可在合适的 Kotlin 调用处读作 name。"
+      ],
+      "answer": "只有读取入口。外观像字段不代表有可见的写入方法。",
+      "pitfall": "外观像字段不代表有可见的写入方法。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-172",
+    "order": 172,
+    "parent": "kotlin-lesson-170",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.4.2　声明属性",
+    "original": "11.4.2　声明属性",
+    "translation": null,
+    "number": "11.4.2",
+    "navigation": "11.4.2",
+    "aliases": [
+      "声明属性",
+      "11.4.2声明属性"
+    ],
+    "page": 202,
+    "source": "kt-src-172",
+    "printParent": "kt-src-170",
+    "children": [],
+    "goal": "避免递归调用自身",
+    "prerequisites": [
+      "kotlin-lesson-170",
+      "kotlin-lesson-171"
+    ],
+    "explanation": "给属性设置私有 setter 可以允许外部查询、内部更新。setter 内用 field 指向实际存储。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "计数器初始为 0，内部调用一次递增后，外部只读到 1。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-172.check",
+      "prompt": "自定义 setter 内再次写同名属性会怎样？",
+      "kind": "解释判断",
+      "hints": [
+        "给属性设置私有 setter 可以允许外部查询、内部更新。",
+        "计数器初始为 0，内部调用一次递增后，外部只读到 1。"
+      ],
+      "answer": "会重新调用自身而递归。写入支撑字段时应使用 field。",
+      "pitfall": "写入支撑字段时应使用 field。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-173",
+    "order": 173,
+    "parent": "kotlin-lesson-170",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.4.3　延迟初始化属性",
+    "original": "11.4.3　延迟初始化属性",
+    "translation": null,
+    "number": "11.4.3",
+    "navigation": "11.4.3",
+    "aliases": [
+      "延迟初始化属性",
+      "11.4.3延迟初始化属性"
+    ],
+    "page": 203,
+    "source": "kt-src-173",
+    "printParent": "kt-src-170",
+    "children": [],
+    "goal": "核实首次读取时机",
+    "prerequisites": [
+      "kotlin-lesson-170",
+      "kotlin-lesson-172"
+    ],
+    "explanation": "lateinit 允许某些非空引用类型的 var 先声明后注入。首次访问仍须晚于初始化。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先注入打印服务，再执行第一次打印，属性读取已具备有效对象。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-173.check",
+      "prompt": "控制器还没注入服务便调用它，读到的是 null 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "lateinit 允许某些非空引用类型的 var 先声明后注入。",
+        "先注入打印服务，再执行第一次打印，属性读取已具备有效对象。"
+      ],
+      "answer": "会抛未初始化属性访问异常。lateinit 把检查推迟到访问时。",
+      "pitfall": "lateinit 把检查推迟到访问时。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-174",
+    "order": 174,
+    "parent": "kotlin-lesson-170",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.4.4　委托属性",
+    "original": "11.4.4　委托属性",
+    "translation": null,
+    "number": "11.4.4",
+    "navigation": "11.4.4",
+    "aliases": [
+      "委托属性",
+      "11.4.4委托属性"
+    ],
+    "page": 205,
+    "source": "kt-src-174",
+    "printParent": "kt-src-170",
+    "children": [],
+    "goal": "判断委托读取次数",
+    "prerequisites": [
+      "kotlin-lesson-170",
+      "kotlin-lesson-173"
+    ],
+    "explanation": "by 把属性访问交给代理对象。读写时调用代理约定的方法，可以统一处理缓存和校验。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把配置读写交给映射代理，读取主题名时可从对应键取得 night。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-174.check",
+      "prompt": "同一属性连续读两次，代理的 getValue 每次都计数，计数增加多少？",
+      "kind": "解释判断",
+      "hints": [
+        "by 把属性访问交给代理对象。",
+        "把配置读写交给映射代理，读取主题名时可从对应键取得 night。"
+      ],
+      "answer": "增加 2。委托本身不保证缓存，需看代理实现。",
+      "pitfall": "委托本身不保证缓存，需看代理实现。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-175",
+    "order": 175,
+    "parent": "kotlin-lesson-170",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.4.5　惰性加载属性",
+    "original": "11.4.5　惰性加载属性",
+    "translation": null,
+    "number": "11.4.5",
+    "navigation": "11.4.5",
+    "aliases": [
+      "惰性加载属性",
+      "11.4.5惰性加载属性"
+    ],
+    "page": 205,
+    "source": "kt-src-175",
+    "printParent": "kt-src-170",
+    "children": [],
+    "goal": "追踪惰性初始化",
+    "prerequisites": [
+      "kotlin-lesson-170",
+      "kotlin-lesson-174"
+    ],
+    "explanation": "默认 lazy 在首次成功读取时执行初始化，并保存该次结果供后续读取。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "首次打开图片才解码，关闭面板再打开仍用缓存，解码次数为 1。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-175.check",
+      "prompt": "页面打开后从未展开详情，详情数据的 lazy 初始化器运行几次？",
+      "kind": "解释判断",
+      "hints": [
+        "默认 lazy 在首次成功读取时执行初始化，并保存该次结果供后续读取。",
+        "首次打开图片才解码，关闭面板再打开仍用缓存，解码次数为 1。"
+      ],
+      "answer": "零次。创建代理不会自动计算值，首次展开后再读才复用。",
+      "pitfall": "创建代理不会自动计算值，首次展开后再读才复用。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-176",
+    "order": 176,
+    "parent": "kotlin-lesson-170",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.4.6　可观察属性",
+    "original": "11.4.6　可观察属性",
+    "translation": null,
+    "number": "11.4.6",
+    "navigation": "11.4.6",
+    "aliases": [
+      "可观察属性",
+      "11.4.6可观察属性"
+    ],
+    "page": 206,
+    "source": "kt-src-176",
+    "printParent": "kt-src-170",
+    "children": [],
+    "goal": "识别通知发生时刻",
+    "prerequisites": [
+      "kotlin-lesson-170",
+      "kotlin-lesson-175"
+    ],
+    "explanation": "observable 在赋值发生后通知观察函数，回调中可以比较旧值和新值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "库存从 2 降到 1，观察函数收到旧值 2 和新值 1。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-176.check",
+      "prompt": "状态从“待发”改成“已发”，回调里读取当前状态是什么？",
+      "kind": "解释判断",
+      "hints": [
+        "observable 在赋值发生后通知观察函数，回调中可以比较旧值和新值。",
+        "库存从 2 降到 1，观察函数收到旧值 2 和新值 1。"
+      ],
+      "answer": "已发。通知发生在更新之后，要否决写入需采用赋值前的检查。",
+      "pitfall": "通知发生在更新之后，要否决写入需采用赋值前的检查。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-177",
+    "order": 177,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "explain",
+    "title": "11.5　扩展",
+    "original": "11.5　扩展",
+    "translation": null,
+    "number": "11.5",
+    "navigation": "11.5",
+    "aliases": [
+      "扩展",
+      "11.5扩展"
+    ],
+    "page": 208,
+    "source": "kt-src-177",
+    "printParent": "kt-src-163",
+    "children": [
+      "kotlin-lesson-178",
+      "kotlin-lesson-179",
+      "kotlin-lesson-180",
+      "kotlin-lesson-181"
+    ],
+    "goal": "确认扩展可见范围",
+    "prerequisites": [
+      "kotlin-lesson-163",
+      "kotlin-lesson-176"
+    ],
+    "explanation": "扩展允许在不修改原类的前提下增加调用形式。可用范围取决于扩展声明所在作用域。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "在同一作用域定义 String 的首字母助手，\"Kotlin\" 可读出 K。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "工具包给 String 加了票号校验，另一个未导入的模块会自动看到吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "扩展允许在不修改原类的前提下增加调用形式。",
+        "在同一作用域定义 String 的首字母助手，\"Kotlin\" 可读出 K。"
+      ],
+      "answer": "不会。扩展没有永久写进 String 的类定义。",
+      "pitfall": "扩展没有永久写进 String 的类定义。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-178",
+        "focus": "按静态类型选扩展"
+      },
+      {
+        "target": "kotlin-lesson-179",
+        "focus": "为扩展属性处理空值"
+      },
+      {
+        "target": "kotlin-lesson-180",
+        "focus": "判断同名调用优先级"
+      },
+      {
+        "target": "kotlin-lesson-181",
+        "focus": "还原中缀调用"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-178",
+    "order": 178,
+    "parent": "kotlin-lesson-177",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.5.1　扩展函数",
+    "original": "11.5.1　扩展函数",
+    "translation": null,
+    "number": "11.5.1",
+    "navigation": "11.5.1",
+    "aliases": [
+      "扩展函数",
+      "11.5.1扩展函数"
+    ],
+    "page": 208,
+    "source": "kt-src-178",
+    "printParent": "kt-src-177",
+    "children": [],
+    "goal": "按静态类型选扩展",
+    "prerequisites": [
+      "kotlin-lesson-177"
+    ],
+    "explanation": "扩展函数按接收者的静态类型解析。运行时子类不会自动改选另一个同名扩展。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "给 String 定义末尾问号检测，\"好?\" 调用后为 true。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-178.check",
+      "prompt": "给 Animal 和 Cat 各写 tag 扩展，Animal 变量持有 Cat，调用哪个？",
+      "kind": "解释判断",
+      "hints": [
+        "扩展函数按接收者的静态类型解析。",
+        "给 String 定义末尾问号检测，\"好?\" 调用后为 true。"
+      ],
+      "answer": "选 Animal 的扩展。虚方法的动态分派规则不能直接套用。",
+      "pitfall": "虚方法的动态分派规则不能直接套用。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-179",
+    "order": 179,
+    "parent": "kotlin-lesson-177",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.5.2　扩展属性",
+    "original": "11.5.2　扩展属性",
+    "translation": null,
+    "number": "11.5.2",
+    "navigation": "11.5.2",
+    "aliases": [
+      "扩展属性",
+      "11.5.2扩展属性"
+    ],
+    "page": 209,
+    "source": "kt-src-179",
+    "printParent": "kt-src-177",
+    "children": [],
+    "goal": "为扩展属性处理空值",
+    "prerequisites": [
+      "kotlin-lesson-177",
+      "kotlin-lesson-178"
+    ],
+    "explanation": "扩展属性没有自己的支撑字段，常用 getter 从接收者已有数据计算。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "长度为 4 的文本通过扩展 getter 计算末下标为 3。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-179.check",
+      "prompt": "给文本扩展末字符属性，空文本上直接取最后一位安全吗？",
+      "kind": "解释判断",
+      "hints": [
+        "扩展属性没有自己的支撑字段，常用 getter 从接收者已有数据计算。",
+        "长度为 4 的文本通过扩展 getter 计算末下标为 3。"
+      ],
+      "answer": "不安全。可以约定空时返回 null，不能假定有一格新存储替你补字符。",
+      "pitfall": "可以约定空时返回 null，不能假定有一格新存储替你补字符。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-180",
+    "order": 180,
+    "parent": "kotlin-lesson-177",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.5.3　“成员优先”原则",
+    "original": "11.5.3　“成员优先”原则",
+    "translation": null,
+    "number": "11.5.3",
+    "navigation": "11.5.3",
+    "aliases": [
+      "“成员优先”原则",
+      "11.5.3“成员优先”原则"
+    ],
+    "page": 210,
+    "source": "kt-src-180",
+    "printParent": "kt-src-177",
+    "children": [],
+    "goal": "判断同名调用优先级",
+    "prerequisites": [
+      "kotlin-lesson-177",
+      "kotlin-lesson-179"
+    ],
+    "explanation": "适用的成员函数与同签名扩展同时可见时，成员优先。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "类没有适用的无参 ping 时，可见且匹配的扩展才有机会被选中。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-180.check",
+      "prompt": "类的 mark() 返回 A，外部扩展 mark() 返回 B，普通点调用得到哪个？",
+      "kind": "解释判断",
+      "hints": [
+        "适用的成员函数与同签名扩展同时可见时，成员优先。",
+        "类没有适用的无参 ping 时，可见且匹配的扩展才有机会被选中。"
+      ],
+      "answer": "得到 A。导入扩展不会覆盖既有成员。",
+      "pitfall": "导入扩展不会覆盖既有成员。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-181",
+    "order": 181,
+    "parent": "kotlin-lesson-177",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.5.4　定义中缀运算符",
+    "original": "11.5.4　定义中缀运算符",
+    "translation": null,
+    "number": "11.5.4",
+    "navigation": "11.5.4",
+    "aliases": [
+      "定义中缀运算符",
+      "11.5.4定义中缀运算符"
+    ],
+    "page": 211,
+    "source": "kt-src-181",
+    "printParent": "kt-src-177",
+    "children": [],
+    "goal": "还原中缀调用",
+    "prerequisites": [
+      "kotlin-lesson-177",
+      "kotlin-lesson-180"
+    ],
+    "explanation": "infix 允许带一个参数的成员或扩展函数用中缀形式调用。这个参数不能有默认值或可变长度。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "1 to \"东\" 形成一对值，第一项为 1，第二项为东。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-181.check",
+      "prompt": "a links b 对应哪个普通调用？",
+      "kind": "解释判断",
+      "hints": [
+        "infix 允许带一个参数的成员或扩展函数用中缀形式调用。",
+        "1 to \"东\" 形成一对值，第一项为 1，第二项为东。"
+      ],
+      "answer": "对应 a.links(b)。左右角色不能随意交换，a 是接收者。",
+      "pitfall": "左右角色不能随意交换，a 是接收者。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-182",
+    "order": 182,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "explain",
+    "title": "11.6　构造函数",
+    "original": "11.6　构造函数",
+    "translation": null,
+    "number": "11.6",
+    "navigation": "11.6",
+    "aliases": [
+      "构造函数",
+      "11.6构造函数"
+    ],
+    "page": 213,
+    "source": "kt-src-182",
+    "printParent": "kt-src-163",
+    "children": [
+      "kotlin-lesson-183",
+      "kotlin-lesson-184",
+      "kotlin-lesson-185"
+    ],
+    "goal": "合并多条初始化路径",
+    "prerequisites": [
+      "kotlin-lesson-163",
+      "kotlin-lesson-181"
+    ],
+    "explanation": "构造过程先建立对象所需状态，再把可用实例交给调用者。多条创建路径应共享同一组约束。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "无论从编号还是文本创建票，都要在共同路径核实编号为正。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "单价必须非负，简写构造和完整构造各自检查一半可靠吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "构造过程先建立对象所需状态，再把可用实例交给调用者。",
+        "无论从编号还是文本创建票，都要在共同路径核实编号为正。"
+      ],
+      "answer": "可能从另一入口绕过。把检查放在共同初始化路径。",
+      "pitfall": "把检查放在共同初始化路径。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-183",
+        "focus": "推演初始化顺序"
+      },
+      {
+        "target": "kotlin-lesson-184",
+        "focus": "确定次构造的委托关系"
+      },
+      {
+        "target": "kotlin-lesson-185",
+        "focus": "找出无参入口消失的原因"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-183",
+    "order": 183,
+    "parent": "kotlin-lesson-182",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.6.1　主构造函数",
+    "original": "11.6.1　主构造函数",
+    "translation": null,
+    "number": "11.6.1",
+    "navigation": "11.6.1",
+    "aliases": [
+      "主构造函数",
+      "11.6.1主构造函数"
+    ],
+    "page": 214,
+    "source": "kt-src-183",
+    "printParent": "kt-src-163",
+    "children": [],
+    "goal": "推演初始化顺序",
+    "prerequisites": [
+      "kotlin-lesson-182"
+    ],
+    "explanation": "主构造写在类头，属性初始化器和 init 块按源码中的先后顺序运行。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "主构造收到半径 3，属性初始化器计算直径为 6。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-183.check",
+      "prompt": "属性初值 2，紧接的 init 将它翻倍，后一个属性再读它会得到几？",
+      "kind": "解释判断",
+      "hints": [
+        "主构造写在类头，属性初始化器和 init 块按源码中的先后顺序运行。",
+        "主构造收到半径 3，属性初始化器计算直径为 6。"
+      ],
+      "answer": "读到 4。不能把所有属性初始化都假设在所有 init 之前。",
+      "pitfall": "不能把所有属性初始化都假设在所有 init 之前。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-184",
+    "order": 184,
+    "parent": "kotlin-lesson-182",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.6.2　次构造函数",
+    "original": "11.6.2　次构造函数",
+    "translation": null,
+    "number": "11.6.2",
+    "navigation": "11.6.2",
+    "aliases": [
+      "次构造函数",
+      "11.6.2次构造函数"
+    ],
+    "page": 215,
+    "source": "kt-src-184",
+    "printParent": "kt-src-183",
+    "children": [],
+    "goal": "确定次构造的委托关系",
+    "prerequisites": [
+      "kotlin-lesson-182",
+      "kotlin-lesson-183"
+    ],
+    "explanation": "次构造函数可整理另一种形式的参数。有主构造时必须直接或间接委托给它。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "短入口只给姓名，再把默认级别 1 传给完整入口。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-184.check",
+      "prompt": "文本 \"12\" 经次构造转换为整数再委托，主构造检查能跳过吗？",
+      "kind": "解释判断",
+      "hints": [
+        "次构造函数可整理另一种形式的参数。",
+        "短入口只给姓名，再把默认级别 1 传给完整入口。"
+      ],
+      "answer": "不能。先按 12 完成公共初始化，再执行次构造的剩余逻辑。",
+      "pitfall": "先按 12 完成公共初始化，再执行次构造的剩余逻辑。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-185",
+    "order": 185,
+    "parent": "kotlin-lesson-182",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.6.3　默认构造函数",
+    "original": "11.6.3　默认构造函数",
+    "translation": null,
+    "number": "11.6.3",
+    "navigation": "11.6.3",
+    "aliases": [
+      "默认构造函数",
+      "11.6.3默认构造函数"
+    ],
+    "page": 216,
+    "source": "kt-src-185",
+    "printParent": "kt-src-183",
+    "children": [],
+    "goal": "找出无参入口消失的原因",
+    "prerequisites": [
+      "kotlin-lesson-182",
+      "kotlin-lesson-184"
+    ],
+    "explanation": "普通类没有声明任何构造函数时通常有隐式无参主构造。显式声明会改变可用入口。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "所有主构造参数都有默认值的普通 JVM 类可提供无参创建方式。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-185.check",
+      "prompt": "把 class Tag 改成 class Tag(val id: Int)，原先 Tag() 还能调用吗？",
+      "kind": "解释判断",
+      "hints": [
+        "普通类没有声明任何构造函数时通常有隐式无参主构造。",
+        "所有主构造参数都有默认值的普通 JVM 类可提供无参创建方式。"
+      ],
+      "answer": "不行。id 没有默认值，创建时必须提供。",
+      "pitfall": "id 没有默认值，创建时必须提供。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-186",
+    "order": 186,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "explain",
+    "title": "11.7　封装性与可见性修饰符",
+    "original": "11.7　封装性与可见性修饰符",
+    "translation": null,
+    "number": "11.7",
+    "navigation": "11.7",
+    "aliases": [
+      "封装性与可见性修饰符",
+      "11.7封装性与可见性修饰符"
+    ],
+    "page": 217,
+    "source": "kt-src-186",
+    "printParent": "kt-src-163",
+    "children": [
+      "kotlin-lesson-187",
+      "kotlin-lesson-188",
+      "kotlin-lesson-189",
+      "kotlin-lesson-190",
+      "kotlin-lesson-191"
+    ],
+    "goal": "限制外部写入",
+    "prerequisites": [
+      "kotlin-lesson-163",
+      "kotlin-lesson-185"
+    ],
+    "explanation": "可见性限制哪些调用者能接触声明。先划分公开行为和实现细节，再选择修饰符。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "库存查询向外公开，修改库存只留给已校验的业务方法。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "外部需要余额但不能直接改余额，该隐藏整个属性吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "可见性限制哪些调用者能接触声明。",
+        "库存查询向外公开，修改库存只留给已校验的业务方法。"
+      ],
+      "answer": "可公开读取，只限制 setter。整个属性私有会连查询也挡住。",
+      "pitfall": "整个属性私有会连查询也挡住。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-187",
+        "focus": "判断文件边界"
+      },
+      {
+        "target": "kotlin-lesson-188",
+        "focus": "区分外层和成员可见性"
+      },
+      {
+        "target": "kotlin-lesson-189",
+        "focus": "辨认模块边界"
+      },
+      {
+        "target": "kotlin-lesson-190",
+        "focus": "识别子类访问权"
+      },
+      {
+        "target": "kotlin-lesson-191",
+        "focus": "追踪独立私有状态"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-187",
+    "order": 187,
+    "parent": "kotlin-lesson-186",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.7.1　可见性范围",
+    "original": "11.7.1　可见性范围",
+    "translation": null,
+    "number": "11.7.1",
+    "navigation": "11.7.1",
+    "aliases": [
+      "可见性范围",
+      "11.7.1可见性范围"
+    ],
+    "page": 217,
+    "source": "kt-src-187",
+    "printParent": "kt-src-186",
+    "children": [],
+    "goal": "判断文件边界",
+    "prerequisites": [
+      "kotlin-lesson-186"
+    ],
+    "explanation": "同一个修饰符用在文件顶层和类成员上，界限可能不同。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两个同文件顶层函数可共用本文件的 private 助手。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-187.check",
+      "prompt": "同包不同文件能直接调用顶层 private 函数吗？",
+      "kind": "解释判断",
+      "hints": [
+        "同一个修饰符用在文件顶层和类成员上，界限可能不同。",
+        "两个同文件顶层函数可共用本文件的 private 助手。"
+      ],
+      "answer": "不能。它的可见边界是声明文件，同包不提供额外许可。",
+      "pitfall": "它的可见边界是声明文件，同包不提供额外许可。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-188",
+    "order": 188,
+    "parent": "kotlin-lesson-186",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.7.2　公有可见性",
+    "original": "11.7.2　公有可见性",
+    "translation": null,
+    "number": "11.7.2",
+    "navigation": "11.7.2",
+    "aliases": [
+      "公有可见性",
+      "11.7.2公有可见性"
+    ],
+    "page": 219,
+    "source": "kt-src-188",
+    "printParent": "kt-src-186",
+    "children": [],
+    "goal": "区分外层和成员可见性",
+    "prerequisites": [
+      "kotlin-lesson-186",
+      "kotlin-lesson-187"
+    ],
+    "explanation": "没有更严格的限制时，Kotlin 的普通声明默认公开。仍要考虑外层类型是否可见。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "公开类上的公开查询方法可被依赖方调用。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-188.check",
+      "prompt": "私有实现类有一个 public 方法，别的文件可以直接用该类名构造吗？",
+      "kind": "解释判断",
+      "hints": [
+        "没有更严格的限制时，Kotlin 的普通声明默认公开。",
+        "公开类上的公开查询方法可被依赖方调用。"
+      ],
+      "answer": "不能。成员公开并没有放宽它所属类的可见范围。",
+      "pitfall": "成员公开并没有放宽它所属类的可见范围。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-189",
+    "order": 189,
+    "parent": "kotlin-lesson-186",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.7.3　内部可见性",
+    "original": "11.7.3　内部可见性",
+    "translation": null,
+    "number": "11.7.3",
+    "navigation": "11.7.3",
+    "aliases": [
+      "内部可见性",
+      "11.7.3内部可见性"
+    ],
+    "page": 220,
+    "source": "kt-src-189",
+    "printParent": "kt-src-186",
+    "children": [],
+    "goal": "辨认模块边界",
+    "prerequisites": [
+      "kotlin-lesson-186",
+      "kotlin-lesson-188"
+    ],
+    "explanation": "internal 以编译模块为边界。包路径相同也可能分属不同模块。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同模块的两个不同包可共享 internal 转换函数。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-189.check",
+      "prompt": "模块 A 的 internal 工具能被独立编译的普通依赖方 B 直接调用吗？",
+      "kind": "解释判断",
+      "hints": [
+        "internal 以编译模块为边界。",
+        "同模块的两个不同包可共享 internal 转换函数。"
+      ],
+      "answer": "通常不能。把 B 的包名改成相同也不会合并编译模块。",
+      "pitfall": "把 B 的包名改成相同也不会合并编译模块。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-190",
+    "order": 190,
+    "parent": "kotlin-lesson-186",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.7.4　保护可见性",
+    "original": "11.7.4　保护可见性",
+    "translation": null,
+    "number": "11.7.4",
+    "navigation": "11.7.4",
+    "aliases": [
+      "保护可见性",
+      "11.7.4保护可见性"
+    ],
+    "page": 221,
+    "source": "kt-src-190",
+    "printParent": "kt-src-186",
+    "children": [],
+    "goal": "识别子类访问权",
+    "prerequisites": [
+      "kotlin-lesson-186",
+      "kotlin-lesson-189"
+    ],
+    "explanation": "protected 让成员可在本类和子类中使用。与 Java 不同，同包本身不提供访问权。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "子类在重写流程中调用受保护的准备方法，外部不能直接调用它。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-190.check",
+      "prompt": "同包的日志助手没有继承基类，能调用其 protected 钩子吗？",
+      "kind": "解释判断",
+      "hints": [
+        "protected 让成员可在本类和子类中使用。",
+        "子类在重写流程中调用受保护的准备方法，外部不能直接调用它。"
+      ],
+      "answer": "不能。应由公开方法触发钩子或经子类实现。",
+      "pitfall": "应由公开方法触发钩子或经子类实现。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-191",
+    "order": 191,
+    "parent": "kotlin-lesson-186",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.7.5　私有可见性",
+    "original": "11.7.5　私有可见性",
+    "translation": null,
+    "number": "11.7.5",
+    "navigation": "11.7.5",
+    "aliases": [
+      "私有可见性",
+      "11.7.5私有可见性"
+    ],
+    "page": 221,
+    "source": "kt-src-191",
+    "printParent": "kt-src-186",
+    "children": [],
+    "goal": "追踪独立私有状态",
+    "prerequisites": [
+      "kotlin-lesson-186",
+      "kotlin-lesson-190"
+    ],
+    "explanation": "类内 private 把细节限制在声明类中，子类也不能直接用这个名字。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "父类通过只读函数公开总数，外界仍不能直接重写私有字段。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-191.check",
+      "prompt": "子类需读取父类的私有计数，可以把自己的同名变量当成它吗？",
+      "kind": "解释判断",
+      "hints": [
+        "类内 private 把细节限制在声明类中，子类也不能直接用这个名字。",
+        "父类通过只读函数公开总数，外界仍不能直接重写私有字段。"
+      ],
+      "answer": "不可以。两个变量各有存储，父类须提供受控查询方法。",
+      "pitfall": "两个变量各有存储，父类须提供受控查询方法。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-192",
+    "order": 192,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "explain",
+    "title": "11.8　数据类",
+    "original": "11.8　数据类",
+    "translation": null,
+    "number": "11.8",
+    "navigation": "11.8",
+    "aliases": [
+      "数据类",
+      "11.8数据类"
+    ],
+    "page": 223,
+    "source": "kt-src-192",
+    "printParent": "kt-src-163",
+    "children": [
+      "kotlin-lesson-193",
+      "kotlin-lesson-194",
+      "kotlin-lesson-195"
+    ],
+    "goal": "找出参与相等判断的属性",
+    "prerequisites": [
+      "kotlin-lesson-163",
+      "kotlin-lesson-191"
+    ],
+    "explanation": "数据类适合保存按内容比较的记录。自动生成的比较和复制能力以主构造属性为核心。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "按主构造的书号和值比较，两份 Book(7) 默认内容相等。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "两张票编号相同但类体内的备注不同，默认相等判断一定不同吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "数据类适合保存按内容比较的记录。",
+        "按主构造的书号和值比较，两份 Book(7) 默认内容相等。"
+      ],
+      "answer": "若主构造只有编号，默认仍相等。备注未参与生成的比较。",
+      "pitfall": "备注未参与生成的比较。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-193",
+        "focus": "补全数据类构造声明"
+      },
+      {
+        "target": "kotlin-lesson-194",
+        "focus": "识别浅复制共享项"
+      },
+      {
+        "target": "kotlin-lesson-195",
+        "focus": "按位置解构坐标"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-193",
+    "order": 193,
+    "parent": "kotlin-lesson-192",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.8.1　声明数据类",
+    "original": "11.8.1　声明数据类",
+    "translation": null,
+    "number": "11.8.1",
+    "navigation": "11.8.1",
+    "aliases": [
+      "声明数据类",
+      "11.8.1声明数据类"
+    ],
+    "page": 223,
+    "source": "kt-src-193",
+    "printParent": "kt-src-192",
+    "children": [],
+    "goal": "补全数据类构造声明",
+    "prerequisites": [
+      "kotlin-lesson-192"
+    ],
+    "explanation": "data class 主构造至少要有一个参数，且参数必须声明为 val 或 var。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "data class Point(val x: Int, val y: Int) 可保存坐标 2、4。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-193.check",
+      "prompt": "data class Row(id: Int) 少了什么？",
+      "kind": "解释判断",
+      "hints": [
+        "data class 主构造至少要有一个参数，且参数必须声明为 val 或 var。",
+        "data class Point(val x: Int, val y: Int) 可保存坐标 2、4。"
+      ],
+      "answer": "少了属性修饰符。改为 val id 才能作为自动生成成员的数据来源。",
+      "pitfall": "改为 val id 才能作为自动生成成员的数据来源。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-194",
+    "order": 194,
+    "parent": "kotlin-lesson-192",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.8.2　使用copy函数",
+    "original": "11.8.2　使用copy函数",
+    "translation": null,
+    "number": "11.8.2",
+    "navigation": "11.8.2",
+    "aliases": [
+      "使用copy函数",
+      "11.8.2使用copy函数"
+    ],
+    "page": 224,
+    "source": "kt-src-194",
+    "printParent": "kt-src-192",
+    "children": [],
+    "goal": "识别浅复制共享项",
+    "prerequisites": [
+      "kotlin-lesson-192",
+      "kotlin-lesson-193"
+    ],
+    "explanation": "copy 可指定要替换的构造属性，其他属性沿用当前值。引用类型默认浅复制。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "点 (2,4) 复制时只改 x 为 6，得到 (6,4)。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-194.check",
+      "prompt": "复制记录只改姓名，然后向共享标签列表加一项，旧记录能看到吗？",
+      "kind": "解释判断",
+      "hints": [
+        "copy 可指定要替换的构造属性，其他属性沿用当前值。",
+        "点 (2,4) 复制时只改 x 为 6，得到 (6,4)。"
+      ],
+      "answer": "能。copy 没有递归复制列表，需要独立标签时另建集合。",
+      "pitfall": "copy 没有递归复制列表，需要独立标签时另建集合。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-195",
+    "order": 195,
+    "parent": "kotlin-lesson-192",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.8.3　解构数据类",
+    "original": "11.8.3　解构数据类",
+    "translation": null,
+    "number": "11.8.3",
+    "navigation": "11.8.3",
+    "aliases": [
+      "解构数据类",
+      "11.8.3解构数据类"
+    ],
+    "page": 225,
+    "source": "kt-src-195",
+    "printParent": "kt-src-192",
+    "children": [],
+    "goal": "按位置解构坐标",
+    "prerequisites": [
+      "kotlin-lesson-192",
+      "kotlin-lesson-194"
+    ],
+    "explanation": "解构按 componentN 的顺序取值，变量本身的名字不参与匹配。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "按姓名、分数定义的数据类解构首项得到姓名。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-195.check",
+      "prompt": "点按 x、y 定义且值为 2、7，写 val (y,x) = point 后 x 是几？",
+      "kind": "解释判断",
+      "hints": [
+        "解构按 componentN 的顺序取值，变量本身的名字不参与匹配。",
+        "按姓名、分数定义的数据类解构首项得到姓名。"
+      ],
+      "answer": "x 接到第二项 7。名字相反并不会改写解构顺序。",
+      "pitfall": "名字相反并不会改写解构顺序。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-196",
+    "order": 196,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "explain",
+    "title": "11.9　枚举类",
+    "original": "11.9　枚举类",
+    "translation": null,
+    "number": "11.9",
+    "navigation": "11.9",
+    "aliases": [
+      "枚举类",
+      "11.9枚举类"
+    ],
+    "page": 226,
+    "source": "kt-src-196",
+    "printParent": "kt-src-163",
+    "children": [
+      "kotlin-lesson-197",
+      "kotlin-lesson-198",
+      "kotlin-lesson-199"
+    ],
+    "goal": "限定合法状态集",
+    "prerequisites": [
+      "kotlin-lesson-163",
+      "kotlin-lesson-195"
+    ],
+    "explanation": "枚举给有限状态提供固定身份，适合约束只能从几个值中选择的参数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "红黄绿三种信号可以对应三个固定常量。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "借阅状态只有在架和借出，输入拼错的字符串能直接作为第三个枚举值吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "枚举给有限状态提供固定身份，适合约束只能从几个值中选择的参数。",
+        "红黄绿三种信号可以对应三个固定常量。"
+      ],
+      "answer": "不能。应在文本映射边界拒绝或明确设置未知状态。",
+      "pitfall": "应在文本映射边界拒绝或明确设置未知状态。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-197",
+        "focus": "分隔枚举项和成员"
+      },
+      {
+        "target": "kotlin-lesson-198",
+        "focus": "读取枚举业务参数"
+      },
+      {
+        "target": "kotlin-lesson-199",
+        "focus": "检查次序变化的影响"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-197",
+    "order": 197,
+    "parent": "kotlin-lesson-196",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.9.1　声明枚举类",
+    "original": "11.9.1　声明枚举类",
+    "translation": null,
+    "number": "11.9.1",
+    "navigation": "11.9.1",
+    "aliases": [
+      "声明枚举类",
+      "11.9.1声明枚举类"
+    ],
+    "page": 226,
+    "source": "kt-src-197",
+    "printParent": "kt-src-196",
+    "children": [],
+    "goal": "分隔枚举项和成员",
+    "prerequisites": [
+      "kotlin-lesson-196"
+    ],
+    "explanation": "enum class 中各常量由声明给出。常量后还要声明成员时需先结束常量列表。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "枚举状态有 OPEN 与 CLOSED，初始化为 OPEN 就得到明确的第一种状态。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-197.check",
+      "prompt": "RED、GREEN 之后准备定义成员函数，最后一个常量后应放什么？",
+      "kind": "解释判断",
+      "hints": [
+        "enum class 中各常量由声明给出。",
+        "枚举状态有 OPEN 与 CLOSED，初始化为 OPEN 就得到明确的第一种状态。"
+      ],
+      "answer": "用分号分隔常量和成员。只加逗号会使后续仍处在枚举项区域。",
+      "pitfall": "只加逗号会使后续仍处在枚举项区域。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-198",
+    "order": 198,
+    "parent": "kotlin-lesson-196",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.9.2　枚举类构造函数",
+    "original": "11.9.2　枚举类构造函数",
+    "translation": null,
+    "number": "11.9.2",
+    "navigation": "11.9.2",
+    "aliases": [
+      "枚举类构造函数",
+      "11.9.2枚举类构造函数"
+    ],
+    "page": 227,
+    "source": "kt-src-198",
+    "printParent": "kt-src-196",
+    "children": [],
+    "goal": "读取枚举业务参数",
+    "prerequisites": [
+      "kotlin-lesson-196",
+      "kotlin-lesson-197"
+    ],
+    "explanation": "枚举项可把不同参数交给同一个构造函数，让每个常量携带业务数据。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两个尺寸常量可各自保存 8 和 12，计算时读取该字段。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-198.check",
+      "prompt": "SLOW(3)、FAST(1) 的参数表示预计天数，FAST 的值取序号吗？",
+      "kind": "解释判断",
+      "hints": [
+        "枚举项可把不同参数交给同一个构造函数，让每个常量携带业务数据。",
+        "两个尺寸常量可各自保存 8 和 12，计算时读取该字段。"
+      ],
+      "answer": "读取天数属性得到 1。即使调换声明顺序，显式传入的天数仍然是 1。",
+      "pitfall": "即使调换声明顺序，显式传入的天数仍然是 1。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-199",
+    "order": 199,
+    "parent": "kotlin-lesson-196",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.9.3　枚举常用属性和函数",
+    "original": "11.9.3　枚举常用属性和函数",
+    "translation": null,
+    "number": "11.9.3",
+    "navigation": "11.9.3",
+    "aliases": [
+      "枚举常用属性和函数",
+      "11.9.3枚举常用属性和函数"
+    ],
+    "page": 227,
+    "source": "kt-src-199",
+    "printParent": "kt-src-196",
+    "children": [],
+    "goal": "检查次序变化的影响",
+    "prerequisites": [
+      "kotlin-lesson-196",
+      "kotlin-lesson-198"
+    ],
+    "explanation": "name 保存声明名，ordinal 从零开始反映声明次序。持久化业务编码时次序特别脆弱。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "按东、南、西、北声明时，西的 ordinal 是 2。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-199.check",
+      "prompt": "原列表 A、B 前面新插 X，B 的 ordinal 从多少变到多少？",
+      "kind": "解释判断",
+      "hints": [
+        "name 保存声明名，ordinal 从零开始反映声明次序。",
+        "按东、南、西、北声明时，西的 ordinal 是 2。"
+      ],
+      "answer": "由 1 变 2。长期存储应另定稳定编码。",
+      "pitfall": "长期存储应另定稳定编码。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-200",
+    "order": 200,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "explain",
+    "title": "11.10　嵌套类",
+    "original": "11.10　嵌套类",
+    "translation": null,
+    "number": "11.10",
+    "navigation": "11.10",
+    "aliases": [
+      "嵌套类",
+      "11.10嵌套类"
+    ],
+    "page": 229,
+    "source": "kt-src-200",
+    "printParent": "kt-src-163",
+    "children": [
+      "kotlin-lesson-201",
+      "kotlin-lesson-202"
+    ],
+    "goal": "选择是否携带外层引用",
+    "prerequisites": [
+      "kotlin-lesson-163",
+      "kotlin-lesson-199"
+    ],
+    "explanation": "把辅助类型放进另一个类可以表达从属关系。是否需要外部实例是另一项决定。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "外层菜单下定义选项类型，类型全名表明它属于菜单。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "订单的尺寸单位只列常量，创建单位要读某张订单吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "把辅助类型放进另一个类可以表达从属关系。",
+        "外层菜单下定义选项类型，类型全名表明它属于菜单。"
+      ],
+      "answer": "不需要。普通嵌套类型就能表达归属，无需保留整张订单。",
+      "pitfall": "普通嵌套类型就能表达归属，无需保留整张订单。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-201",
+        "focus": "辨认嵌套类访问限制"
+      },
+      {
+        "target": "kotlin-lesson-202",
+        "focus": "分辨内部实例所属账户"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-201",
+    "order": 201,
+    "parent": "kotlin-lesson-200",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.10.1　嵌套类",
+    "original": "11.10.1　嵌套类",
+    "translation": null,
+    "number": "11.10.1",
+    "navigation": "11.10.1",
+    "aliases": [
+      "嵌套类",
+      "11.10.1嵌套类"
+    ],
+    "page": 229,
+    "source": "kt-src-201",
+    "printParent": "kt-src-200",
+    "children": [],
+    "goal": "辨认嵌套类访问限制",
+    "prerequisites": [
+      "kotlin-lesson-200"
+    ],
+    "explanation": "默认嵌套类不携带外层对象引用，访问外层实例数据要显式得到对象。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "无须创建订单就能按类型名访问它的普通嵌套常量。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-201.check",
+      "prompt": "Outer.Code 能直接读取某个 Outer 的编号吗？",
+      "kind": "解释判断",
+      "hints": [
+        "默认嵌套类不携带外层对象引用，访问外层实例数据要显式得到对象。",
+        "无须创建订单就能按类型名访问它的普通嵌套常量。"
+      ],
+      "answer": "不能。类的限定名提供名字空间，没有指定要读哪个实例。",
+      "pitfall": "类的限定名提供名字空间，没有指定要读哪个实例。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-202",
+    "order": 202,
+    "parent": "kotlin-lesson-200",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.10.2　内部类",
+    "original": "11.10.2　内部类",
+    "translation": null,
+    "number": "11.10.2",
+    "navigation": "11.10.2",
+    "aliases": [
+      "内部类",
+      "11.10.2内部类"
+    ],
+    "page": 230,
+    "source": "kt-src-202",
+    "printParent": "kt-src-200",
+    "children": [],
+    "goal": "分辨内部实例所属账户",
+    "prerequisites": [
+      "kotlin-lesson-200",
+      "kotlin-lesson-201"
+    ],
+    "explanation": "inner 实例持有创建它的外部对象，可访问外部成员。保留内层对象也会延长外层对象寿命。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "A 店的内部收据访问外层店名时读到 A。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-202.check",
+      "prompt": "从两个不同账户各创建一个内部账单，读取的户名一定相同吗？",
+      "kind": "解释判断",
+      "hints": [
+        "inner 实例持有创建它的外部对象，可访问外部成员。",
+        "A 店的内部收据访问外层店名时读到 A。"
+      ],
+      "answer": "分别跟随各自的外层账户。把第一张账单当成第二个账户的视图会读错。",
+      "pitfall": "把第一张账单当成第二个账户的视图会读错。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-203",
+    "order": 203,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "explain",
+    "title": "11.11　强大的object关键字",
+    "original": "11.11　强大的object关键字",
+    "translation": null,
+    "number": "11.11",
+    "navigation": "11.11",
+    "aliases": [
+      "强大的object关键字",
+      "11.11强大的object关键字"
+    ],
+    "page": 232,
+    "source": "kt-src-203",
+    "printParent": "kt-src-163",
+    "children": [
+      "kotlin-lesson-204",
+      "kotlin-lesson-205",
+      "kotlin-lesson-206"
+    ],
+    "goal": "选择共享或独立计数",
+    "prerequisites": [
+      "kotlin-lesson-163",
+      "kotlin-lesson-202"
+    ],
+    "explanation": "object 可声明具名共享实例，也可以在表达式位置临时创建匿名实现。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "每个按钮创建独立监听对象，两个计数可以分别为 1 和 0。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "两个按钮要各自维护点击数，共用一个 object 计数器会怎样？",
+      "kind": "课堂讨论",
+      "hints": [
+        "object 可声明具名共享实例，也可以在表达式位置临时创建匿名实现。",
+        "每个按钮创建独立监听对象，两个计数可以分别为 1 和 0。"
+      ],
+      "answer": "两个按钮的点击会合计。要独立计数就分别创建对象。",
+      "pitfall": "要独立计数就分别创建对象。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-204",
+        "focus": "比较两次对象表达式"
+      },
+      {
+        "target": "kotlin-lesson-205",
+        "focus": "追踪单例累计值"
+      },
+      {
+        "target": "kotlin-lesson-206",
+        "focus": "区分工厂与工厂产物"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-204",
+    "order": 204,
+    "parent": "kotlin-lesson-203",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.11.1　对象表达式",
+    "original": "11.11.1　对象表达式",
+    "translation": null,
+    "number": "11.11.1",
+    "navigation": "11.11.1",
+    "aliases": [
+      "对象表达式",
+      "11.11.1对象表达式"
+    ],
+    "page": 232,
+    "source": "kt-src-204",
+    "printParent": "kt-src-203",
+    "children": [],
+    "goal": "比较两次对象表达式",
+    "prerequisites": [
+      "kotlin-lesson-203"
+    ],
+    "explanation": "对象表达式在执行到该表达式时构造实例，常用于就地实现接口。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "即时对象实现一次排序比较，比较 2 和 5 得到负值。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-204.check",
+      "prompt": "同一个工厂两次返回 object 表达式的结果，身份一定相同吗？",
+      "kind": "解释判断",
+      "hints": [
+        "对象表达式在执行到该表达式时构造实例，常用于就地实现接口。",
+        "即时对象实现一次排序比较，比较 2 和 5 得到负值。"
+      ],
+      "answer": "通常是两个新实例。不要把表达式当具名单例。",
+      "pitfall": "不要把表达式当具名单例。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-205",
+    "order": 205,
+    "parent": "kotlin-lesson-203",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.11.2　对象声明",
+    "original": "11.11.2　对象声明",
+    "translation": null,
+    "number": "11.11.2",
+    "navigation": "11.11.2",
+    "aliases": [
+      "对象声明",
+      "11.11.2对象声明"
+    ],
+    "page": 233,
+    "source": "kt-src-205",
+    "printParent": "kt-src-203",
+    "children": [],
+    "goal": "追踪单例累计值",
+    "prerequisites": [
+      "kotlin-lesson-203",
+      "kotlin-lesson-204"
+    ],
+    "explanation": "对象声明把名字和单一实例联系起来，可以集中管理确需共享的状态。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一个共享配置对象把主题改为深色，另一处再读也得到深色。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-205.check",
+      "prompt": "两个调用方先后让同一 Counter 各加一，初始为零，末值多少？",
+      "kind": "解释判断",
+      "hints": [
+        "对象声明把名字和单一实例联系起来，可以集中管理确需共享的状态。",
+        "一个共享配置对象把主题改为深色，另一处再读也得到深色。"
+      ],
+      "answer": "顺序调用后为 2。再次通过名字访问不会重置对象。",
+      "pitfall": "再次通过名字访问不会重置对象。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-206",
+    "order": 206,
+    "parent": "kotlin-lesson-203",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "11.11.3　伴生对象",
+    "original": "11.11.3　伴生对象",
+    "translation": null,
+    "number": "11.11.3",
+    "navigation": "11.11.3",
+    "aliases": [
+      "伴生对象",
+      "11.11.3伴生对象"
+    ],
+    "page": 235,
+    "source": "kt-src-206",
+    "printParent": "kt-src-203",
+    "children": [],
+    "goal": "区分工厂与工厂产物",
+    "prerequisites": [
+      "kotlin-lesson-203",
+      "kotlin-lesson-205"
+    ],
+    "explanation": "伴生对象归属于类，可提供工厂方法和共用常量。它仍是对象，可以实现接口。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "伴生工厂接收 \"03\" 并返回编号为 3 的票据。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-206.check",
+      "prompt": "通过 Ticket.create() 构造两次，能证明两张票是同一对象吗？",
+      "kind": "解释判断",
+      "hints": [
+        "伴生对象归属于类，可提供工厂方法和共用常量。",
+        "伴生工厂接收 \"03\" 并返回编号为 3 的票据。"
+      ],
+      "answer": "不能。共用的是工厂所在的伴生对象，返回实例是否新建由方法决定。",
+      "pitfall": "共用的是工厂所在的伴生对象，返回实例是否新建由方法决定。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-207",
+    "order": 207,
+    "parent": "kotlin-lesson-163",
+    "chapter": 11,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 238,
+    "source": "kt-src-207",
+    "printParent": "kt-src-163",
+    "children": [],
+    "goal": "对比值相等与引用身份",
+    "prerequisites": [
+      "kotlin-lesson-163",
+      "kotlin-lesson-206"
+    ],
+    "explanation": "设计对象时分别核对身份、值相等和共享引用。复制后修改一处是辨别三者的好方法。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两张独立构造的同值坐标卡可以内容相同而身份不同。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-207.check",
+      "prompt": "两份编号相同的记录用 == 比较为真，能推出 === 也为真吗？",
+      "kind": "解释判断",
+      "hints": [
+        "设计对象时分别核对身份、值相等和共享引用。",
+        "两张独立构造的同值坐标卡可以内容相同而身份不同。"
+      ],
+      "answer": "不能。内容可相等而对象身份不同，判断共享还要检查所持引用。",
+      "pitfall": "内容可相等而对象身份不同，判断共享还要检查所持引用。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  }
+]

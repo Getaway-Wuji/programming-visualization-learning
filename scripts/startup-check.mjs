@@ -245,8 +245,9 @@ try {
       assert.equal(analysisAudit.compiles, 1);
       assert.deepEqual(analysisAudit.moduleHashes, [c6Build.wasmSha256]);
       page.on('dialog', (dialog) => void dialog.accept());
-      await page.goto(`${origin}/#/cases`);
-      await page.getByText('基础语法与更多案例', { exact: true }).click();
+      await page.goto(`${origin}/#/advanced`);
+      await page.getByRole('link', { name: '程序观察案例', exact: true }).click();
+      await expect(page.getByRole('heading', { name: '基础语法演示', exact: true })).toBeVisible();
       await page.locator('main a[href="#/visualize/case.c.assignment"]').click();
       await expect(page.getByTestId('case-execution')).toHaveAttribute('data-state', 'ready');
       await expect(page.getByRole('heading', { name: '案例讲解', exact: true })).toBeVisible();
@@ -324,11 +325,25 @@ try {
             'rustDrafts',
             'mysqlActivities',
             'mysqlDrafts',
+            'csharpActivities',
+            'csharpDrafts',
+            'goActivities',
+            'goDrafts',
+            'kotlinActivities',
+            'kotlinDrafts',
           ];
           const tx = db.transaction(names, 'readonly');
           return {
             version: db.version,
             stores: [...db.objectStoreNames],
+            expectedStores: [
+              ...names,
+              'meta',
+              'settings',
+              'appearance',
+              'appearanceAssets',
+              'avatar',
+            ].sort(),
             counts: await Promise.all(
               names.map(
                 (name) =>
@@ -344,9 +359,9 @@ try {
           db.close();
         }
       });
-      assert.equal(learningRows.version, 15);
-      assert.equal(learningRows.stores.length, 29);
-      assert.deepEqual(learningRows.counts, Array(24).fill(0));
+      assert.equal(learningRows.version, 18);
+      assert.deepEqual(learningRows.stores, learningRows.expectedStores);
+      assert.ok(learningRows.counts.every((count) => count === 0));
       assert.deepEqual(pageErrors, []);
       assert.ok(requests.every((request) => request.origin === origin && request.method === 'GET'));
       await page.screenshot({

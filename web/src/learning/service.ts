@@ -1,4 +1,7 @@
+import type { GoLearningSession } from './go-session';
+import type { KotlinLearningSession } from './kotlin-session';
 import type { MysqlLearningSession } from './mysql-session';
+import type { CsharpLearningSession } from './csharp-session';
 import { c6ReviewSources, deriveC6Weaknesses, c6ExerciseEvents } from '../c6-learning/review';
 import { activateC6IndependentCases } from '../c6-learning/cases';
 import {
@@ -157,6 +160,9 @@ interface ServiceOptions {
   enableCpp?: boolean;
   enableRust?: boolean;
   enableMysql?: boolean;
+  enableCsharp?: boolean;
+  enableGo?: boolean;
+  enableKotlin?: boolean;
   clock?: () => string;
   id?: () => string;
 }
@@ -267,6 +273,7 @@ export class LearningService {
   private readonly mysqlSession = lazySession(
     async () => new (await import('./mysql-session')).MysqlLearningSession(this.courseHooks()),
   );
+  readMysqlCourse = (epoch: number) => this.mysqlSession().then((s) => s.read(epoch));
   readMysqlActivities = (...args: Parameters<MysqlLearningSession['readActivities']>) =>
     this.mysqlSession().then((session) => session.readActivities(...args));
   readMysqlDraft = (...args: Parameters<MysqlLearningSession['readDraft']>) =>
@@ -279,6 +286,51 @@ export class LearningService {
   };
   recordMysqlJudge = (...args: Parameters<MysqlLearningSession['recordJudge']>) =>
     this.mysqlSession().then((session) => session.recordJudge(...args));
+  private readonly csharpSession = lazySession(
+    async () => new (await import('./csharp-session')).CsharpLearningSession(this.courseHooks()),
+  );
+  readCsharpActivities = (...args: Parameters<CsharpLearningSession['readActivities']>) =>
+    this.csharpSession().then((session) => session.readActivities(...args));
+  readCsharpDraft = (...args: Parameters<CsharpLearningSession['readDraft']>) =>
+    this.csharpSession().then((session) => session.readDraft(...args));
+  saveCsharpDraft = (...args: Parameters<CsharpLearningSession['saveDraft']>) =>
+    this.csharpSession().then((session) => session.saveDraft(...args));
+  recordCsharpLesson = (id: string, epoch: number) => {
+    const at = this.courseHooks().clock();
+    return this.csharpSession().then((session) => session.recordLesson(id, epoch, at));
+  };
+  recordCsharpJudge = (...args: Parameters<CsharpLearningSession['recordJudge']>) =>
+    this.csharpSession().then((session) => session.recordJudge(...args));
+  private readonly goSession = lazySession(
+    async () => new (await import('./go-session')).GoLearningSession(this.courseHooks()),
+  );
+  readGoActivities = (...args: Parameters<GoLearningSession['readActivities']>) =>
+    this.goSession().then((session) => session.readActivities(...args));
+  readGoDraft = (...args: Parameters<GoLearningSession['readDraft']>) =>
+    this.goSession().then((session) => session.readDraft(...args));
+  saveGoDraft = (...args: Parameters<GoLearningSession['saveDraft']>) =>
+    this.goSession().then((session) => session.saveDraft(...args));
+  recordGoLesson = (id: string, epoch: number) => {
+    const at = this.courseHooks().clock();
+    return this.goSession().then((session) => session.recordLesson(id, epoch, at));
+  };
+  recordGoJudge = (...args: Parameters<GoLearningSession['recordJudge']>) =>
+    this.goSession().then((session) => session.recordJudge(...args));
+  private readonly kotlinSession = lazySession(
+    async () => new (await import('./kotlin-session')).KotlinLearningSession(this.courseHooks()),
+  );
+  readKotlinActivities = (...args: Parameters<KotlinLearningSession['readActivities']>) =>
+    this.kotlinSession().then((session) => session.readActivities(...args));
+  readKotlinDraft = (...args: Parameters<KotlinLearningSession['readDraft']>) =>
+    this.kotlinSession().then((session) => session.readDraft(...args));
+  saveKotlinDraft = (...args: Parameters<KotlinLearningSession['saveDraft']>) =>
+    this.kotlinSession().then((session) => session.saveDraft(...args));
+  recordKotlinLesson = (id: string, epoch: number) => {
+    const at = this.courseHooks().clock();
+    return this.kotlinSession().then((session) => session.recordLesson(id, epoch, at));
+  };
+  recordKotlinJudge = (...args: Parameters<KotlinLearningSession['recordJudge']>) =>
+    this.kotlinSession().then((session) => session.recordJudge(...args));
   private readonly rustSession = lazySession(
     async () => new (await import('./rust2018-session')).RustLearningSession(this.courseHooks()),
   );
@@ -333,6 +385,8 @@ export class LearningService {
     this.c6Session?.invalidate(...args);
   recordC6Judge = (...args: Parameters<C6LearningSession['recordJudge']>) =>
     this.courseSession().recordJudge(...args);
+  recordC6Activity = (...args: Parameters<C6LearningSession['recordActivity']>) =>
+    this.courseSession().recordActivity(...args);
   saveC6Draft = (...args: Parameters<C6LearningSession['saveDraft']>) =>
     this.courseSession().saveDraft(...args);
   deleteC6Draft = (...args: Parameters<C6LearningSession['deleteDraft']>) =>
@@ -359,6 +413,14 @@ export class LearningService {
   private recoveryGuard: string | undefined;
   private invalidationCleanup: (() => void) | undefined;
   private sessionListeners = new Set<() => void>();
+  private archiveListeners = new Set<() => void>();
+  subscribeArchiveChanges = (listener: () => void) => {
+    this.archiveListeners.add(listener);
+    return () => {
+      this.archiveListeners.delete(listener);
+    };
+  };
+
   private pendingCommands = new Set<LearningCommand>();
   private pendingFacts = new Set<VerifiedFact>();
   private pendingChallengeFacts = new Set<ChallengeFact>();
@@ -701,7 +763,13 @@ export class LearningService {
           ))
     )
       throw new StorageError('S_CONTENT_INCOMPATIBLE');
-    const rows = await this.storage().saveKnowledgeMark(context, command);
+    // Scrolling to the mark can start the page-end save in this tab. Queue
+    // the mark behind the whole read/commit pair. Other tabs still have to
+    // match the stored mark version, and a cleared session cannot write.
+    const rows = await this.enqueue(() => {
+      this.checkEditorHistory(context);
+      return this.storage().saveKnowledgeMark(context, command);
+    });
     if (context.epoch !== this.state.sessionEpoch) throw new StorageError('S_GENERATION_STALE');
     await this.refresh({ preserveOutcome: true });
     if (
@@ -963,7 +1031,8 @@ export class LearningService {
     const time = Date.parse(at);
     const previous = Math.max(this.observedTime, historic);
     this.observedTime = Math.max(previous, time);
-    this.publish({ clockStatus: time + 300_000 < previous ? 'rollback' : 'normal' });
+    const clockStatus = time + 300_000 < previous ? 'rollback' : 'normal';
+    if (clockStatus !== this.state.clockStatus) this.publish({ clockStatus });
   }
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -1037,6 +1106,9 @@ export class LearningService {
           enableCpp: this.options.enableCpp,
           enableRust: this.options.enableRust,
           enableMysql: this.options.enableMysql,
+          enableCsharp: this.options.enableCsharp,
+          enableGo: this.options.enableGo,
+          enableKotlin: this.options.enableKotlin,
           recovery: true,
         }));
       if (this.disposed) {
@@ -1046,6 +1118,7 @@ export class LearningService {
       this.client = client;
       this.invalidationCleanup?.();
       this.invalidationCleanup = client.subscribeInvalidation?.(() => {
+        for (const listener of this.archiveListeners) listener();
         void this.refresh({ preserveOutcome: true });
       });
       await this.refresh();
@@ -1333,6 +1406,36 @@ export class LearningService {
       .catch(() => undefined);
     return action;
   };
+  refreshOnResume = async (): Promise<void> => {
+    if (this.disposed) return;
+    const { snapshot, status, errorCode, pendingCount, temporary, rewardStatus, goalStatus } =
+      this.state;
+    const now = (this.options.clock ?? (() => new Date().toISOString()))();
+    if (
+      this.client &&
+      snapshot &&
+      status === 'ready' &&
+      !errorCode &&
+      !pendingCount &&
+      !temporary &&
+      !this.state.recovery?.issues.length &&
+      (!this.rewardsEnabled || rewardStatus === 'ready') &&
+      (!this.goalsEnabled ||
+        (goalStatus === 'ready' &&
+          localDateAt(now, snapshot.meta.timeZone) ===
+            localDateAt(new Date(this.observedTime).toISOString(), snapshot.meta.timeZone)))
+    ) {
+      try {
+        await this.client.atSavedRevision(snapshot.meta.generation, snapshot.meta.revision, () => {
+          this.observeTime(now, null);
+        });
+        return;
+      } catch {
+        // A changed revision, a replacement or an unavailable connection needs the full read.
+      }
+    }
+    await this.refresh({ preserveOutcome: true });
+  };
   refresh = async (options: { preserveOutcome?: boolean } = {}): Promise<void> => {
     if (this.disposed) return;
     if (!this.client) {
@@ -1599,10 +1702,14 @@ export class LearningService {
   private async readCurrent(markSaved: boolean, generation?: string): Promise<void> {
     const client = this.storage();
     const epoch = this.state.sessionEpoch;
-    const recovery = client.readRecovery ? await client.readRecovery() : null;
-    let snapshot = recovery ? recovery.snapshot : await client.read();
     let courseRows: C6CourseRows | null = null;
-    if (this.options.c6Course && snapshot && recovery?.writable !== false) {
+    const recovery = client.readRecovery
+      ? await client.readRecovery((rows) => {
+          courseRows = rows;
+        })
+      : null;
+    let snapshot = recovery ? recovery.snapshot : await client.read();
+    if (this.options.c6Course && snapshot && recovery?.writable !== false && !courseRows) {
       const course = await client.readC6Course();
       snapshot = course.snapshot;
       courseRows = course.rows;
@@ -1642,6 +1749,10 @@ export class LearningService {
     }
     const safeRecovery = recovery
       ? {
+          draftPositions:
+            recovery.writable && recovery.snapshot?.meta.revision === snapshot?.meta.revision
+              ? recovery.draftPositions
+              : undefined,
           issues: recovery.issues,
           canClear: recovery.canClear,
           resettable: recovery.resettable,
@@ -1917,7 +2028,10 @@ export class LearningService {
     return this.enqueue(async () => {
       if (epoch !== this.state.sessionEpoch || this.disposed)
         throw new StorageError('S_GENERATION_STALE');
-      const backup = await this.storage().exportBackup();
+      const backup =
+        !this.client && this.state.c6?.status === 'failed'
+          ? await (await import('../storage/existing-backup')).exportExistingBackup()
+          : await this.storage().exportBackup();
       if (epoch !== this.state.sessionEpoch || this.disposed)
         throw new StorageError('S_GENERATION_STALE');
       return backup;
@@ -2439,6 +2553,7 @@ export class LearningService {
     this.client = undefined;
     this.listeners.clear();
     this.sessionListeners.clear();
+    this.archiveListeners.clear();
   };
 }
 
@@ -2450,6 +2565,9 @@ export function createLearningService() {
     enableCpp: true,
     enableRust: true,
     enableMysql: true,
+    enableCsharp: true,
+    enableGo: true,
+    enableKotlin: true,
   });
   // Deliberately no raw command, trusted authority, DB name or fixture options.
   return {
@@ -2461,11 +2579,27 @@ export function createLearningService() {
     recordJavaLesson: service.recordJavaLesson,
     recordJavaJudge: service.recordJavaJudge,
     saveJavaDraft: service.saveJavaDraft,
+    readMysqlCourse: service.readMysqlCourse,
     readMysqlActivities: service.readMysqlActivities,
     readMysqlDraft: service.readMysqlDraft,
     saveMysqlDraft: service.saveMysqlDraft,
     recordMysqlLesson: service.recordMysqlLesson,
     recordMysqlJudge: service.recordMysqlJudge,
+    readCsharpActivities: service.readCsharpActivities,
+    readCsharpDraft: service.readCsharpDraft,
+    saveCsharpDraft: service.saveCsharpDraft,
+    recordCsharpLesson: service.recordCsharpLesson,
+    recordCsharpJudge: service.recordCsharpJudge,
+    readGoActivities: service.readGoActivities,
+    readGoDraft: service.readGoDraft,
+    saveGoDraft: service.saveGoDraft,
+    recordGoLesson: service.recordGoLesson,
+    recordGoJudge: service.recordGoJudge,
+    readKotlinActivities: service.readKotlinActivities,
+    readKotlinDraft: service.readKotlinDraft,
+    saveKotlinDraft: service.saveKotlinDraft,
+    recordKotlinLesson: service.recordKotlinLesson,
+    recordKotlinJudge: service.recordKotlinJudge,
     readRustCourse: service.readRustCourse,
     recordRustLesson: service.recordRustLesson,
     recordRustJudge: service.recordRustJudge,
@@ -2478,6 +2612,7 @@ export function createLearningService() {
     beginC6Practice: service.beginC6Practice,
     invalidateC6Practice: service.invalidateC6Practice,
     recordC6Judge: service.recordC6Judge,
+    recordC6Activity: service.recordC6Activity,
     saveC6Draft: service.saveC6Draft,
     deleteC6Draft: service.deleteC6Draft,
     recordChallengeAnswer: service.recordChallengeAnswer,
@@ -2500,6 +2635,7 @@ export function createLearningService() {
     reloadProfileConfiguration: service.reloadProfileConfiguration,
     start: service.start,
     refresh: service.refresh,
+    refreshOnResume: service.refreshOnResume,
     dispose: service.dispose,
     getState: service.getState,
     withSavedNotesRevision: service.withSavedNotesRevision,
@@ -2516,5 +2652,6 @@ export function createLearningService() {
     resetLocalPreference: service.resetLocalPreference,
     retryPending: service.retryPending,
     subscribeSessionInvalidation: service.subscribeSessionInvalidation,
+    subscribeArchiveChanges: service.subscribeArchiveChanges,
   };
 }

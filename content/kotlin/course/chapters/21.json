@@ -1,0 +1,902 @@
+[
+  {
+    "id": "kotlin-lesson-335",
+    "order": 335,
+    "parent": null,
+    "chapter": 21,
+    "kind": "explain",
+    "title": "第 21 章　Kotlin与Java混合编程",
+    "original": "第 21 章　Kotlin与Java混合编程",
+    "translation": null,
+    "number": "21",
+    "navigation": "21",
+    "aliases": [
+      "Kotlin与Java混合编程",
+      "第21章Kotlin与Java混合编程"
+    ],
+    "page": 374,
+    "source": "kt-src-335",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-336",
+      "kotlin-lesson-341",
+      "kotlin-lesson-346",
+      "kotlin-lesson-353"
+    ],
+    "goal": "追踪跨语言入口",
+    "prerequisites": [
+      "kotlin-lesson-334"
+    ],
+    "explanation": "混合项目要从调用方看另一种语言生成的实际签名。优先核实目标平台、可空约定和成员名称。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Kotlin 调用 Java 工具得到整数 4，可继续在本地计算 4+1。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "一个 Kotlin 顶层函数没有写类，Java 调用时也能省掉所属类吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "混合项目要从调用方看另一种语言生成的实际签名。",
+        "Kotlin 调用 Java 工具得到整数 4，可继续在本地计算 4+1。"
+      ],
+      "answer": "通常要通过生成的文件类访问。两种源码写法不必一一相同。",
+      "pitfall": "两种源码写法不必一一相同。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。",
+    "transfer": {
+      "prompt": "Java 返回可能为空的 Integer，Kotlin 存成 Int?。传回只收 int 的方法前要补哪一步？",
+      "criteria": "先判断缺失，决定拒绝还是提供明确的整数。仅凭 Kotlin 调用点能编译，无法保证 Java 供给方不返回 null。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-336",
+        "focus": "查明可空整数表示"
+      },
+      {
+        "target": "kotlin-lesson-341",
+        "focus": "明确外部查询的空性"
+      },
+      {
+        "target": "kotlin-lesson-346",
+        "focus": "查找生成的属性访问器"
+      },
+      {
+        "target": "kotlin-lesson-353",
+        "focus": "验证另一侧的实际调用"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-336",
+    "order": 336,
+    "parent": "kotlin-lesson-335",
+    "chapter": 21,
+    "kind": "explain",
+    "title": "21.1　数据类型映射",
+    "original": "21.1　数据类型映射",
+    "translation": null,
+    "number": "21.1",
+    "navigation": "21.1",
+    "aliases": [
+      "数据类型映射",
+      "21.1数据类型映射"
+    ],
+    "page": 375,
+    "source": "kt-src-336",
+    "printParent": "kt-src-335",
+    "children": [
+      "kotlin-lesson-337",
+      "kotlin-lesson-338",
+      "kotlin-lesson-339",
+      "kotlin-lesson-340"
+    ],
+    "goal": "查明可空整数表示",
+    "prerequisites": [
+      "kotlin-lesson-335"
+    ],
+    "explanation": "JVM 上同一份值可以有不同的源码类型表示。对照签名时要看是否需要装箱。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "非空整数参数可对应原始 int，可空参数常对应 Integer。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "Int 与 Int? 在普通 JVM 方法签名里都能直接用 int 表示吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "JVM 上同一份值可以有不同的源码类型表示。",
+        "非空整数参数可对应原始 int，可空参数常对应 Integer。"
+      ],
+      "answer": "后者需要表示缺失，通常要用包装类型。基本类型 int 没有 null。",
+      "pitfall": "基本类型 int 没有 null。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-337",
+        "focus": "保留长整数范围"
+      },
+      {
+        "target": "kotlin-lesson-338",
+        "focus": "避免空包装值拆箱"
+      },
+      {
+        "target": "kotlin-lesson-339",
+        "focus": "判断常用类映射是否复制"
+      },
+      {
+        "target": "kotlin-lesson-340",
+        "focus": "观察跨语言集合别名"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-337",
+    "order": 337,
+    "parent": "kotlin-lesson-336",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.1.1　Java基本数据类型与Kotlin数据类型映射",
+    "original": "21.1.1　Java基本数据类型与Kotlin数据类型映射",
+    "translation": null,
+    "number": "21.1.1",
+    "navigation": "21.1.1",
+    "aliases": [
+      "Java基本数据类型与Kotlin数据类型映射",
+      "21.1.1Java基本数据类型与Kotlin数据类型映射"
+    ],
+    "page": 375,
+    "source": "kt-src-337",
+    "printParent": "kt-src-336",
+    "children": [],
+    "goal": "保留长整数范围",
+    "prerequisites": [
+      "kotlin-lesson-336"
+    ],
+    "explanation": "Java 原始类型在 Kotlin 中有对应的常用类型。选择时要保持位宽和运算含义。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Java boolean 的 true 进入 Kotlin 仍是 Boolean 真值。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-337.check",
+      "prompt": "Java long 传来 3000000000，存到 Kotlin Int 安全吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Java 原始类型在 Kotlin 中有对应的常用类型。",
+        "Java boolean 的 true 进入 Kotlin 仍是 Boolean 真值。"
+      ],
+      "answer": "超出 Int 上界。应保留 Long，不能因为当前样例小就缩窄。",
+      "pitfall": "应保留 Long，不能因为当前样例小就缩窄。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-338",
+    "order": 338,
+    "parent": "kotlin-lesson-336",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.1.2　Java包装类与Kotlin数据类型映射",
+    "original": "21.1.2　Java包装类与Kotlin数据类型映射",
+    "translation": null,
+    "number": "21.1.2",
+    "navigation": "21.1.2",
+    "aliases": [
+      "Java包装类与Kotlin数据类型映射",
+      "21.1.2Java包装类与Kotlin数据类型映射"
+    ],
+    "page": 375,
+    "source": "kt-src-338",
+    "printParent": "kt-src-336",
+    "children": [],
+    "goal": "避免空包装值拆箱",
+    "prerequisites": [
+      "kotlin-lesson-336",
+      "kotlin-lesson-337"
+    ],
+    "explanation": "Java 包装对象可能缺失。把包装值放入明确的可空变量可以保留这种信息。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "非空包装数值 12 可以按整数使用，缺失情况要另设分支。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-338.check",
+      "prompt": "Java Integer 恰为 null，按无条件可拆箱处理会得到 0 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Java 包装对象可能缺失。",
+        "非空包装数值 12 可以按整数使用，缺失情况要另设分支。"
+      ],
+      "answer": "不会自动补零。应先处理空引用，再决定是否提供默认分数。",
+      "pitfall": "应先处理空引用，再决定是否提供默认分数。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-339",
+    "order": 339,
+    "parent": "kotlin-lesson-336",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.1.3　Java常用类与Kotlin数据类型映射",
+    "original": "21.1.3　Java常用类与Kotlin数据类型映射",
+    "translation": null,
+    "number": "21.1.3",
+    "navigation": "21.1.3",
+    "aliases": [
+      "Java常用类与Kotlin数据类型映射",
+      "21.1.3Java常用类与Kotlin数据类型映射"
+    ],
+    "page": 376,
+    "source": "kt-src-339",
+    "printParent": "kt-src-336",
+    "children": [],
+    "goal": "判断常用类映射是否复制",
+    "prerequisites": [
+      "kotlin-lesson-336",
+      "kotlin-lesson-338"
+    ],
+    "explanation": "Java 常用类在 Kotlin 侧有相应的表示和调用方式。对象的实际能力并未因语法改变而扩充。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Java 给出 \"K\" 时，Kotlin 读取 length 得 1。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-339.check",
+      "prompt": "Java 返回字符串 \"A9\"，在 Kotlin 读长度需要手工创建一份新字符串吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Java 常用类在 Kotlin 侧有相应的表示和调用方式。",
+        "Java 给出 \"K\" 时，Kotlin 读取 length 得 1。"
+      ],
+      "answer": "不需要。直接按 String 使用，length 为 2，映射不要求复制。",
+      "pitfall": "直接按 String 使用，length 为 2，映射不要求复制。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-340",
+    "order": 340,
+    "parent": "kotlin-lesson-336",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.1.4　Java集合类型与Kotlin数据类型映射",
+    "original": "21.1.4　Java集合类型与Kotlin数据类型映射",
+    "translation": null,
+    "number": "21.1.4",
+    "navigation": "21.1.4",
+    "aliases": [
+      "Java集合类型与Kotlin数据类型映射",
+      "21.1.4Java集合类型与Kotlin数据类型映射"
+    ],
+    "page": 376,
+    "source": "kt-src-340",
+    "printParent": "kt-src-336",
+    "children": [],
+    "goal": "观察跨语言集合别名",
+    "prerequisites": [
+      "kotlin-lesson-336",
+      "kotlin-lesson-339"
+    ],
+    "explanation": "Java 集合进入 Kotlin 后，可声明为只读接口限制一侧操作。外部 Java 代码仍可能改动同一对象。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Java 新增元素 5，持有同一个对象的只读端也能查到 5。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-340.check",
+      "prompt": "Java 向原表再添一本，Kotlin 的 List 视图是否可能从 2 变 3？",
+      "kind": "解释判断",
+      "hints": [
+        "Java 集合进入 Kotlin 后，可声明为只读接口限制一侧操作。",
+        "Java 新增元素 5，持有同一个对象的只读端也能查到 5。"
+      ],
+      "answer": "会。若需要稳定快照要刻意复制，类型映射不隔离数据。",
+      "pitfall": "若需要稳定快照要刻意复制，类型映射不隔离数据。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-341",
+    "order": 341,
+    "parent": "kotlin-lesson-335",
+    "chapter": 21,
+    "kind": "explain",
+    "title": "21.1　Kotlin调用Java",
+    "original": "21.1　Kotlin调用Java",
+    "translation": null,
+    "number": "21.1",
+    "navigation": "21.2",
+    "aliases": [
+      "Kotlin调用Java",
+      "21.1Kotlin调用Java",
+      "21.2 Kotlin调用Java"
+    ],
+    "page": 378,
+    "source": "kt-src-341",
+    "printParent": "kt-src-335",
+    "children": [
+      "kotlin-lesson-342",
+      "kotlin-lesson-343",
+      "kotlin-lesson-344",
+      "kotlin-lesson-345"
+    ],
+    "goal": "明确外部查询的空性",
+    "prerequisites": [
+      "kotlin-lesson-335",
+      "kotlin-lesson-340"
+    ],
+    "explanation": "从 Kotlin 使用 Java 服务时，先对照方法、空值和异常三个边界。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先把外部姓名声明为 String?，缺失时显示“匿名”。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "查询方法可能返回 null，能因为编译通过就直接显示姓名长度吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "从 Kotlin 使用 Java 服务时，先对照方法、空值和异常三个边界。",
+        "先把外部姓名声明为 String?，缺失时显示“匿名”。"
+      ],
+      "answer": "不能。先适配成可空类型再处理缺失，尤其要检查没有注解的接口。",
+      "pitfall": "先适配成可空类型再处理缺失，尤其要检查没有注解的接口。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-342",
+        "focus": "引用与关键字重名的方法"
+      },
+      {
+        "target": "kotlin-lesson-343",
+        "focus": "识别平台类型提示"
+      },
+      {
+        "target": "kotlin-lesson-344",
+        "focus": "发现未强制处理的异常"
+      },
+      {
+        "target": "kotlin-lesson-345",
+        "focus": "匹配单抽象方法的签名"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-342",
+    "order": 342,
+    "parent": "kotlin-lesson-341",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.2.1　避免Kotlin关键字",
+    "original": "21.2.1　避免Kotlin关键字",
+    "translation": null,
+    "number": "21.2.1",
+    "navigation": "21.2.1",
+    "aliases": [
+      "避免Kotlin关键字",
+      "21.2.1避免Kotlin关键字"
+    ],
+    "page": 378,
+    "source": "kt-src-342",
+    "printParent": "kt-src-341",
+    "children": [],
+    "goal": "引用与关键字重名的方法",
+    "prerequisites": [
+      "kotlin-lesson-341"
+    ],
+    "explanation": "Java 允许的部分名字在 Kotlin 中是关键字。互调时可在完整语言中用反引号引用这些成员。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Java 侧命名为 when 的方法，在 Kotlin 一侧需用转义名字。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-342.check",
+      "prompt": "Java 方法名为 is，为什么直接按普通成员名书写可能解析失败？",
+      "kind": "解释判断",
+      "hints": [
+        "Java 允许的部分名字在 Kotlin 中是关键字。",
+        "Java 侧命名为 when 的方法，在 Kotlin 一侧需用转义名字。"
+      ],
+      "answer": "is 在 Kotlin 表示类型检查。用反引号包住方法名可表明这里是标识符。",
+      "pitfall": "用反引号包住方法名可表明这里是标识符。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-343",
+    "order": 343,
+    "parent": "kotlin-lesson-341",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.2.2　平台类型与空值",
+    "original": "21.2.2　平台类型与空值",
+    "translation": null,
+    "number": "21.2.2",
+    "navigation": "21.2.2",
+    "aliases": [
+      "平台类型与空值",
+      "21.2.2平台类型与空值"
+    ],
+    "page": 378,
+    "source": "kt-src-343",
+    "printParent": "kt-src-341",
+    "children": [],
+    "goal": "识别平台类型提示",
+    "prerequisites": [
+      "kotlin-lesson-341",
+      "kotlin-lesson-342"
+    ],
+    "explanation": "平台类型表示调用方缺少确定的空性信息。工具显示的感叹号提示需要核实外部约定。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "外部地址没有标注空性时，先接收到可空变量便于逐步判断。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-343.check",
+      "prompt": "IDE 展示 String!，能把它原样写成 Kotlin 的类型标注吗？",
+      "kind": "解释判断",
+      "hints": [
+        "平台类型表示调用方缺少确定的空性信息。",
+        "外部地址没有标注空性时，先接收到可空变量便于逐步判断。"
+      ],
+      "answer": "不能。应根据来源决定 String 或 String?，感叹号属于工具提示。",
+      "pitfall": "应根据来源决定 String 或 String?，感叹号属于工具提示。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-344",
+    "order": 344,
+    "parent": "kotlin-lesson-341",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.2.3　异常检查",
+    "original": "21.2.3　异常检查",
+    "translation": null,
+    "number": "21.2.3",
+    "navigation": "21.2.3",
+    "aliases": [
+      "异常检查",
+      "21.2.3异常检查"
+    ],
+    "page": 380,
+    "source": "kt-src-344",
+    "printParent": "kt-src-341",
+    "children": [],
+    "goal": "发现未强制处理的异常",
+    "prerequisites": [
+      "kotlin-lesson-341",
+      "kotlin-lesson-343"
+    ],
+    "explanation": "Kotlin 调用 Java 方法时不会强制按 Java 的受检异常规则逐项声明捕获。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "读取不存在的文本仍可能抛出异常，即便调用点没有强制声明。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-344.check",
+      "prompt": "读取不存在的文件，即使 Kotlin 编译时未要求 catch，运行就不会失败吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Kotlin 调用 Java 方法时不会强制按 Java 的受检异常规则逐项声明捕获。",
+        "读取不存在的文本仍可能抛出异常，即便调用点没有强制声明。"
+      ],
+      "answer": "仍可能出现读写异常。编译检查的差异没有消除真实故障。",
+      "pitfall": "编译检查的差异没有消除真实故障。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-345",
+    "order": 345,
+    "parent": "kotlin-lesson-341",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.2.4　调用Java函数式接口",
+    "original": "21.2.4　调用Java函数式接口",
+    "translation": null,
+    "number": "21.2.4",
+    "navigation": "21.2.4",
+    "aliases": [
+      "调用Java函数式接口",
+      "21.2.4调用Java函数式接口"
+    ],
+    "page": 381,
+    "source": "kt-src-345",
+    "printParent": "kt-src-341",
+    "children": [],
+    "goal": "匹配单抽象方法的签名",
+    "prerequisites": [
+      "kotlin-lesson-341",
+      "kotlin-lesson-344"
+    ],
+    "explanation": "只有一个抽象方法的 Java 接口可在适用位置接收 Lambda，参数和结果须与该方法对应。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一次无参数的通知动作可作为 Runnable 交给接收方。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-345.check",
+      "prompt": "Runnable 接收的动作能要求调用方每次额外传一个 Int 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "只有一个抽象方法的 Java 接口可在适用位置接收 Lambda，参数和结果须与该方法对应。",
+        "一次无参数的通知动作可作为 Runnable 交给接收方。"
+      ],
+      "answer": "run 没有形参。所需数字可由闭包捕获，不能改动接口签名。",
+      "pitfall": "所需数字可由闭包捕获，不能改动接口签名。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-346",
+    "order": 346,
+    "parent": "kotlin-lesson-335",
+    "chapter": 21,
+    "kind": "explain",
+    "title": "21.3　Java调用Kotlin",
+    "original": "21.3　Java调用Kotlin",
+    "translation": null,
+    "number": "21.3",
+    "navigation": "21.3",
+    "aliases": [
+      "Java调用Kotlin",
+      "21.3Java调用Kotlin"
+    ],
+    "page": 382,
+    "source": "kt-src-346",
+    "printParent": "kt-src-335",
+    "children": [
+      "kotlin-lesson-347",
+      "kotlin-lesson-348",
+      "kotlin-lesson-349",
+      "kotlin-lesson-350",
+      "kotlin-lesson-351",
+      "kotlin-lesson-352"
+    ],
+    "goal": "查找生成的属性访问器",
+    "prerequisites": [
+      "kotlin-lesson-335",
+      "kotlin-lesson-345"
+    ],
+    "explanation": "Java 侧看到 Kotlin 编译后的类、访问器和静态入口。定位调用错误时先写出可见的成员名。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Java 可通过 getPrice() 读取 Kotlin 普通价格属性。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "Kotlin 里有 val title，Java 默认按直接字段读取吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "Java 侧看到 Kotlin 编译后的类、访问器和静态入口。",
+        "Java 可通过 getPrice() 读取 Kotlin 普通价格属性。"
+      ],
+      "answer": "通常通过 getTitle() 读取。属性语法隐藏了访问器。",
+      "pitfall": "属性语法隐藏了访问器。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-347",
+        "focus": "比较读写方法"
+      },
+      {
+        "target": "kotlin-lesson-348",
+        "focus": "查找文件类静态入口"
+      },
+      {
+        "target": "kotlin-lesson-349",
+        "focus": "访问伴生对象"
+      },
+      {
+        "target": "kotlin-lesson-350",
+        "focus": "核实跨语言可见性"
+      },
+      {
+        "target": "kotlin-lesson-351",
+        "focus": "推算短签名数"
+      },
+      {
+        "target": "kotlin-lesson-352",
+        "focus": "说明异常声明的用途"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-347",
+    "order": 347,
+    "parent": "kotlin-lesson-346",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.3.1　访问Kotlin属性",
+    "original": "21.3.1　访问Kotlin属性",
+    "translation": null,
+    "number": "21.3.1",
+    "navigation": "21.3.1",
+    "aliases": [
+      "访问Kotlin属性",
+      "21.3.1访问Kotlin属性"
+    ],
+    "page": 382,
+    "source": "kt-src-347",
+    "printParent": "kt-src-346",
+    "children": [],
+    "goal": "比较读写方法",
+    "prerequisites": [
+      "kotlin-lesson-346"
+    ],
+    "explanation": "普通 var 属性在 Java 端常有读写两个方法，val 通常只公开读取方法。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "公开 var stock 通常同时提供 getStock 和 setStock。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-347.check",
+      "prompt": "公开 val count 能直接调用 setCount(3) 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "普通 var 属性在 Java 端常有读写两个方法，val 通常只公开读取方法。",
+        "公开 var stock 通常同时提供 getStock 和 setStock。"
+      ],
+      "answer": "没有默认生成的公开 setter。需要由类提供合法的更改操作。",
+      "pitfall": "需要由类提供合法的更改操作。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-348",
+    "order": 348,
+    "parent": "kotlin-lesson-346",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.3.2　访问包级别成员",
+    "original": "21.3.2　访问包级别成员",
+    "translation": null,
+    "number": "21.3.2",
+    "navigation": "21.3.2",
+    "aliases": [
+      "访问包级别成员",
+      "21.3.2访问包级别成员"
+    ],
+    "page": 382,
+    "source": "kt-src-348",
+    "printParent": "kt-src-346",
+    "children": [],
+    "goal": "查找文件类静态入口",
+    "prerequisites": [
+      "kotlin-lesson-346",
+      "kotlin-lesson-347"
+    ],
+    "explanation": "JVM 后端通常把顶层函数编译成文件类的静态方法。默认类名由源文件名派生。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Calc.kt 的顶层 add 可通过默认文件类 CalcKt 查找。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-348.check",
+      "prompt": "包 shop 的 Price.kt 定义顶层 sum，Java 通常在哪找它？",
+      "kind": "解释判断",
+      "hints": [
+        "JVM 后端通常把顶层函数编译成文件类的静态方法。",
+        "Calc.kt 的顶层 add 可通过默认文件类 CalcKt 查找。"
+      ],
+      "answer": "在 shop.PriceKt.sum。包名与函数名之间还隔着文件类。",
+      "pitfall": "包名与函数名之间还隔着文件类。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-349",
+    "order": 349,
+    "parent": "kotlin-lesson-346",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.3.3　实例字段、静态字段和静态函数",
+    "original": "21.3.3　实例字段、静态字段和静态函数",
+    "translation": null,
+    "number": "21.3.3",
+    "navigation": "21.3.3",
+    "aliases": [
+      "实例字段、静态字段和静态函数",
+      "21.3.3实例字段、静态字段和静态函数"
+    ],
+    "page": 383,
+    "source": "kt-src-349",
+    "printParent": "kt-src-346",
+    "children": [],
+    "goal": "访问伴生对象",
+    "prerequisites": [
+      "kotlin-lesson-346",
+      "kotlin-lesson-348"
+    ],
+    "explanation": "对象成员、实例字段和类级入口在 Java 中写法不同。@JvmStatic 可额外提供静态访问方式。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "合适的伴生函数加上 @JvmStatic 后可提供宿主类静态调用入口。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-349.check",
+      "prompt": "普通伴生对象的 make 没有静态桥，Java 调用通常经由谁？",
+      "kind": "解释判断",
+      "hints": [
+        "对象成员、实例字段和类级入口在 Java 中写法不同。",
+        "合适的伴生函数加上 @JvmStatic 后可提供宿主类静态调用入口。"
+      ],
+      "answer": "通过宿主类的 Companion 实例。仅凭 Kotlin 的点语法不能断定 JVM 方法为静态。",
+      "pitfall": "仅凭 Kotlin 的点语法不能断定 JVM 方法为静态。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-350",
+    "order": 350,
+    "parent": "kotlin-lesson-346",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.3.4　可见性",
+    "original": "21.3.4　可见性",
+    "translation": null,
+    "number": "21.3.4",
+    "navigation": "21.3.4",
+    "aliases": [
+      "可见性",
+      "21.3.4可见性"
+    ],
+    "page": 385,
+    "source": "kt-src-350",
+    "printParent": "kt-src-346",
+    "children": [],
+    "goal": "核实跨语言可见性",
+    "prerequisites": [
+      "kotlin-lesson-346",
+      "kotlin-lesson-349"
+    ],
+    "explanation": "不同语言的可见性机制未必完全对应。internal 的边界依赖 Kotlin 模块检查。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把某个成员标为 private，会限制外部源码的直接访问。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-350.check",
+      "prompt": "把 internal 当作 Java 字节码层面的 private 靠谱吗？",
+      "kind": "解释判断",
+      "hints": [
+        "不同语言的可见性机制未必完全对应。",
+        "把某个成员标为 private，会限制外部源码的直接访问。"
+      ],
+      "answer": "不靠谱。编译后可有公开且改名的成员，不能凭 Kotlin 名称推断 Java 访问级别。",
+      "pitfall": "编译后可有公开且改名的成员，不能凭 Kotlin 名称推断 Java 访问级别。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-351",
+    "order": 351,
+    "parent": "kotlin-lesson-346",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.3.5　生成重载函数",
+    "original": "21.3.5　生成重载函数",
+    "translation": null,
+    "number": "21.3.5",
+    "navigation": "21.3.5",
+    "aliases": [
+      "生成重载函数",
+      "21.3.5生成重载函数"
+    ],
+    "page": 387,
+    "source": "kt-src-351",
+    "printParent": "kt-src-346",
+    "children": [],
+    "goal": "推算短签名数",
+    "prerequisites": [
+      "kotlin-lesson-346",
+      "kotlin-lesson-350"
+    ],
+    "explanation": "默认参数通常不会自动成为 Java 调用者可见的所有短签名。@JvmOverloads 可为适用参数生成重载。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "末尾只有一个默认参数时，生成重载可以提供全参和省尾参两种形式。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-351.check",
+      "prompt": "一个必填参数跟两个有默认值的尾参数，标注后通常有几种参数个数？",
+      "kind": "解释判断",
+      "hints": [
+        "默认参数通常不会自动成为 Java 调用者可见的所有短签名。",
+        "末尾只有一个默认参数时，生成重载可以提供全参和省尾参两种形式。"
+      ],
+      "answer": "通常为 3、2、1 三种。不能再省掉首个必填参数。",
+      "pitfall": "不能再省掉首个必填参数。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-352",
+    "order": 352,
+    "parent": "kotlin-lesson-346",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "21.3.6　异常检查",
+    "original": "21.3.6　异常检查",
+    "translation": null,
+    "number": "21.3.6",
+    "navigation": "21.3.6",
+    "aliases": [
+      "异常检查",
+      "21.3.6异常检查"
+    ],
+    "page": 388,
+    "source": "kt-src-352",
+    "printParent": "kt-src-346",
+    "children": [],
+    "goal": "说明异常声明的用途",
+    "prerequisites": [
+      "kotlin-lesson-346",
+      "kotlin-lesson-351"
+    ],
+    "explanation": "若希望 Java 调用者看到受检异常声明，可以在 Kotlin 侧用 @Throws 标明。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "声明 @Throws 后 Java 调用处能够看到相应的受检异常约定。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-352.check",
+      "prompt": "给读取函数标出 IOException，会替它自动处理文件缺失吗？",
+      "kind": "解释判断",
+      "hints": [
+        "若希望 Java 调用者看到受检异常声明，可以在 Kotlin 侧用 @Throws 标明。",
+        "声明 @Throws 后 Java 调用处能够看到相应的受检异常约定。"
+      ],
+      "answer": "不会。注解改变可见的异常声明，恢复逻辑仍要由程序编写。",
+      "pitfall": "注解改变可见的异常声明，恢复逻辑仍要由程序编写。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  },
+  {
+    "id": "kotlin-lesson-353",
+    "order": 353,
+    "parent": "kotlin-lesson-335",
+    "chapter": 21,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 390,
+    "source": "kt-src-353",
+    "printParent": "kt-src-335",
+    "children": [],
+    "goal": "验证另一侧的实际调用",
+    "prerequisites": [
+      "kotlin-lesson-335",
+      "kotlin-lesson-352"
+    ],
+    "explanation": "互调测试至少要分别从两侧发起一次调用，并包含缺失值与失败情况。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "从两种语言各调用一次相同方法，再比较正常值 8 与缺失值两条路径。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-353.check",
+      "prompt": "Kotlin 省略两个默认参数调用成功，能证明 Java 同样可省吗？",
+      "kind": "解释判断",
+      "hints": [
+        "互调测试至少要分别从两侧发起一次调用，并包含缺失值与失败情况。",
+        "从两种语言各调用一次相同方法，再比较正常值 8 与缺失值两条路径。"
+      ],
+      "answer": "不能。应验证 Java 侧可见重载，缺少短签名时要传全参数。",
+      "pitfall": "应验证 Java 侧可见重载，缺少短签名时要传全参数。"
+    },
+    "limit": "不连接 JVM 或 Java 类库。"
+  }
+]

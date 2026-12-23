@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { StatePanel } from '../components/Ui';
+import { Icon } from '../components/Icon';
 import type { GoalTargets } from '../storage/model';
 import { useLearning } from './react';
 import './goals.css';
@@ -54,16 +55,19 @@ export function DailyGoalSummary({ language }: { language?: LearningLanguage } =
       data-goal-state={status}
       aria-label="今日目标进度"
     >
-      <p className="muted goal-date">
-        {today ?? '正在读取日期'} · {snapshot?.meta.timeZone ?? '—'}
-      </p>
-      <h3>
-        {status === 'achieved'
-          ? '今日已打卡'
-          : status === 'preview'
-            ? '今日目标待开始'
-            : '今日目标'}
-      </h3>
+      <div className="goal-summary-heading">
+        <h3>
+          <Icon name="target" />
+          {status === 'achieved'
+            ? '今日已打卡'
+            : status === 'preview'
+              ? '今日目标待开始'
+              : '今日目标'}
+        </h3>
+        <p className="muted goal-date">
+          {today ?? '正在读取日期'} · {snapshot?.meta.timeZone ?? '—'}
+        </p>
+      </div>
       {targets ? (
         <>
           <ul className="goal-progress-list">
@@ -73,9 +77,7 @@ export function DailyGoalSummary({ language }: { language?: LearningLanguage } =
                   className="text-link"
                   to={
                     kind === 'exercise'
-                      ? selectedLanguage.id === 'c'
-                        ? '/practice'
-                        : selectedLanguage.directory
+                      ? `/practice?language=${selectedLanguage.id}`
                       : kind === 'lesson'
                         ? selectedLanguage.directory
                         : '/cases'

@@ -1,0 +1,972 @@
+[
+  {
+    "key": "8",
+    "id": "go-ms-8",
+    "sourceId": "ms-cn-2013/8",
+    "parent": null,
+    "title": "文件处理",
+    "mode": "讲解",
+    "order": 126,
+    "prerequisite": {
+      "lesson": null,
+      "topic": "能区分字节、码点和多字段记录"
+    },
+    "goal": "区分记录编码、容器、压缩及外部资源失败",
+    "explanation": "处理文件要依次弄清记录怎样变成字节，多份内容怎样装进一个容器，以及哪些步骤只负责压缩。读取时反向拆层，任一层失败都应保留错误位置。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把两张发票分别写成 JSON，再装入 tar，外面加 gzip。要取第二张，先处理哪层？",
+      "result": "先解压，再读归档条目定位第二张，最后解析该条目的 JSON 字段。"
+    },
+    "misconception": "直接把压缩后的首字节交给 JSON 解析器，连第一条记录都读不到。",
+    "activity": {
+      "kind": "observe",
+      "task": "把两张发票分别写成 JSON，再装入 tar，外面加 gzip。要取第二张，先处理哪层？",
+      "answer": "先解压，再读归档条目定位第二张，最后解析该条目的 JSON 字段。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "从纸上最外层的包装开始拆。",
+      "每一步写明进去和出来的分别是什么。",
+      "先解压，再读归档条目定位第二张，最后解析该条目的 JSON 字段。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1",
+    "id": "go-ms-8-1",
+    "sourceId": "ms-cn-2013/8.1",
+    "parent": "go-ms-8",
+    "title": "自定义数据文件",
+    "mode": "讲解",
+    "order": 127,
+    "prerequisite": {
+      "lesson": "go-ms-6-4",
+      "topic": "结构体"
+    },
+    "goal": "跟踪同一发票跨五种表示后的字段保真与兼容",
+    "explanation": "同一张发票可以写成 JSON、XML、分隔文本、gob 或自定义二进制。换格式前先定业务字段和类型，读回时对照业务值，允许排版和字段顺序有合理差异。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "发票编号为 007，金额为 258 分，备注为空。哪些字段适合保存成整数？",
+      "result": "金额可存整数 258。编号应保留为文本 007，备注是否允许缺失需单独约定。"
+    },
+    "misconception": "把编号转为数字再转回来会只剩 7。",
+    "activity": {
+      "kind": "observe",
+      "task": "发票编号为 007，金额为 258 分，备注为空。哪些字段适合保存成整数？",
+      "answer": "金额可存整数 258。编号应保留为文本 007，备注是否允许缺失需单独约定。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "圈出前导零有没有意义。",
+      "分别比较读回的数值、文本长度和字段存在性。",
+      "金额可存整数 258。编号应保留为文本 007，备注是否允许缺失需单独约定。"
+    ],
+    "originItems": [
+      {
+        "id": "8.1-E1",
+        "label": "invoicedata · 五种格式共用发票结构",
+        "pdf": 306,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.1",
+    "id": "go-ms-8-1-1",
+    "sourceId": "ms-cn-2013/8.1.1",
+    "parent": "go-ms-8-1",
+    "title": "处理 JSON 文件",
+    "mode": "讲解",
+    "order": 128,
+    "prerequisite": {
+      "lesson": "go-ms-8-1",
+      "topic": "自定义数据文件"
+    },
+    "goal": "比较 JSON 字段名、可见性和缺失值",
+    "explanation": "JSON 对象用字段名定位数据。Go 结构体默认映射可导出的字段，标签可指定对外名称。字段为空、缺失和显式写成零可以表达不同业务意图。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "约定 id 为文本、cents 为整数。把编号 007、金额 0 写成一条有效记录。",
+      "result": "编号带引号，金额写数字 0。对账时要能区分这条零金额发票与尚未填写金额的草稿。"
+    },
+    "misconception": "若把所有零值都省略，接收者可能失去这层区别。",
+    "activity": {
+      "kind": "observe",
+      "task": "约定 id 为文本、cents 为整数。把编号 007、金额 0 写成一条有效记录。",
+      "answer": "编号带引号，金额写数字 0。对账时要能区分这条零金额发票与尚未填写金额的草稿。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "列出不可省略的业务字段。",
+      "对每一个字段检查类型和缺失时的解释。",
+      "编号带引号，金额写数字 0。对账时要能区分这条零金额发票与尚未填写金额的草稿。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.1.1",
+    "id": "go-ms-8-1-1-1",
+    "sourceId": "ms-cn-2013/8.1.1.1",
+    "parent": "go-ms-8-1-1",
+    "title": "写 JSON 文件",
+    "mode": "阅读自检",
+    "order": 129,
+    "prerequisite": {
+      "lesson": "go-ms-8-1-1",
+      "topic": "处理 JSON 文件"
+    },
+    "goal": "挑出 JSON 记录中会实际出现的字段",
+    "explanation": "默认 JSON 编码从可见字段取值。对外名称可通过标签调整。内部计算用的未导出字段不会像普通导出字段那样写入结果。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "发票结构里只有 ID 和小写的 note，分别保存 007 与待复核，未设置标签。",
+      "result": "默认对象只带名为 ID 的字段，值为文本 007。备注若要交给读者，需要设计可导出的表示。"
+    },
+    "misconception": "给未导出字段起一个好看的标签并不能让它自动对外可见。",
+    "activity": {
+      "kind": "explain",
+      "task": "结构体未导出字段能默认进入 JSON 吗",
+      "answer": "默认不会，须设计可导出字段和标签",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-1-1-1.read"
+    },
+    "hints": [
+      "按字段名首字母区分可见性。",
+      "再为可见字段写出实际使用的 JSON 名。",
+      "默认对象只带名为 ID 的字段，值为文本 007。备注若要交给读者，需要设计可导出的表示。"
+    ],
+    "originItems": [
+      {
+        "id": "8.1.1.1-E1",
+        "label": "JSON 编码",
+        "pdf": 309,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.1.2",
+    "id": "go-ms-8-1-1-2",
+    "sourceId": "ms-cn-2013/8.1.1.2",
+    "parent": "go-ms-8-1-1",
+    "title": "读 JSON 文件",
+    "mode": "阅读自检",
+    "order": 130,
+    "prerequisite": {
+      "lesson": "go-ms-8-1-1",
+      "topic": "处理 JSON 文件"
+    },
+    "goal": "检查金额字段的存在性和合法值",
+    "explanation": "把 JSON 解到一份新的整数结构时，缺失字段会保留零值。要检查必填字段，可先用能表示缺失的结构接收，验证后再构造发票。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "一份数据明确写 cents 为 0，另一份只带 id。两次都从零值开始解析。",
+      "result": "普通整数字段读完都可能是 0。若先保留出现标志，第一份有效，第二份可提示补录。"
+    },
+    "misconception": "反复使用上一条记录作为目标时，缺失字段还可能留下旧金额。",
+    "activity": {
+      "kind": "explain",
+      "task": "字段缺失能一律视为数值零吗",
+      "answer": "新零值与未提供数据不同，需显式存在性检查",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-1-1-2.read"
+    },
+    "hints": [
+      "为每条记录准备空白接收表。",
+      "在值旁额外标记该字段是否出现。",
+      "普通整数字段读完都可能是 0。若先保留出现标志，第一份有效，第二份可提示补录。"
+    ],
+    "originItems": [
+      {
+        "id": "8.1.1.2-E1",
+        "label": "JSON 解码",
+        "pdf": 311,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.2",
+    "id": "go-ms-8-1-2",
+    "sourceId": "ms-cn-2013/8.1.2",
+    "parent": "go-ms-8-1",
+    "title": "处理 XML 文件",
+    "mode": "讲解",
+    "order": 131,
+    "prerequisite": {
+      "lesson": "go-ms-8-1",
+      "topic": "自定义数据文件"
+    },
+    "goal": "区别 XML 元素、属性和层级对应",
+    "explanation": "XML 同时利用层级、元素名和属性名组织信息。发票编号可放在属性里，明细可以重复出现为子元素。先画树再决定哪些字段需要切片。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "发票 007 下有两条金额分别为 100 和 158 的明细。",
+      "result": "根上有一个编号属性，下面两条明细合计 258 分。明细需要能容纳两项的字段。"
+    },
+    "misconception": "只存最后一个同名元素会丢掉第一项 100 分。",
+    "activity": {
+      "kind": "observe",
+      "task": "发票 007 下有两条金额分别为 100 和 158 的明细。",
+      "answer": "根上有一个编号属性，下面两条明细合计 258 分。明细需要能容纳两项的字段。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "把编号写在根的旁边。",
+      "为每条明细各画一个子节点。",
+      "根上有一个编号属性，下面两条明细合计 258 分。明细需要能容纳两项的字段。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.2.1",
+    "id": "go-ms-8-1-2-1",
+    "sourceId": "ms-cn-2013/8.1.2.1",
+    "parent": "go-ms-8-1-2",
+    "title": "写 XML 文件",
+    "mode": "阅读自检",
+    "order": 132,
+    "prerequisite": {
+      "lesson": "go-ms-8-1-2",
+      "topic": "处理 XML 文件"
+    },
+    "goal": "通过往返样本验证 XML 文本转义",
+    "explanation": "写 XML 时区分标记与文本。名称里的 & 在 XML 中具有特殊意义，要交给编码器转义，读回时才会还原成原始字符。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "发票抬头为 A&B，想放入 name 元素。",
+      "result": "文本部分应写作 A&amp;B。解析后仍是 A&B，实际抬头有三个字符。"
+    },
+    "misconception": "先自行转义再交给自动转义的编码器，读回时可能多出实体文本。",
+    "activity": {
+      "kind": "explain",
+      "task": "含 & 的文本直接拼入元素安全吗",
+      "answer": "需转义以保留文本结构",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-1-2-1.read"
+    },
+    "hints": [
+      "标记哪一个字符会触发实体解析。",
+      "比较编码前和解码后的业务文本。",
+      "文本部分应写作 A&amp;B。解析后仍是 A&B，实际抬头有三个字符。"
+    ],
+    "originItems": [
+      {
+        "id": "8.1.2.1-E1",
+        "label": "XML 编码",
+        "pdf": 313,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.2.2",
+    "id": "go-ms-8-1-2-2",
+    "sourceId": "ms-cn-2013/8.1.2.2",
+    "parent": "go-ms-8-1-2",
+    "title": "读 XML 文件",
+    "mode": "阅读自检",
+    "order": 133,
+    "prerequisite": {
+      "lesson": "go-ms-8-1-2",
+      "topic": "处理 XML 文件"
+    },
+    "goal": "为同名属性和子元素分别安排读取位置",
+    "explanation": "属性和子元素走不同的读取路径。结构标签要明确字段来自属性还是元素，嵌套更深时还要保留父级路径。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "某记录的 id 属性为 007，同名子元素的文本为 008，要分别保留。",
+      "result": "属性字段读出 007，元素字段读出 008。两条取值规则不能只写一个共同名字。"
+    },
+    "misconception": "直接把所有 id 合并，会分不清哪个属于记录本身。",
+    "activity": {
+      "kind": "explain",
+      "task": "同名属性与子元素会自动映射到同一字段吗",
+      "answer": "标签要区分 attr 与元素",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-1-2-2.read"
+    },
+    "hints": [
+      "在树上分别标出边上的属性和下面的节点。",
+      "给属性那一栏注明 attr。",
+      "属性字段读出 007，元素字段读出 008。两条取值规则不能只写一个共同名字。"
+    ],
+    "originItems": [
+      {
+        "id": "8.1.2.2-E1",
+        "label": "XML 解码",
+        "pdf": 317,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.3",
+    "id": "go-ms-8-1-3",
+    "sourceId": "ms-cn-2013/8.1.3",
+    "parent": "go-ms-8-1",
+    "title": "处理纯文本文件",
+    "mode": "讲解",
+    "order": 134,
+    "prerequisite": {
+      "lesson": "go-ms-8-1",
+      "topic": "自定义数据文件"
+    },
+    "goal": "确定编码、行边界和转义规则",
+    "explanation": "纯文本也要有格式约定。选定编码、分隔符、换行和转义方式后，读写两端才能对一条记录从哪里开始、到哪里结束达成一致。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "一行包含编号 007、金额 258、空备注，用逗号分成三列。",
+      "result": "文本末尾仍需保留第二个逗号，解析时第三列是空串。"
+    },
+    "misconception": "随手删掉行尾所有标点会把空字段变成缺字段。",
+    "activity": {
+      "kind": "observe",
+      "task": "一行包含编号 007、金额 258、空备注，用逗号分成三列。",
+      "answer": "文本末尾仍需保留第二个逗号，解析时第三列是空串。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "数出三个字段之间应有几处分隔。",
+      "重新拆回三列并比较各自长度。",
+      "文本末尾仍需保留第二个逗号，解析时第三列是空串。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.3.1",
+    "id": "go-ms-8-1-3-1",
+    "sourceId": "ms-cn-2013/8.1.3.1",
+    "parent": "go-ms-8-1-3",
+    "title": "写纯文本文件",
+    "mode": "阅读自检",
+    "order": 135,
+    "prerequisite": {
+      "lesson": "go-ms-8-1-3",
+      "topic": "处理纯文本文件"
+    },
+    "goal": "让一条含逗号的备注能完整读回",
+    "explanation": "需要在字段中保留分隔符时，可以采用 CSV 的引用规则。带逗号的字段外加双引号，字段内部的双引号也有对应转义。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "将 007、258 和备注“蓝,细”写成一行 CSV。",
+      "result": "可写为 007,258,\"蓝,细\"。按引用规则读回只有三列，末列仍含一个逗号。"
+    },
+    "misconception": "直接按每个逗号拆分会得到四列。",
+    "activity": {
+      "kind": "explain",
+      "task": "字段含分隔符如何避免多拆一列",
+      "answer": "约定转义或引用规则并做往返检查",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-1-3-1.read"
+    },
+    "hints": [
+      "找出属于备注内容的逗号。",
+      "把这段备注作为一个完整字段包起来。",
+      "可写为 007,258,\"蓝,细\"。按引用规则读回只有三列，末列仍含一个逗号。"
+    ],
+    "originItems": [
+      {
+        "id": "8.1.3.1-E1",
+        "label": "文本写入",
+        "pdf": 319,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.3.2",
+    "id": "go-ms-8-1-3-2",
+    "sourceId": "ms-cn-2013/8.1.3.2",
+    "parent": "go-ms-8-1-3",
+    "title": "读纯文本文件",
+    "mode": "阅读自检",
+    "order": 136,
+    "prerequisite": {
+      "lesson": "go-ms-8-1-3",
+      "topic": "处理纯文本文件"
+    },
+    "goal": "判断流末返回的数据是否构成完整记录",
+    "explanation": "读取到文件结束时，最后一次操作可能同时带回有效数据。先处理读到的内容，再根据结束标志决定是否继续。记录本身是否完整还要按字段规则检查。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "第一行是 007,258 并换行，第二行是 008,100 后直接结束。",
+      "result": "按两列协议应读到两条记录，总金额为 358 分。"
+    },
+    "misconception": "先看到结束标志就退出，会整行漏掉 100 分。",
+    "activity": {
+      "kind": "explain",
+      "task": "末行没换行就能丢弃吗",
+      "answer": "先处理最后有效数据，再结束读取",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-1-3-2.read"
+    },
+    "hints": [
+      "画出最后一个换行符的位置。",
+      "检查换行符之后还有多少非空字节。",
+      "按两列协议应读到两条记录，总金额为 358 分。"
+    ],
+    "originItems": [
+      {
+        "id": "8.1.3.2-E1",
+        "label": "文本读入",
+        "pdf": 321,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.4",
+    "id": "go-ms-8-1-4",
+    "sourceId": "ms-cn-2013/8.1.4",
+    "parent": "go-ms-8-1",
+    "title": "处理 Go 语言二进制文件",
+    "mode": "讲解",
+    "order": 137,
+    "prerequisite": {
+      "lesson": "go-ms-8-1",
+      "topic": "自定义数据文件"
+    },
+    "goal": "解释 gob 类型信息的作用和互操作限制",
+    "explanation": "gob 用类型描述配合二进制值，在 Go 程序间传递结构化数据。它适合双方理解同一套表示的场合，跨语言交换时还要考虑另一端是否具备对应解码器。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "发送方连续写两张结构相同的发票，第二张编号 008。能否随意截取末尾几个字节单独解释？",
+      "result": "后续值可能引用前面已给出的类型信息。应从约定的流起点解码，依次得到两张发票。"
+    },
+    "misconception": "将 gob 当成定长记录直接跳到任意偏移，可能丢失类型上下文。",
+    "activity": {
+      "kind": "observe",
+      "task": "发送方连续写两张结构相同的发票，第二张编号 008。能否随意截取末尾几个字节单独解释？",
+      "answer": "后续值可能引用前面已给出的类型信息。应从约定的流起点解码，依次得到两张发票。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先分开描述信息和值。",
+      "看第二条记录是否依赖第一条前面的说明。",
+      "后续值可能引用前面已给出的类型信息。应从约定的流起点解码，依次得到两张发票。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.4.1",
+    "id": "go-ms-8-1-4-1",
+    "sourceId": "ms-cn-2013/8.1.4.1",
+    "parent": "go-ms-8-1-4",
+    "title": "写 Go 语言二进制文件",
+    "mode": "阅读自检",
+    "order": 138,
+    "prerequisite": {
+      "lesson": "go-ms-8-1-4",
+      "topic": "处理 Go 语言二进制文件"
+    },
+    "goal": "区分应写入 gob 的业务值和可重建的缓存",
+    "explanation": "默认 gob 结构体编码关注可导出字段。持久化前先列出需要跨进程保留的业务状态，把可以重建的缓存留给读取方计算。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "结构体有导出的 Cents 为 258，以及未导出的缓存显示串。",
+      "result": "金额能够写入流，默认不会保留缓存显示串。读回后可从 258 重新排版。"
+    },
+    "misconception": "若唯一的业务编号藏在私有字段里，默认编码可能丢失它。",
+    "activity": {
+      "kind": "explain",
+      "task": "gob 能默认保存所有私有字段吗",
+      "answer": "结构体未导出字段不会按普通字段自动编码",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-1-4-1.read"
+    },
+    "hints": [
+      "把字段分成原始数据和派生数据。",
+      "对原始数据逐项检查是否可导出。",
+      "金额能够写入流，默认不会保留缓存显示串。读回后可从 258 重新排版。"
+    ],
+    "originItems": [
+      {
+        "id": "8.1.4.1-E1",
+        "label": "gob 编码",
+        "pdf": 325,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.4.2",
+    "id": "go-ms-8-1-4-2",
+    "sourceId": "ms-cn-2013/8.1.4.2",
+    "parent": "go-ms-8-1-4",
+    "title": "读 Go 语言二进制文件",
+    "mode": "阅读自检",
+    "order": 139,
+    "prerequisite": {
+      "lesson": "go-ms-8-1-4",
+      "topic": "处理 Go 语言二进制文件"
+    },
+    "goal": "安排解码失败时保留旧记录的更新顺序",
+    "explanation": "解码时先把结果放在临时对象中，检查返回错误和业务约束后才替换旧对象。正常读到流末与一条记录只收到前半段应分别处理。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "系统已有有效发票 007，更新包中的 008 在金额字段前断开。",
+      "result": "008 不能提交，当前记录仍为 007。应报告本条未完整读入。"
+    },
+    "misconception": "看到编号已填好就覆盖旧记录，会留下半张发票。",
+    "activity": {
+      "kind": "explain",
+      "task": "gob 可以不看错误就接受半段数据吗",
+      "answer": "解码错误不得提交半成品",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-1-4-2.read"
+    },
+    "hints": [
+      "把临时接收区与当前记录分开。",
+      "在两区之间写下允许提交的检查条件。",
+      "008 不能提交，当前记录仍为 007。应报告本条未完整读入。"
+    ],
+    "originItems": [
+      {
+        "id": "8.1.4.2-E1",
+        "label": "gob 解码",
+        "pdf": 326,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.5",
+    "id": "go-ms-8-1-5",
+    "sourceId": "ms-cn-2013/8.1.5",
+    "parent": "go-ms-8-1",
+    "title": "处理自定义的二进制文件",
+    "mode": "讲解",
+    "order": 140,
+    "prerequisite": {
+      "lesson": "go-ms-8-1",
+      "topic": "自定义数据文件"
+    },
+    "goal": "为自定义字节流约定版本、长度和端序",
+    "explanation": "自定义二进制格式要事先定义版本、字段宽度、长度单位和字节序。把文字长度按字节记录，才能在读取时正确定位后面的金额字段。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "一字节版本、一字节名称长度，名称“甲”后跟两字节金额。共有多少字节？",
+      "result": "UTF-8 名称占 3 字节，整条为 1+1+3+2=7 字节。金额从零起偏移 5 开始。"
+    },
+    "misconception": "把名称长度写成码点数 1 会让金额读取提前两字节。",
+    "activity": {
+      "kind": "observe",
+      "task": "一字节版本、一字节名称长度，名称“甲”后跟两字节金额。共有多少字节？",
+      "answer": "UTF-8 名称占 3 字节，整条为 1+1+3+2=7 字节。金额从零起偏移 5 开始。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先把所有字段画成连续小格。",
+      "只给名称填真实编码后的字节数。",
+      "UTF-8 名称占 3 字节，整条为 1+1+3+2=7 字节。金额从零起偏移 5 开始。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.5.1",
+    "id": "go-ms-8-1-5-1",
+    "sourceId": "ms-cn-2013/8.1.5.1",
+    "parent": "go-ms-8-1-5",
+    "title": "写自定义二进制文件",
+    "mode": "阅读自检",
+    "order": 141,
+    "prerequisite": {
+      "lesson": "go-ms-8-1-5",
+      "topic": "处理自定义的二进制文件"
+    },
+    "goal": "按两种端序拆分和还原一个金额",
+    "explanation": "多字节整数可以从高位或低位开始存。大端先写高位，小端先写低位。双方必须按同一约定解释。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把发票金额 258 分拆成两字节，再交换它们的顺序。",
+      "result": "258 等于 1×256+2。大端为 01 02，小端为 02 01，若按相反规则读取会得到 513。"
+    },
+    "misconception": "只用 0 或两个字节相同的数字做测试，发现不了顺序颠倒。",
+    "activity": {
+      "kind": "explain",
+      "task": "两字节的 258 大端与小端相同吗",
+      "answer": "大端 01 02，小端 02 01",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-1-5-1.read"
+    },
+    "hints": [
+      "先求除以 256 的商和余数。",
+      "把较高的那一位标出来，再按约定排列。",
+      "258 等于 1×256+2。大端为 01 02，小端为 02 01，若按相反规则读取会得到 513。"
+    ],
+    "originItems": [
+      {
+        "id": "8.1.5.1-E1",
+        "label": "自定义编码",
+        "pdf": 328,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.1.5.2",
+    "id": "go-ms-8-1-5-2",
+    "sourceId": "ms-cn-2013/8.1.5.2",
+    "parent": "go-ms-8-1-5",
+    "title": "读自定义二进制文件",
+    "mode": "阅读自检",
+    "order": 142,
+    "prerequisite": {
+      "lesson": "go-ms-8-1-5",
+      "topic": "处理自定义的二进制文件"
+    },
+    "goal": "根据声明长度和实际字节判断是否短读",
+    "explanation": "长度字段是要核验的声明。读取某段前既要确认长度没有超过格式上限，也要确认能读到完整数据。不足时保留失败位置。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "记录说下一段长 8 字节，流到结束只剩 3 字节。",
+      "result": "缺少 5 字节。报告短读，整段不能交给后续字段解析。"
+    },
+    "misconception": "用五个零补齐会把损坏的输入伪装成真实内容。",
+    "activity": {
+      "kind": "explain",
+      "task": "长度声明为 8，剩 3 字节该做什么",
+      "answer": "验证上限及剩余量，短读明确失败",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-1-5-2.read"
+    },
+    "hints": [
+      "计算声明量减去实际量。",
+      "区分本次暂时只读到三字节与已经到达流末。",
+      "缺少 5 字节。报告短读，整段不能交给后续字段解析。"
+    ],
+    "originItems": [
+      {
+        "id": "8.1.5.2-E1",
+        "label": "自定义解码",
+        "pdf": 331,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.2",
+    "id": "go-ms-8-2",
+    "sourceId": "ms-cn-2013/8.2",
+    "parent": "go-ms-8",
+    "title": "归档文件",
+    "mode": "讲解",
+    "order": 143,
+    "prerequisite": {
+      "lesson": "go-ms-8-1",
+      "topic": "自定义数据文件"
+    },
+    "goal": "区别归档条目、压缩流、关闭顺序与安全边界",
+    "explanation": "归档记录每项的名字、大小和内容，压缩减少数据占用。两层可以组合。写入要结束各层的收尾工作，读取则先查看条目类型和目标位置。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把两份文本装入一个 tar，再对整个 tar 做压缩。压缩前后各有几条归档记录？",
+      "result": "仍为两条。外层可能只看到一条压缩流，解开这一层后才能识别内部条目。"
+    },
+    "misconception": "一个压缩文件未必带有多文件目录，不能只看扩展名决定读取流程。",
+    "activity": {
+      "kind": "observe",
+      "task": "把两份文本装入一个 tar，再对整个 tar 做压缩。压缩前后各有几条归档记录？",
+      "answer": "仍为两条。外层可能只看到一条压缩流，解开这一层后才能识别内部条目。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "画出文件到归档再到压缩流的方向。",
+      "标明是哪一层保存了文件名。",
+      "仍为两条。外层可能只看到一条压缩流，解开这一层后才能识别内部条目。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.2.1",
+    "id": "go-ms-8-2-1",
+    "sourceId": "ms-cn-2013/8.2.1",
+    "parent": "go-ms-8-2",
+    "title": "创建 zip 归档文件",
+    "mode": "阅读自检",
+    "order": 144,
+    "prerequisite": {
+      "lesson": "go-ms-8-2",
+      "topic": "归档文件"
+    },
+    "goal": "标出 zip 中条目和目录各自写完的时刻",
+    "explanation": "zip 写入器在写各条目时收集它们的位置和大小，结束时还要写汇总目录。归档层完成后才能关闭承载它的外层文件。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "依次写入 a.txt 与 b.txt 后立刻关闭底层文件，忘记关闭 zip 写入器。",
+      "result": "两个条目的部分字节可能已经存在，尾部中央目录却可能缺失，读取方无法正常列出两项。"
+    },
+    "misconception": "看到文件大小增加不能证明收尾成功。",
+    "activity": {
+      "kind": "explain",
+      "task": "只写各条目不关闭 zip 写入器会少什么",
+      "answer": "尾部中央目录可能未写出",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-2-1.read"
+    },
+    "hints": [
+      "把每个条目的写入和目录写入分开。",
+      "检查关闭动作是否有机会写出最后一段数据。",
+      "两个条目的部分字节可能已经存在，尾部中央目录却可能缺失，读取方无法正常列出两项。"
+    ],
+    "originItems": [
+      {
+        "id": "8.2.1-E1",
+        "label": "pack · zip",
+        "pdf": 335,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.2.2",
+    "id": "go-ms-8-2-2",
+    "sourceId": "ms-cn-2013/8.2.2",
+    "parent": "go-ms-8-2",
+    "title": "创建可压缩的 tar 包",
+    "mode": "阅读自检",
+    "order": 145,
+    "prerequisite": {
+      "lesson": "go-ms-8-2",
+      "topic": "归档文件"
+    },
+    "goal": "依次完成归档、压缩和文件收尾",
+    "explanation": "tar 以条目头和内容顺次组织文件，本身负责归档。若在外面接压缩层，先让归档结束，再让压缩器消化最后的字节，最后关闭文件。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "两项内容先写入 tar，再经 gzip 写入文件。列出三个关闭动作。",
+      "result": "顺序为 tar 写入器、gzip 写入器、底层文件。只生成 tar 时没有中间的压缩动作。"
+    },
+    "misconception": "先关压缩器会让归档结束标记失去去处。",
+    "activity": {
+      "kind": "explain",
+      "task": "tar 自身等于压缩吗",
+      "answer": "tar 负责归档，压缩层另加，关闭顺序从内到外",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-2-2.read"
+    },
+    "hints": [
+      "给每层标明下一个接收者。",
+      "从最先完成业务内容的写入器开始收尾。",
+      "顺序为 tar 写入器、gzip 写入器、底层文件。只生成 tar 时没有中间的压缩动作。"
+    ],
+    "originItems": [
+      {
+        "id": "8.2.2-E1",
+        "label": "pack · tar",
+        "pdf": 337,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.2.3",
+    "id": "go-ms-8-2-3",
+    "sourceId": "ms-cn-2013/8.2.3",
+    "parent": "go-ms-8-2",
+    "title": "解开 zip 归档文件",
+    "mode": "阅读自检",
+    "order": 146,
+    "prerequisite": {
+      "lesson": "go-ms-8-2",
+      "topic": "归档文件"
+    },
+    "goal": "用目录层次核对条目的最终位置",
+    "explanation": "读取 zip 目录时，将条目名视作待检查的相对路径。规范化后仍须确认目标留在指定目录内，遇到越界、绝对路径或不受控链接应拒绝。本题只在纸上判断。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "目标目录为作业，比较图片/a.png 和 ../x 两个条目名。",
+      "result": "前者在普通目录结构下仍位于作业内。后者退到上一级，不能写入。"
+    },
+    "misconception": "简单拼接目录和原始名字无法保证最后落点。",
+    "activity": {
+      "kind": "explain",
+      "task": "条目 ../x 可否直接拼接到目标目录",
+      "answer": "拒绝越界路径，不执行实际解压",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-2-3.read"
+    },
+    "hints": [
+      "把名字按目录层级拆开。",
+      "每出现一次上级符号就检查是否已经越过根。",
+      "前者在普通目录结构下仍位于作业内。后者退到上一级，不能写入。"
+    ],
+    "originItems": [
+      {
+        "id": "8.2.3-E1",
+        "label": "unpack · zip",
+        "pdf": 339,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.2.4",
+    "id": "go-ms-8-2-4",
+    "sourceId": "ms-cn-2013/8.2.4",
+    "parent": "go-ms-8-2",
+    "title": "解开 tar 归档文件",
+    "mode": "阅读自检",
+    "order": 147,
+    "prerequisite": {
+      "lesson": "go-ms-8-2",
+      "topic": "归档文件"
+    },
+    "goal": "按 tar 条目的类型决定处理方式",
+    "explanation": "tar 的条目头会说明是目录、普通文件还是其他类型。按类型分开处理，无法确认安全含义的链接和特殊条目应停止处理或明确跳过。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "归档依次列出目录 d、普通文件 d/a 和一个指向目录外的链接。",
+      "result": "目录用于建立层次，普通文件才携带要保存的正文，越界链接应拒绝。"
+    },
+    "misconception": "将所有条目按普通文件理解，会忽略链接目标与后续落点的关系。",
+    "activity": {
+      "kind": "explain",
+      "task": "所有 tar 条目能当普通文件处理吗",
+      "answer": "目录和链接有独立类型与边界",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-2-4.read"
+    },
+    "hints": [
+      "先给三个条目标出类型。",
+      "分别确认哪些有内容，哪些会影响路径解释。",
+      "目录用于建立层次，普通文件才携带要保存的正文，越界链接应拒绝。"
+    ],
+    "originItems": [
+      {
+        "id": "8.2.4-E1",
+        "label": "unpack · tar",
+        "pdf": 340,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  },
+  {
+    "key": "8.3",
+    "id": "go-ms-8-3",
+    "sourceId": "ms-cn-2013/8.3",
+    "parent": "go-ms-8",
+    "title": "练习",
+    "mode": "阅读自检",
+    "order": 148,
+    "prerequisite": {
+      "lesson": "go-ms-8-2-4",
+      "topic": "解开 tar 归档文件"
+    },
+    "goal": "设计压缩格式、文本编码和发票版本三种转换的检查",
+    "explanation": "扩展解包器处理 tar.bz2 时先拆压缩再读归档。转换 UTF-16 要识别字节序、组合码元再编码为 UTF-8。迁移旧发票要保留编号和金额，新增字段另订缺省规则。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "已知 41 00 是小端 UTF-16 的一个码元，比较按大端读取。再把旧发票 007 的金额 258 分迁到新版。",
+      "result": "小端得到 U+0041，即 A。大端得到 U+4100，已是不同文字。发票转换后仍应为 007 和 258 分。"
+    },
+    "misconception": "文件看似能打开仍可能使用了错误的字节序，迁移也不能无意改掉计价单位。",
+    "activity": {
+      "kind": "explain",
+      "task": "UTF-16 字节序猜错会有什么后果",
+      "answer": "同两个字节得到不同码元，按标记解读",
+      "reveal": "afterAttempt",
+      "id": "go-ms-8-3.read"
+    },
+    "hints": [
+      "先读格式标识或字节序标记。",
+      "用一个已知字符和一张已知发票验证转换前后。",
+      "小端得到 U+0041，即 A。大端得到 U+4100，已是不同文字。发票转换后仍应为 007 和 258 分。"
+    ],
+    "originItems": [
+      {
+        "id": "8.3-Q1",
+        "label": "unpack 支持 tar.bz2",
+        "pdf": 342,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "8.3-Q2",
+        "label": "双字节序 UTF-16 转 UTF-8",
+        "pdf": 342,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "8.3-Q3",
+        "label": "旧发票转换到新格式",
+        "pdf": 343,
+        "kind": "bookExercise",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "仅检查示意记录，不读写本机文件。"
+  }
+]

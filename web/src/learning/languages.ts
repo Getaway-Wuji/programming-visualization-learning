@@ -1,3 +1,6 @@
+import { goLessonIds } from '../generated/learning-navigation/go-ids';
+import { kotlinLessonIds } from '../generated/learning-navigation/kotlin-ids';
+import { csharpLessonIds } from '../generated/learning-navigation/csharp-ids';
 import type { Progress, StorageSnapshot } from '../storage/model';
 
 export const languages = [
@@ -49,6 +52,30 @@ export const languages = [
     review: '/mysql/review',
     total: 300,
   },
+  {
+    id: 'csharp',
+    label: 'C#',
+    directory: '/csharp',
+    workbench: '/csharp/workbench',
+    review: '/csharp/review',
+    total: csharpLessonIds.length,
+  },
+  {
+    id: 'go',
+    label: 'Go',
+    directory: '/go',
+    workbench: '/go/workbench',
+    review: '/go/review',
+    total: goLessonIds.length,
+  },
+  {
+    id: 'kotlin',
+    label: 'Kotlin',
+    directory: '/kotlin',
+    workbench: '/kotlin/workbench',
+    review: '/kotlin/review',
+    total: kotlinLessonIds.length,
+  },
 ] as const;
 export type LearningLanguage = (typeof languages)[number]['id'];
 export type TextLanguage = Exclude<LearningLanguage, 'c'>;
@@ -63,6 +90,9 @@ export function subjectLanguage(id: string): LearningLanguage | null {
   if (id.startsWith('java.')) return 'java';
   if (id.startsWith('cpp.book.')) return 'cpp';
   if (id.startsWith('rust.book.')) return 'rust';
+  if (/^csharp[.-]/.test(id)) return 'csharp';
+  if (/^go[.-]/.test(id)) return 'go';
+  if (/^kotlin[.-]/.test(id)) return 'kotlin';
   if (id.startsWith('mysql.')) return 'mysql';
   if (/^(lesson|exercise|knowledge|reward-group)\.c6\./u.test(id)) return 'c';
   return null;
@@ -89,6 +119,28 @@ export function completedLanguageLessons(
       .map((row) => row.subjectRef.id),
   );
 }
+/** Resume an unfinished section, or advance in book order from the latest saved reading. */
+export function readingPosition<T>(
+  lessons: readonly T[],
+  idOf: (lesson: T) => string,
+  completed: ReadonlySet<string>,
+  progress: readonly Progress[],
+) {
+  const positions = new Map(lessons.map((lesson, index) => [idOf(lesson), index]));
+  let start = 0;
+  let latestAt = '';
+  for (const row of progress) {
+    if (!row.eventType.startsWith('lesson.') || row.lastAt <= latestAt) continue;
+    const index = positions.get(row.subjectRef.id);
+    if (index === undefined) continue;
+    start = index;
+    latestAt = row.lastAt;
+  }
+  const unread = (lesson: T) => !completed.has(idOf(lesson));
+  const firstUnread = lessons.find(unread);
+  const next = lessons.find((lesson, index) => index >= start && unread(lesson)) ?? firstUnread;
+  return { next, firstUnread, started: latestAt !== '' };
+}
 export function languageForPath(path: string) {
   return (
     languages.find(
@@ -103,6 +155,9 @@ const loaders = {
   java: () => import('../generated/learning-navigation/java'),
   cpp: () => import('../generated/learning-navigation/cpp'),
   rust: () => import('../generated/learning-navigation/rust'),
+  csharp: () => import('../generated/learning-navigation/csharp'),
+  go: () => import('../generated/learning-navigation/go'),
+  kotlin: () => import('../generated/learning-navigation/kotlin'),
   mysql: () => import('../generated/learning-navigation/mysql'),
 };
 export async function loadLanguageNavigation(language: TextLanguage): Promise<LanguageNavigation> {

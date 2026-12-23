@@ -1,3 +1,5 @@
+import { ExecutionButton } from '../components/ExecutionButton';
+import { lessonLink } from '../short-course/catalog';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import type { serialization } from 'blockly/core';
@@ -261,6 +263,7 @@ function Editor({
     }
   }
 
+  const short = lessonLink('cpp', target.id);
   const response = result?.response;
   const replay = response?.replay;
   const diagnostic =
@@ -292,6 +295,7 @@ function Editor({
       {target.prompt && (
         <section className="cpp-sheet" aria-label="题目要求">
           <h2>练习要求</h2>
+          {short && <Link to={short.path}>接着练 · {short.title}（分步另存稿）</Link>}
           <p>
             <CppText text={target.prompt} /> 输出末尾换行。
           </p>
@@ -335,17 +339,22 @@ function Editor({
             </Suspense>
           )}
           <div className="python-actions cpp-actions">
-            <button
+            <ExecutionButton
+              busy={!!busy}
               className="button button-primary"
-              disabled={!!busy || blockDirty}
+              disabled={blockDirty}
               onClick={() => void run('run')}
             >
               运行
-            </button>
+            </ExecutionButton>
             {target.profile && (
-              <button disabled={!!busy || blockDirty} onClick={() => void run('judge')}>
+              <ExecutionButton
+                busy={!!busy}
+                disabled={blockDirty}
+                onClick={() => void run('judge')}
+              >
                 提交判题
-              </button>
+              </ExecutionButton>
             )}
             <button
               disabled={!busy}
@@ -395,6 +404,7 @@ function Editor({
         </section>
         <aside className="cpp-sheet cpp-input-panel">
           <h2>本次输入</h2>
+          {!target.example && <small>草稿保留代码，试运行输入仅本次使用。</small>}
           <label>
             输入方式{' '}
             <select
@@ -468,6 +478,24 @@ function Editor({
               定位第 {where.line} 行，第 {where.column} 列
             </button>
           )}
+          {response.judgement &&
+            !response.judgement.passed &&
+            response.status === 'completed' &&
+            target.profile === 'cpp.book.5-2.exercise' && (
+              <p>
+                第 1 组还会用另一个正数检查循环。试着输入 6，再输入 0，观察第一次判断之前 k
+                做了什么。
+              </p>
+            )}
+          {response.judgement &&
+            !response.judgement.passed &&
+            response.status === 'completed' &&
+            target.profile === 'cpp.book.7-7-1.exercise' && (
+              <p>
+                在第一次输出前暂停，检查两个 int
+                引用指向的变量是否已交换。只改变输出顺序无法完成交换。
+              </p>
+            )}
           {response.judgement && (
             <div className="python-actions cpp-actions">
               {response.judgement.cases.map((group) => (

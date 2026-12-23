@@ -1,0 +1,777 @@
+[
+  {
+    "id": "kotlin-lesson-262",
+    "order": 262,
+    "parent": null,
+    "chapter": 16,
+    "kind": "explain",
+    "title": "第 16 章　数据容器——数组和集合",
+    "original": "第 16 章　数据容器——数组和集合",
+    "translation": null,
+    "number": "16",
+    "navigation": "16",
+    "aliases": [
+      "数据容器——数组和集合",
+      "第16章数据容器——数组和集合"
+    ],
+    "page": 296,
+    "source": "kt-src-262",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-263",
+      "kotlin-lesson-266",
+      "kotlin-lesson-267",
+      "kotlin-lesson-270",
+      "kotlin-lesson-273",
+      "kotlin-lesson-276"
+    ],
+    "goal": "保留签到次数",
+    "prerequisites": [
+      "kotlin-lesson-261"
+    ],
+    "explanation": "选容器先问能否重复、按什么定位、是否要改长度。相同数据放进不同结构会丢掉不同信息。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "座次用索引访问，学号去重用集合，学号查姓名用映射。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "签到记录甲、甲、乙要统计次数，只保存姓名集合够吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "选容器先问能否重复、按什么定位、是否要改长度。",
+        "座次用索引访问，学号去重用集合，学号查姓名用映射。"
+      ],
+      "answer": "Set 只留两个人名。要保留三次记录可用列表或姓名到次数的映射。",
+      "pitfall": "要保留三次记录可用列表或姓名到次数的映射。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。",
+    "transfer": {
+      "prompt": "将 3、8、3 同时放入列表和集合，再通过可写列表把首项换为 9。只读列表和原集合各是什么？",
+      "criteria": "共享列表视图看到 9、8、3，长度 3。独立构造的集合仍只有 3 和 8 两个成员，不按相同下标同步。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-263",
+        "focus": "理解固定长度"
+      },
+      {
+        "target": "kotlin-lesson-266",
+        "focus": "判断外部写入是否可见"
+      },
+      {
+        "target": "kotlin-lesson-267",
+        "focus": "统计不同站点"
+      },
+      {
+        "target": "kotlin-lesson-270",
+        "focus": "区分重复值与重复位置"
+      },
+      {
+        "target": "kotlin-lesson-273",
+        "focus": "检查映射的键唯一性"
+      },
+      {
+        "target": "kotlin-lesson-276",
+        "focus": "选择保留到达顺序的容器"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-263",
+    "order": 263,
+    "parent": "kotlin-lesson-262",
+    "chapter": 16,
+    "kind": "explain",
+    "title": "16.1　数组",
+    "original": "16.1　数组",
+    "translation": null,
+    "number": "16.1",
+    "navigation": "16.1",
+    "aliases": [
+      "数组",
+      "16.1数组"
+    ],
+    "page": 297,
+    "source": "kt-src-263",
+    "printParent": "kt-src-262",
+    "children": [
+      "kotlin-lesson-264",
+      "kotlin-lesson-265"
+    ],
+    "goal": "理解固定长度",
+    "prerequisites": [
+      "kotlin-lesson-262"
+    ],
+    "explanation": "数组有固定长度和零基下标。修改某个位置不改变数组容量。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "数组三格依次是 2、7、9，改中间一格后仍有三格。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "长度为 4 的数组把第 0 项改成 9，最后一个下标会变成 4 吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "数组有固定长度和零基下标。",
+        "数组三格依次是 2、7、9，改中间一格后仍有三格。"
+      ],
+      "answer": "仍为 3。写值不会扩容。",
+      "pitfall": "写值不会扩容。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-264",
+        "focus": "识别共享数组元素"
+      },
+      {
+        "target": "kotlin-lesson-265",
+        "focus": "对照装箱与专用数组"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-264",
+    "order": 264,
+    "parent": "kotlin-lesson-263",
+    "chapter": 16,
+    "kind": "read-check",
+    "title": "16.1.1　对象数组",
+    "original": "16.1.1　对象数组",
+    "translation": null,
+    "number": "16.1.1",
+    "navigation": "16.1.1",
+    "aliases": [
+      "对象数组",
+      "16.1.1对象数组"
+    ],
+    "page": 297,
+    "source": "kt-src-264",
+    "printParent": "kt-src-263",
+    "children": [],
+    "goal": "识别共享数组元素",
+    "prerequisites": [
+      "kotlin-lesson-263"
+    ],
+    "explanation": "对象数组保存元素引用，初始化函数每次返回同一对象时，各位置可以指向同一份数据。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "初始化时分别创建两个盒子，改动第一只不会触碰第二只。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-264.check",
+      "prompt": "两个格子都放同一个盒子，通过第一格改盒内数字，第二格看到什么？",
+      "kind": "解释判断",
+      "hints": [
+        "对象数组保存元素引用，初始化函数每次返回同一对象时，各位置可以指向同一份数据。",
+        "初始化时分别创建两个盒子，改动第一只不会触碰第二只。"
+      ],
+      "answer": "看到改后的数字。要独立内容就要分别创建盒子。",
+      "pitfall": "要独立内容就要分别创建盒子。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。"
+  },
+  {
+    "id": "kotlin-lesson-265",
+    "order": 265,
+    "parent": "kotlin-lesson-263",
+    "chapter": 16,
+    "kind": "read-check",
+    "title": "16.1.2　基本数据类型数组",
+    "original": "16.1.2　基本数据类型数组",
+    "translation": null,
+    "number": "16.1.2",
+    "navigation": "16.1.2",
+    "aliases": [
+      "基本数据类型数组",
+      "16.1.2基本数据类型数组"
+    ],
+    "page": 298,
+    "source": "kt-src-265",
+    "printParent": "kt-src-263",
+    "children": [],
+    "goal": "对照装箱与专用数组",
+    "prerequisites": [
+      "kotlin-lesson-263",
+      "kotlin-lesson-264"
+    ],
+    "explanation": "IntArray 专门表示一组整数。在 JVM 上它与保存装箱整数的 Array<Int> 具有不同表示。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "IntArray(3) 默认得到三个零。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-265.check",
+      "prompt": "要求 IntArray 的函数能直接接收 arrayOf(1,2) 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "IntArray 专门表示一组整数。",
+        "IntArray(3) 默认得到三个零。"
+      ],
+      "answer": "不能。使用 intArrayOf 或显式转换，元素类型相同不代表数组类型相同。",
+      "pitfall": "使用 intArrayOf 或显式转换，元素类型相同不代表数组类型相同。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。"
+  },
+  {
+    "id": "kotlin-lesson-266",
+    "order": 266,
+    "parent": "kotlin-lesson-262",
+    "chapter": 16,
+    "kind": "read-check",
+    "title": "16.2　集合概述",
+    "original": "16.2　集合概述",
+    "translation": null,
+    "number": "16.2",
+    "navigation": "16.2",
+    "aliases": [
+      "集合概述",
+      "16.2集合概述"
+    ],
+    "page": 301,
+    "source": "kt-src-266",
+    "printParent": "kt-src-262",
+    "children": [],
+    "goal": "判断外部写入是否可见",
+    "prerequisites": [
+      "kotlin-lesson-262",
+      "kotlin-lesson-265"
+    ],
+    "explanation": "集合接口区分可观察的能力和可修改的能力。类型名称不能独自说明是否还有其他写入口。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一份可变数据可同时交给编辑端和只读统计端。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-266.check",
+      "prompt": "读取方只持有 Collection，后台另有可写引用，size 可能变化吗？",
+      "kind": "解释判断",
+      "hints": [
+        "集合接口区分可观察的能力和可修改的能力。",
+        "同一份可变数据可同时交给编辑端和只读统计端。"
+      ],
+      "answer": "可能。只读限制约束当前引用，仍需检查别处是否共享对象。",
+      "pitfall": "只读限制约束当前引用，仍需检查别处是否共享对象。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。"
+  },
+  {
+    "id": "kotlin-lesson-267",
+    "order": 267,
+    "parent": "kotlin-lesson-262",
+    "chapter": 16,
+    "kind": "explain",
+    "title": "16.3　Set集合",
+    "original": "16.3　Set集合",
+    "translation": null,
+    "number": "16.3",
+    "navigation": "16.3",
+    "aliases": [
+      "Set集合",
+      "16.3Set集合"
+    ],
+    "page": 302,
+    "source": "kt-src-267",
+    "printParent": "kt-src-262",
+    "children": [
+      "kotlin-lesson-268",
+      "kotlin-lesson-269"
+    ],
+    "goal": "统计不同站点",
+    "prerequisites": [
+      "kotlin-lesson-262",
+      "kotlin-lesson-266"
+    ],
+    "explanation": "Set 用成员是否存在组织数据，适合去重或权限判断。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把 1、2、1 放入集合，成员有 1 和 2。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "连续登记东、南、东三个站名，共有几个不同站？",
+      "kind": "课堂讨论",
+      "hints": [
+        "Set 用成员是否存在组织数据，适合去重或权限判断。",
+        "把 1、2、1 放入集合，成员有 1 和 2。"
+      ],
+      "answer": "两个。再次添加东不会增加成员数。",
+      "pitfall": "再次添加东不会增加成员数。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-268",
+        "focus": "保留集合运算结果"
+      },
+      {
+        "target": "kotlin-lesson-269",
+        "focus": "判断新增是否有效"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-268",
+    "order": 268,
+    "parent": "kotlin-lesson-267",
+    "chapter": 16,
+    "kind": "read-check",
+    "title": "16.3.1　不可变Set集合",
+    "original": "16.3.1　不可变Set集合",
+    "translation": null,
+    "number": "16.3.1",
+    "navigation": "16.3.1",
+    "aliases": [
+      "不可变Set集合",
+      "16.3.1不可变Set集合"
+    ],
+    "page": 302,
+    "source": "kt-src-268",
+    "printParent": "kt-src-267",
+    "children": [],
+    "goal": "保留集合运算结果",
+    "prerequisites": [
+      "kotlin-lesson-267"
+    ],
+    "explanation": "只读 Set 允许查存在性，使用加号产生新的集合值，原引用不随结果重绑。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "只读集合含红蓝两色，查询黄色得到 false。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-268.check",
+      "prompt": "s 含 A，计算 s + B 后丢弃结果，s 里有 B 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "只读 Set 允许查存在性，使用加号产生新的集合值，原引用不随结果重绑。",
+        "只读集合含红蓝两色，查询黄色得到 false。"
+      ],
+      "answer": "没有。需要保存运算产生的新集合。",
+      "pitfall": "需要保存运算产生的新集合。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。"
+  },
+  {
+    "id": "kotlin-lesson-269",
+    "order": 269,
+    "parent": "kotlin-lesson-267",
+    "chapter": 16,
+    "kind": "read-check",
+    "title": "16.3.2　可变Set集合",
+    "original": "16.3.2　可变Set集合",
+    "translation": null,
+    "number": "16.3.2",
+    "navigation": "16.3.2",
+    "aliases": [
+      "可变Set集合",
+      "16.3.2可变Set集合"
+    ],
+    "page": 303,
+    "source": "kt-src-269",
+    "printParent": "kt-src-267",
+    "children": [],
+    "goal": "判断新增是否有效",
+    "prerequisites": [
+      "kotlin-lesson-267",
+      "kotlin-lesson-268"
+    ],
+    "explanation": "MutableSet 的 add 会报告内容是否改变，可据此区分新签到和重复签到。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "已有甲和乙，移除甲后只余乙。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-269.check",
+      "prompt": "空集合连续加入同一个编号两次，返回值依次是什么？",
+      "kind": "解释判断",
+      "hints": [
+        "MutableSet 的 add 会报告内容是否改变，可据此区分新签到和重复签到。",
+        "已有甲和乙，移除甲后只余乙。"
+      ],
+      "answer": "先 true 再 false，第二次不产生新的成员。",
+      "pitfall": "先 true 再 false，第二次不产生新的成员。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。"
+  },
+  {
+    "id": "kotlin-lesson-270",
+    "order": 270,
+    "parent": "kotlin-lesson-262",
+    "chapter": 16,
+    "kind": "explain",
+    "title": "16.4　List集合",
+    "original": "16.4　List集合",
+    "translation": null,
+    "number": "16.4",
+    "navigation": "16.4",
+    "aliases": [
+      "List集合",
+      "16.4List集合"
+    ],
+    "page": 306,
+    "source": "kt-src-270",
+    "printParent": "kt-src-262",
+    "children": [
+      "kotlin-lesson-271",
+      "kotlin-lesson-272"
+    ],
+    "goal": "区分重复值与重复位置",
+    "prerequisites": [
+      "kotlin-lesson-262",
+      "kotlin-lesson-269"
+    ],
+    "explanation": "List 保留顺序且允许重复。下标描述位置，值相同的元素仍可占不同位置。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "从甲、乙、甲按下标 2 取得最后一个甲。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "名单为 3、8、3，最后一项与第一项相同，size 是几？",
+      "kind": "课堂讨论",
+      "hints": [
+        "List 保留顺序且允许重复。",
+        "从甲、乙、甲按下标 2 取得最后一个甲。"
+      ],
+      "answer": "为 3。不要用不同值的数量代替列表长度。",
+      "pitfall": "不要用不同值的数量代替列表长度。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-271",
+        "focus": "根据对象身份解释只读观察"
+      },
+      {
+        "target": "kotlin-lesson-272",
+        "focus": "撤销一次合法下标写入"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-271",
+    "order": 271,
+    "parent": "kotlin-lesson-270",
+    "chapter": 16,
+    "kind": "run+judge",
+    "title": "16.4.1　不可变List集合",
+    "original": "16.4.1　不可变List集合",
+    "translation": null,
+    "number": "16.4.1",
+    "navigation": "16.4.1",
+    "aliases": [
+      "不可变List集合",
+      "16.4.1不可变List集合"
+    ],
+    "page": 306,
+    "source": "kt-src-271",
+    "printParent": "kt-src-270",
+    "children": [],
+    "goal": "根据对象身份解释只读观察",
+    "prerequisites": [
+      "kotlin-lesson-270"
+    ],
+    "explanation": "题名里的“不可变”在这里指 List 只读接口。a 持有可写对象，b: List<Int> = a 只改变访问方式，两个箭头仍指向同一张表。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一张表 a 经 b 读出首项 3，通过 a 改写后 b 读出 9。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "初始为 3、8，经 a 把首项写成 9。b[0] 读几？能从 b 写回吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "题名里的“不可变”在这里指 List 只读接口。",
+        "同一张表 a 经 b 读出首项 3，通过 a 改写后 b 读出 9。"
+      ],
+      "answer": "读到 9。b 没有写入口，a 的 val 也不允许换表。若认为发生复制，就解释不了同一对象编号下的 3→9。",
+      "pitfall": "b 没有写入口，a 的 val 也不允许换表。若认为发生复制，就解释不了同一对象编号下的 3→9。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-271.example",
+      "key": "KEX11",
+      "title": "只读窗口",
+      "source": "fun main() {\n    val a = mutableListOf(3, 8)\n    val b: List<Int> = a\n    val n = readlnOrNull()?.toIntOrNull() ?: 0\n    a[0] = n\n    println(b[0])\n}\n",
+      "input": "9",
+      "stdout": "9\n",
+      "observe": "a 与 b 的对象身份相同，撤销写入后 b[0] 为 3",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-271.exercise",
+      "key": "KJ11",
+      "title": "两端差值",
+      "task": "输入三行整数，各在 -100 到 100。输出首项减末项，中间值不计入。 运行时须观察到列表读取。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "8\n5\n2",
+      "stdout": "6\n",
+      "caseCount": 4,
+      "hints": [
+        "只改中间数字，再看差值是否变化。",
+        "读三行后建表。拿铅笔圈住最左和最右两个下标。"
+      ],
+      "solution": "help/KJ11.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    }
+  },
+  {
+    "id": "kotlin-lesson-272",
+    "order": 272,
+    "parent": "kotlin-lesson-270",
+    "chapter": 16,
+    "kind": "run+judge",
+    "title": "16.4.2　可变List集合",
+    "original": "16.4.2　可变List集合",
+    "translation": null,
+    "number": "16.4.2",
+    "navigation": "16.4.2",
+    "aliases": [
+      "可变List集合",
+      "16.4.2可变List集合"
+    ],
+    "page": 308,
+    "source": "kt-src-272",
+    "printParent": "kt-src-270",
+    "children": [],
+    "goal": "撤销一次合法下标写入",
+    "prerequisites": [
+      "kotlin-lesson-270",
+      "kotlin-lesson-271"
+    ],
+    "explanation": "MutableList 允许经合法下标替换元素。val 保护引用本身，写入前还要核实索引和表长。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "可变表 3、8 在下标 0 加一得到 4、8。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "名单 3、8 先把第 1 项加一，再试写下标 2，哪次成功？",
+      "kind": "课堂讨论",
+      "hints": [
+        "MutableList 允许经合法下标替换元素。",
+        "可变表 3、8 在下标 0 加一得到 4、8。"
+      ],
+      "answer": "先变成 3、9。第二次越界不提交，回退应先回到错误前，不能多出第三项。",
+      "pitfall": "第二次越界不提交，回退应先回到错误前，不能多出第三项。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-272.example",
+      "key": "KEX12",
+      "title": "更新名单中的指定项",
+      "source": "fun main() {\n    val a = mutableListOf(3, 8)\n    val i = readlnOrNull()?.toIntOrNull() ?: 0\n    a[i] = a[i] + 1\n    println(\"${a[0]}/${a[1]}\")\n}\n",
+      "input": "0",
+      "stdout": "4/8\n",
+      "observe": "写元素保持表对象身份，作品按行映射，0 和 null 计数不同",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-272.exercise",
+      "key": "KJ12",
+      "title": "图书借阅提醒器",
+      "task": "首行 0 到 3 的条数，随后每项为非空书名标记一行和剩余天数一行，最后一项可缺末行。缺行、空或非法输出待确认。其余按负、零、正分别输出逾期、今日到期、尚余N天。每行书名后一个空格，末行输出提醒数，仅计负数和零。 在列表里固定放三个初值为 0 的标记。有记录时用循环逐项写入标记。最后读出三个标记求和，即使记录数为 0 也要读取，未填的位置不计入提醒。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "2\n风\n-1\n月\n2",
+      "stdout": "风 逾期\n月 尚余2天\n提醒1\n",
+      "caseCount": 4,
+      "hints": [
+        "对照今天到期和缺少日期，二者都没有正的剩余天数。",
+        "每条先保存原始标记和可空天数。用三个初值为零的位置记录是否提醒。"
+      ],
+      "solution": "help/KJ12.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    }
+  },
+  {
+    "id": "kotlin-lesson-273",
+    "order": 273,
+    "parent": "kotlin-lesson-262",
+    "chapter": 16,
+    "kind": "explain",
+    "title": "16.5　Map集合",
+    "original": "16.5　Map集合",
+    "translation": null,
+    "number": "16.5",
+    "navigation": "16.5",
+    "aliases": [
+      "Map集合",
+      "16.5Map集合"
+    ],
+    "page": 310,
+    "source": "kt-src-273",
+    "printParent": "kt-src-262",
+    "children": [
+      "kotlin-lesson-274",
+      "kotlin-lesson-275"
+    ],
+    "goal": "检查映射的键唯一性",
+    "prerequisites": [
+      "kotlin-lesson-262",
+      "kotlin-lesson-272"
+    ],
+    "explanation": "Map 以键找值，适合用书号查询库存。键保持唯一，值可以相同。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "A 号库存 4、B 号库存 2，按 B 查询得到 2。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "A 和 B 的库存都为 2，映射里有几项？",
+      "kind": "课堂讨论",
+      "hints": [
+        "Map 以键找值，适合用书号查询库存。",
+        "A 号库存 4、B 号库存 2，按 B 查询得到 2。"
+      ],
+      "answer": "两项。按键而非按库存数字区分记录。",
+      "pitfall": "按键而非按库存数字区分记录。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-274",
+        "focus": "区分键缺失与空值"
+      },
+      {
+        "target": "kotlin-lesson-275",
+        "focus": "区分替换与累加"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-274",
+    "order": 274,
+    "parent": "kotlin-lesson-273",
+    "chapter": 16,
+    "kind": "read-check",
+    "title": "16.5.1　不可变Map集合",
+    "original": "16.5.1　不可变Map集合",
+    "translation": null,
+    "number": "16.5.1",
+    "navigation": "16.5.1",
+    "aliases": [
+      "不可变Map集合",
+      "16.5.1不可变Map集合"
+    ],
+    "page": 310,
+    "source": "kt-src-274",
+    "printParent": "kt-src-273",
+    "children": [],
+    "goal": "区分键缺失与空值",
+    "prerequisites": [
+      "kotlin-lesson-273"
+    ],
+    "explanation": "只读映射用下标取值时可能找不到键。若值本身也可空，应另外判断键是否存在。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "映射只含 A 时查询 B 得 null。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-274.check",
+      "prompt": "A 对应 null，B 没登记，单看 map[key] 能区分吗？",
+      "kind": "解释判断",
+      "hints": [
+        "只读映射用下标取值时可能找不到键。",
+        "映射只含 A 时查询 B 得 null。"
+      ],
+      "answer": "两者都得到 null。用 containsKey 才能认出已登记的 A。",
+      "pitfall": "用 containsKey 才能认出已登记的 A。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。"
+  },
+  {
+    "id": "kotlin-lesson-275",
+    "order": 275,
+    "parent": "kotlin-lesson-273",
+    "chapter": 16,
+    "kind": "read-check",
+    "title": "16.5.2　可变Map集合",
+    "original": "16.5.2　可变Map集合",
+    "translation": null,
+    "number": "16.5.2",
+    "navigation": "16.5.2",
+    "aliases": [
+      "可变Map集合",
+      "16.5.2可变Map集合"
+    ],
+    "page": 312,
+    "source": "kt-src-275",
+    "printParent": "kt-src-273",
+    "children": [],
+    "goal": "区分替换与累加",
+    "prerequisites": [
+      "kotlin-lesson-273",
+      "kotlin-lesson-274"
+    ],
+    "explanation": "可变映射为已有键写入新值时替换旧关联。若要累加，需要先读取旧计数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "给空映射按键 A 连写 2 和 5，最终只有一项，值为 5。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-275.check",
+      "prompt": "A 原库存 5，执行 map[\"A\"] = 2 后是 7 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "可变映射为已有键写入新值时替换旧关联。",
+        "给空映射按键 A 连写 2 和 5，最终只有一项，值为 5。"
+      ],
+      "answer": "变为 2。新增两册应把旧值和增量相加再写回。",
+      "pitfall": "新增两册应把旧值和增量相加再写回。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。"
+  },
+  {
+    "id": "kotlin-lesson-276",
+    "order": 276,
+    "parent": "kotlin-lesson-262",
+    "chapter": 16,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 314,
+    "source": "kt-src-276",
+    "printParent": "kt-src-262",
+    "children": [],
+    "goal": "选择保留到达顺序的容器",
+    "prerequisites": [
+      "kotlin-lesson-262",
+      "kotlin-lesson-275"
+    ],
+    "explanation": "对照一段借阅日志分别构建顺序表、去重集合和计数表，可以检验容器是否保留目标信息。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "记录 A、B、A 汇成频次表后 A 的计数为 2。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-276.check",
+      "prompt": "甲、乙、甲三条记录，哪种结构能直接回答第二条是谁？",
+      "kind": "解释判断",
+      "hints": [
+        "对照一段借阅日志分别构建顺序表、去重集合和计数表，可以检验容器是否保留目标信息。",
+        "记录 A、B、A 汇成频次表后 A 的计数为 2。"
+      ],
+      "answer": "顺序表下标 1 取乙。计数表只能说明甲两次、乙一次。",
+      "pitfall": "计数表只能说明甲两次、乙一次。"
+    },
+    "limit": "只在标记的例题执行整数列表子集。"
+  }
+]

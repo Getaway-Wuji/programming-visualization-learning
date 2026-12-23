@@ -1,3 +1,4 @@
+import { StudioLinks } from '../short-course/Studio';
 import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { useLearning } from '../learning/react';
@@ -36,6 +37,7 @@ export default function PythonReviewPage() {
     <section className="python-screen">
       <PythonNavigation />
       <h1 tabIndex={-1}>Python 复盘</h1>
+      <StudioLinks language="python" drafts={value?.drafts} />
       {!ready && state.status !== 'loading' && <p role="alert">本地学习档案暂不可用。</p>}
       {state.status === 'loading' && <p role="status">正在读取本地档案…</p>}
       {ready && failed && (

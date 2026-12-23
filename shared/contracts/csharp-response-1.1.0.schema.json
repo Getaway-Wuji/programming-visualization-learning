@@ -1,0 +1,1288 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0.0"
+    },
+    "edition": {
+      "const": "9"
+    },
+    "language": {
+      "const": "csharp"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "error",
+        "limited"
+      ]
+    },
+    "diagnostic": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "phase": {
+              "enum": [
+                "static",
+                "run",
+                "limit"
+              ]
+            },
+            "detail": {
+              "type": "string"
+            },
+            "byteRange": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "end": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "code",
+            "phase",
+            "detail",
+            "byteRange"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "identity": {
+      "type": "object",
+      "properties": {
+        "runId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"
+        },
+        "sourceRevision": {
+          "type": "string",
+          "pattern": "^[ -~]{1,96}$"
+        }
+      },
+      "required": [
+        "runId",
+        "sourceRevision"
+      ],
+      "additionalProperties": false
+    },
+    "operation": {
+      "enum": [
+        "analyze",
+        "execute",
+        "judge"
+      ]
+    },
+    "buildId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "nodeMap": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string"
+          },
+          "parentId": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            ]
+          },
+          "byteRange": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "end": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "parentId",
+          "byteRange"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "edit": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "entry": {
+              "enum": [
+                "Main",
+                "top"
+              ]
+            },
+            "reason": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "mappable": {
+              "type": "boolean"
+            },
+            "nodes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "blockId": {
+                    "type": "string"
+                  },
+                  "nodeId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "byteRange": {
+                    "type": "object",
+                    "properties": {
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "start",
+                      "end"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "blockId",
+                  "nodeId",
+                  "byteRange"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "entry",
+            "reason",
+            "mappable",
+            "nodes"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "judgement": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "string",
+              "pattern": "^csharp\\.exercise\\.j(0[1-9]|1[0-2])$"
+            },
+            "reviewCase": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            },
+            "complete": {
+              "type": "boolean"
+            },
+            "passed": {
+              "type": "boolean"
+            },
+            "cases": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "completed",
+                      "error",
+                      "limited"
+                    ]
+                  },
+                  "diagnostic": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "phase": {
+                            "enum": [
+                              "static",
+                              "run",
+                              "limit"
+                            ]
+                          },
+                          "detail": {
+                            "type": "string"
+                          },
+                          "byteRange": {
+                            "type": "object",
+                            "properties": {
+                              "start": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "end": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "start",
+                              "end"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "phase",
+                          "detail",
+                          "byteRange"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 4
+                  },
+                  "stdout": {
+                    "type": "string"
+                  },
+                  "features": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      ],
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "passed": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "enum": [
+                      "passed",
+                      "wrong-output",
+                      "program-error",
+                      "goal-unmet",
+                      "limited"
+                    ]
+                  }
+                },
+                "required": [
+                  "status",
+                  "diagnostic",
+                  "index",
+                  "stdout",
+                  "features",
+                  "passed",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 5
+            }
+          },
+          "required": [
+            "profile",
+            "reviewCase",
+            "complete",
+            "passed",
+            "cases"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "replay": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "features": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                ],
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "terminal": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "completed",
+                    "error",
+                    "limited"
+                  ]
+                },
+                "diagnostic": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "phase": {
+                          "enum": [
+                            "static",
+                            "run",
+                            "limit"
+                          ]
+                        },
+                        "detail": {
+                          "type": "string"
+                        },
+                        "byteRange": {
+                          "type": "object",
+                          "properties": {
+                            "start": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "end": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "start",
+                            "end"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "phase",
+                        "detail",
+                        "byteRange"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "cursor": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "status",
+                "diagnostic",
+                "cursor"
+              ],
+              "additionalProperties": false
+            },
+            "trace": {
+              "type": "object",
+              "properties": {
+                "initialState": {
+                  "type": "object",
+                  "properties": {
+                    "frames": {
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9]+$": {
+                          "type": "object",
+                          "properties": {
+                            "method": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "returnNode": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "caller": {
+                              "oneOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              ]
+                            },
+                            "scopes": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            }
+                          },
+                          "required": [
+                            "method",
+                            "returnNode",
+                            "caller",
+                            "scopes"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "allocator": {
+                      "type": "object",
+                      "properties": {
+                        "frame": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "object": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "temp": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "slot": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "scope": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "frame",
+                        "object",
+                        "temp",
+                        "slot",
+                        "scope"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "slots": {
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9]+$": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "origin": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "scope": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "frame": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "assigned": {
+                              "type": "boolean"
+                            },
+                            "declaration": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "value",
+                            "origin",
+                            "name",
+                            "scope",
+                            "frame",
+                            "assigned",
+                            "declaration"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "arrays": {
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9]+$": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer"
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "temps": {
+                      "type": "object",
+                      "patternProperties": {
+                        "^[0-9]+$": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "boolean"
+                                },
+                                {
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "origin": {
+                              "type": "string"
+                            },
+                            "node": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "value",
+                            "origin",
+                            "node"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "output": {
+                      "type": "string"
+                    },
+                    "inputOffset": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "control": {
+                      "type": "array",
+                      "items": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ],
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  },
+                  "required": [
+                    "frames",
+                    "allocator",
+                    "slots",
+                    "arrays",
+                    "temps",
+                    "output",
+                    "inputOffset",
+                    "control"
+                  ],
+                  "additionalProperties": false
+                },
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "seq": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "nodeId": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "event": {
+                        "enum": [
+                          "scope-enter",
+                          "scope-exit",
+                          "declare",
+                          "assign",
+                          "alloc",
+                          "read-index",
+                          "write-index",
+                          "length",
+                          "unary",
+                          "binary",
+                          "convert",
+                          "branch",
+                          "loop",
+                          "jump",
+                          "call",
+                          "return",
+                          "input",
+                          "parse",
+                          "output",
+                          "release",
+                          "end"
+                        ]
+                      },
+                      "info": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "boolean"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "args": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              }
+                            },
+                            "required": [
+                              "args"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "args": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "temp": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "op": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "args",
+                              "temp",
+                              "op"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "op": {
+                                "type": "string"
+                              },
+                              "temp": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "required": [
+                              "op",
+                              "temp"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "from": {
+                                "oneOf": [
+                                  {
+                                    "type": "null"
+                                  },
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "from"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "object": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "index": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "args": {
+                                "type": "array",
+                                "items": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              }
+                            },
+                            "required": [
+                              "object",
+                              "index",
+                              "args"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "changes": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": [
+                            {
+                              "type": "string"
+                            },
+                            {},
+                            {}
+                          ],
+                          "minItems": 3,
+                          "maxItems": 3
+                        }
+                      }
+                    },
+                    "required": [
+                      "seq",
+                      "nodeId",
+                      "event",
+                      "info",
+                      "changes"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "checkpoints": {
+                  "type": "object",
+                  "patternProperties": {
+                    "^[0-9]+$": {
+                      "type": "object",
+                      "properties": {
+                        "frames": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^[0-9]+$": {
+                              "type": "object",
+                              "properties": {
+                                "method": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "returnNode": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "caller": {
+                                  "oneOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  ]
+                                },
+                                "scopes": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  }
+                                }
+                              },
+                              "required": [
+                                "method",
+                                "returnNode",
+                                "caller",
+                                "scopes"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "allocator": {
+                          "type": "object",
+                          "properties": {
+                            "frame": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "object": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "temp": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "slot": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "scope": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "frame",
+                            "object",
+                            "temp",
+                            "slot",
+                            "scope"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "slots": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^[0-9]+$": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "type": "integer"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "origin": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "scope": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "frame": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "assigned": {
+                                  "type": "boolean"
+                                },
+                                "declaration": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "value",
+                                "origin",
+                                "name",
+                                "scope",
+                                "frame",
+                                "assigned",
+                                "declaration"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "arrays": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^[0-9]+$": {
+                              "type": "array",
+                              "items": {
+                                "type": "integer"
+                              }
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "temps": {
+                          "type": "object",
+                          "patternProperties": {
+                            "^[0-9]+$": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    },
+                                    {
+                                      "type": "integer"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "origin": {
+                                  "type": "string"
+                                },
+                                "node": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "value",
+                                "origin",
+                                "node"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "output": {
+                          "type": "string"
+                        },
+                        "inputOffset": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "control": {
+                          "type": "array",
+                          "items": [
+                            {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ],
+                          "minItems": 2,
+                          "maxItems": 2
+                        }
+                      },
+                      "required": [
+                        "frames",
+                        "allocator",
+                        "slots",
+                        "arrays",
+                        "temps",
+                        "output",
+                        "inputOffset",
+                        "control"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "completeness": {
+                  "enum": [
+                    "complete",
+                    "prefix"
+                  ]
+                }
+              },
+              "required": [
+                "initialState",
+                "steps",
+                "checkpoints",
+                "completeness"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "features",
+            "terminal",
+            "trace"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "fuel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "peakFrames": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "peakLiveBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "objects": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "outputBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "traceBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "resultBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "fuel",
+        "steps",
+        "peakFrames",
+        "peakLiveBytes",
+        "objects",
+        "outputBytes",
+        "traceBytes",
+        "resultBytes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "edition",
+    "language",
+    "status",
+    "diagnostic",
+    "identity",
+    "operation",
+    "buildId",
+    "nodeMap",
+    "edit",
+    "judgement",
+    "replay",
+    "usage"
+  ],
+  "additionalProperties": false
+}

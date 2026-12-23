@@ -1,12 +1,15 @@
+import { isGoProgress } from '../go-course/records';
+import { isKotlinProgress } from '../kotlin-course/records';
+import { isCsharpProgress } from '../csharp-course/records';
 import { isMysqlProgress } from '../mysql-course/identities';
-import type { C6LearningIndex } from '../c6-learning';
+import { c6RecordIdentities, type C6LearningIndex, type C6RecordIdentities } from '../c6-learning';
 import {
   assertC6CourseRows,
   type C6CourseRows,
   type C6CourseActivity,
   type C6CourseDraft,
 } from '../c6-learning/model';
-import { assertActiveCourseMeta } from './mysql-meta';
+import { assertActiveCourseMeta } from './active-course-meta';
 import { isRustProgress } from '../rust2018-course/identities';
 import { isCppProgress } from '../cpp-course/identities';
 import { isJavaProgress } from '../java/identities';
@@ -92,7 +95,11 @@ export function readC6Rows(
     }
 }
 
-export function assertC6CourseState(state: C6CourseState, index: C6LearningIndex): void {
+export function assertC6CourseState(
+  state: C6CourseState,
+  course: C6LearningIndex | C6RecordIdentities,
+): void {
+  const index = 'lessonIds' in course ? course : c6RecordIdentities(course);
   const { snapshot, rows } = state;
   assertActiveCourseMeta(snapshot.meta);
   assertSnapshot(snapshot);
@@ -140,6 +147,9 @@ export function assertC6CourseState(state: C6CourseState, index: C6LearningIndex
       (snapshot.meta.dbVersion >= 12 && isJavaProgress(p)) ||
       (snapshot.meta.dbVersion >= 13 && isCppProgress(p)) ||
       (snapshot.meta.dbVersion >= 14 && isRustProgress(p)) ||
+      (snapshot.meta.dbVersion >= 17 && isGoProgress(p)) ||
+      (snapshot.meta.dbVersion >= 18 && isKotlinProgress(p)) ||
+      (snapshot.meta.dbVersion >= 16 && isCsharpProgress(p)) ||
       (snapshot.meta.dbVersion >= 15 && isMysqlProgress(p))
     )
       continue;
@@ -326,7 +336,8 @@ export async function courseTransaction<A extends CourseActivity, D extends Cour
               }
               next.snapshot.meta.revision = revision;
               if (
-                next.rows.drafts.length > 64 ||
+                next.rows.drafts.filter((d) => !(draftStore === 'courseDrafts' && 'evidence' in d))
+                  .length > 64 ||
                 next.rows.drafts.reduce(
                   (n, d) => n + new TextEncoder().encode(d.source).length,
                   0,

@@ -217,6 +217,8 @@ impl Packet {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Case {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    boundary: Option<Packet>,
     case_key: usize,
     observation_matches: bool,
     #[serde(serialize_with = "ordered_items")]
@@ -520,6 +522,7 @@ fn judge(
         let packet = Packet::new(Some(run.trace), run.diagnostic);
         let interrupted = matches!(packet.terminal.status, "limited" | "cancelled");
         cases.push(Case {
+            boundary: None,
             case_key: index + 1,
             stdout_matches,
             observation_matches,
@@ -534,6 +537,24 @@ fn judge(
         .iter()
         .all(|case| case.stdout_matches && case.observation_matches)
     {
+        if profile.id == "py3.practice.nested-if" {
+            // The original reserved example has stock == flag. Keep its
+            // replay and check the same branch with a different stock count.
+            let extra = runtime::run(program, "2\n1\n", meter, usage);
+            let matches = extra.diagnostic.is_none()
+                && extra.state.output == "reserved\n"
+                && matches_goal(&profile.id, 2, &extra);
+            let packet = Packet::new(Some(extra.trace), extra.diagnostic);
+            let interrupted = matches!(packet.terminal.status, "limited" | "cancelled");
+            cases[2].boundary = Some(packet);
+            cases[2].observation_matches = matches;
+            if interrupted {
+                return ("incomplete", cases);
+            }
+            if !matches {
+                return ("failed", cases);
+            }
+        }
         ("passed", cases)
     } else {
         ("failed", cases)

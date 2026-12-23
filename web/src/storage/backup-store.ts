@@ -1,9 +1,10 @@
 import type { C6LearningIndex } from '../c6-learning';
 import type { StorageSnapshot } from './model';
-import { assertMysqlMeta } from './mysql-meta';
+import { assertKotlinMeta } from './kotlin-meta';
 import { StorageError, storageError } from './errors';
 import {
   BACKUP_LIMITS,
+  backupFormat,
   BACKUP_STORES,
   restoredBackupRows,
   validateBackupRows,
@@ -13,11 +14,12 @@ import {
 
 /** All partitions are captured by one readonly transaction, including code history and Blob data. */
 export function readBackupRows(db: IDBDatabase): Promise<BackupRows> {
+  const partitions = backupFormat(db.version).stores;
   return new Promise((resolve, reject) => {
-    const tx = db.transaction([...BACKUP_STORES], 'readonly');
+    const tx = db.transaction([...partitions], 'readonly');
     const rows = {} as BackupRows;
     let failure: unknown,
-      pending = BACKUP_STORES.length * 2;
+      pending = partitions.length * 2;
     const gathered: Record<string, unknown[]> = {};
     const fail = (error: unknown) => {
       failure ??= error;
@@ -32,7 +34,7 @@ export function readBackupRows(db: IDBDatabase): Promise<BackupRows> {
       failure ??= tx.error;
     };
     tx.oncomplete = () => (pending ? reject(new StorageError('S_ABORTED')) : resolve(rows));
-    for (const name of BACKUP_STORES)
+    for (const name of partitions)
       for (const keys of [false, true]) {
         const store = tx.objectStore(name);
         const request = keys
@@ -43,7 +45,7 @@ export function readBackupRows(db: IDBDatabase): Promise<BackupRows> {
           if (--pending) return;
           try {
             let count = 0;
-            for (const storeName of BACKUP_STORES) {
+            for (const storeName of partitions) {
               const values = gathered[storeName],
                 keyList = gathered[`${storeName}.keys`];
               if (values.length !== keyList.length || (count += values.length) > BACKUP_LIMITS.rows)
@@ -92,7 +94,7 @@ export async function restoreBackup(
     const meta = tx.objectStore('meta').get('current');
     meta.onsuccess = () => {
       try {
-        assertMysqlMeta(meta.result);
+        assertKotlinMeta(meta.result);
         if (meta.result.generation !== expectedGeneration)
           throw new StorageError('S_GENERATION_STALE');
         if (meta.result.revision !== expectedRevision)

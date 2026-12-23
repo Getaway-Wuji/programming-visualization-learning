@@ -75,6 +75,114 @@ impl Input {
     }
 }
 
+// Observe the actual named int slots during a reference call. Calls on
+// unrelated values, two aliases of one slot, and writes after printing
+// cannot demonstrate the exchange required by the exercise.
+struct Exchange {
+    slots: [usize; 2],
+    target: Option<[i32; 2]>,
+}
+
+impl Exchange {
+    fn observe(&self, state: &State, completed: &mut BTreeMap<[usize; 2], [i32; 2]>) {
+        if let Some(target) = self.target
+            && self.slots.map(|s| Observations::integer(state, s)) == target.map(Some)
+        {
+            // Keep the original orientation even when the pair is swapped back.
+            completed.entry(self.slots).or_insert(target);
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Observations {
+    pending: Vec<Exchange>,
+    completed: BTreeMap<[usize; 2], [i32; 2]>,
+    swapped: bool,
+    entered_loop: bool,
+}
+
+impl Observations {
+    fn integer(state: &State, slot: usize) -> Option<i32> {
+        let object = state.objects.get(slot)?;
+        if !object.alive || object.type_name != "int" || object.is_array {
+            return None;
+        }
+        match object.cells.first() {
+            Some(Cell {
+                value: Val::Int(value),
+                ..
+            }) => Some(*value),
+            None if object.zero_initialized => Some(0),
+            _ => None,
+        }
+    }
+
+    fn target(slots: [usize; 2], input: &[i32], state: &State) -> Option<[i32; 2]> {
+        let [x, y] = input else { return None };
+        if state.control.input_cursor != 2 {
+            return None;
+        }
+        let left = Self::integer(state, slots[0])?;
+        let right = Self::integer(state, slots[1])?;
+        ((left, right) == (*x, *y) || (left, right) == (*y, *x)).then_some([right, left])
+    }
+
+    pub(super) fn start_call(
+        &mut self,
+        slots: [Option<usize>; 2],
+        input: &[i32],
+        state: &State,
+    ) -> bool {
+        let [Some(a), Some(b)] = slots else {
+            return false;
+        };
+        if a == b || input.len() != 2 || !state.output.is_empty() {
+            return false;
+        }
+        // The same pair may be passed in the opposite parameter order later.
+        let slots = [a.min(b), a.max(b)];
+        self.pending.push(Exchange {
+            slots,
+            target: Self::target(slots, input, state),
+        });
+        true
+    }
+
+    pub(super) fn after_input(&mut self, input: &[i32], state: &State) {
+        // A function can read directly into its reference parameters.
+        if state.control.input_cursor == 2 && input.len() == 2 {
+            for call in &mut self.pending {
+                call.target = Self::target(call.slots, input, state);
+            }
+        }
+    }
+
+    pub(super) fn finish_call(&mut self, state: &State) {
+        let call = self.pending.pop().expect("tracking a reference call");
+        if state.output.is_empty() {
+            call.observe(state, &mut self.completed);
+        }
+    }
+
+    pub(super) fn before_output(&mut self, state: &State) {
+        // The first print may be inside a reference call. Keep the call stack
+        // balanced, and verify that a completed exchange has not been undone.
+        for call in &self.pending {
+            call.observe(state, &mut self.completed);
+        }
+        self.swapped = self.completed.iter().any(|(slots, target)| {
+            slots.iter().zip(target).all(|(&slot, &value)| {
+                !state.objects[slot].alive || Self::integer(state, slot) == Some(value)
+            })
+        });
+    }
+
+    pub(super) fn enter_loop(&mut self, state: &State) {
+        self.entered_loop |= state.output.is_empty() && state.control.input_cursor == 1;
+    }
+}
+
 struct TestCase {
     input: Input,
     expected: Option<String>,
@@ -84,6 +192,7 @@ struct CaseResult {
     returned: Option<Val>,
     error: Option<Fault>,
     record: Option<Recording>,
+    observations: Observations,
     consumed: usize,
     output: String,
 }
@@ -94,6 +203,7 @@ impl CaseResult {
             returned: None,
             error: Some(error),
             record: None,
+            observations: Observations::default(),
             consumed: 0,
             output: String::new(),
         }
@@ -136,6 +246,7 @@ fn run_case(
         state,
         record,
         bug_observations: None,
+        course_observations: Observations::default(),
     };
     let (returned, error) = match runtime.call("main", &[], None) {
         Ok(value) => (value, None),
@@ -148,6 +259,7 @@ fn run_case(
     CaseResult {
         returned,
         error,
+        observations: runtime.course_observations,
         consumed: runtime.state.control.input_cursor,
         output: runtime.state.output,
         record: Some(runtime.record),
@@ -302,6 +414,8 @@ pub fn execute(bytes: &[u8], build_id: &str, meter: &mut Meter) -> Result<Vec<u8
                     output: meter.limits().output_bytes,
                 };
                 let mut outcomes = Vec::new();
+                let mut exchange_seen = false;
+                let mut equal_without_call = None;
                 let mut reviewed = None;
                 for (index, case) in cases.iter().enumerate() {
                     let result = run_case(
@@ -316,10 +430,53 @@ pub fn execute(bytes: &[u8], build_id: &str, meter: &mut Meter) -> Result<Vec<u8
                     let verdict = status(result.error.as_ref());
                     if let Some(expected) = &case.expected {
                         let (integers, lines) = case.input.parts();
-                        let passed = verdict == "completed"
+                        let method = match request["profile"].as_str() {
+                            Some("cpp.book.7-7-1.exercise") => {
+                                // A no-op for two equal values is valid provided
+                                // the other inputs demonstrate a real exchange.
+                                if matches!(integers, [a, b] if a == b) {
+                                    if !result.observations.swapped {
+                                        equal_without_call = Some(index);
+                                    }
+                                    true
+                                } else {
+                                    exchange_seen |= result.observations.swapped;
+                                    result.observations.swapped
+                                }
+                            }
+                            Some("cpp.book.5-2.exercise") => result.observations.entered_loop,
+                            _ => true,
+                        };
+                        let mut passed = verdict == "completed"
+                            && method
                             && &result.output == expected
                             && result.consumed == integers.len() + lines.len()
                             && result.returned == Some(Val::Int(0));
+                        // Pair the positive loop example with a second positive
+                        // input, using the same aggregate limits and deadline.
+                        if passed && index == 0 && request["profile"] == "cpp.book.5-2.exercise" {
+                            let check = run_case(
+                                &program,
+                                &types,
+                                &type_packet,
+                                metadata_bytes,
+                                &Input::Integers(vec![6]),
+                                &mut limits,
+                                meter,
+                            );
+                            if let Some(fault) = &check.error
+                                && (status(Some(fault)) == "limited"
+                                    || fault.code == "E_CANCELLED"
+                                    || fault.code == "E_DEADLINE")
+                            {
+                                return Err(fault.code);
+                            }
+                            passed = check.error.is_none()
+                                && check.output == "6\n"
+                                && check.consumed == 1
+                                && check.returned == Some(Val::Int(0))
+                                && check.observations.entered_loop;
+                        }
                         outcomes.push(json!({"index":index,"status":verdict,"passed":passed,"diagnostic":diagnostic(result.error.as_ref())}));
                     }
                     if verdict == "limited" || operation == "execute" {
@@ -334,6 +491,9 @@ pub fn execute(bytes: &[u8], build_id: &str, meter: &mut Meter) -> Result<Vec<u8
                     }
                 }
                 if operation == "judge" {
+                    if !exchange_seen && let Some(index) = equal_without_call {
+                        outcomes[index]["passed"] = json!(false);
+                    }
                     let passed =
                         outcomes.len() == 4 && outcomes.iter().all(|row| row["passed"] == true);
                     reply["judgement"] =
@@ -389,6 +549,97 @@ pub fn execute(bytes: &[u8], build_id: &str, meter: &mut Meter) -> Result<Vec<u8
 mod test {
     use super::*;
     use crate::budget::Limits;
+
+    fn grade(id: &str, source: &str) -> bool {
+        let request = json!({"version":"1.0.0","language":"cpp","operation":"judge",
+            "runId":"test","sourceRevision":"revision","profile":id,
+            "reviewCase":0,"source":format!("#include <iostream>\n{source}\n")});
+        let mut meter = Meter::with_limits(Limits::default());
+        meter.set_clock(1000, Box::new(|| 0));
+        let raw = execute(
+            &serde_json::to_vec(&request).unwrap(),
+            &"0".repeat(64),
+            &mut meter,
+        )
+        .unwrap();
+        let output: Value = serde_json::from_slice(&raw).unwrap();
+        assert_eq!(
+            output["status"], "completed",
+            "{source}: {}",
+            output["diagnostic"]
+        );
+        assert_eq!(output["judgement"]["cases"].as_array().unwrap().len(), 4);
+        output["judgement"]["passed"].as_bool().unwrap()
+    }
+
+    #[test]
+    fn reference_exchange_requires_writing_both_slots_before_output() {
+        let id = "cpp.book.7-7-1.exercise";
+        let swap = "void turn(int& x,int& y){ int tmp=y; y=x; x=tmp; }";
+        let start = "int main(){ int a=0; int b=0; std::cin>>a>>b;";
+        let correct = r#"std::cout<<a<<" "<<b<<std::endl;"#;
+        let fake = r#"std::cout<<b<<" "<<a<<std::endl;"#;
+        assert!(grade(
+            id,
+            &format!("{swap} {start} turn(b,a); {correct} }}")
+        ));
+        assert!(!grade(id, &format!("{swap} {start} {fake} }}")));
+        assert!(!grade(id, &format!("{swap} {start} {fake} turn(a,b); }}")));
+        assert!(!grade(id, &format!("{swap} {start} turn(a,a); {fake} }}")));
+        assert!(!grade(
+            id,
+            &format!("void turn(int& x,int& y){{ int tmp=x; }} {start} turn(a,b); {fake} }}")
+        ));
+    }
+
+    #[test]
+    fn exchange_accepts_reading_in_the_callee_and_skipping_equal_inputs() {
+        let id = "cpp.book.7-7-1.exercise";
+        let prefix = "int main(){int x=0;int y=0;";
+        let end = r#"std::cout<<x<<" "<<y<<std::endl;}"#;
+        let exchange = "int t=a;a=b;b=t;";
+        assert!(grade(
+            id,
+            &format!(
+                "void turn(int& a,int& b){{std::cin>>a>>b;{exchange}}}{prefix} turn(x,y);{end}"
+            )
+        ));
+        assert!(grade(
+            id,
+            &format!(
+                "void turn(int& a,int& b){{{exchange}}}{prefix} std::cin>>x>>y;if(x!=y){{turn(x,y);}}{end}"
+            )
+        ));
+    }
+
+    #[test]
+    fn undoing_the_exchange_before_output_is_not_a_swap() {
+        let id = "cpp.book.7-7-1.exercise";
+        let swap = "void turn(int& a,int& b){int t=a;a=b;b=t;}";
+        let both = "int main(){int x=0;int y=0;std::cin>>x>>y;turn(x,y);turn(y,x);";
+        let reversed = r#"std::cout<<y<<" "<<x<<std::endl;}"#;
+        assert!(!grade(id, &format!("{swap}{both}{reversed}")));
+        let fixed = r#"turn(x,y);std::cout<<x<<" "<<y<<std::endl;}"#;
+        assert!(grade(id, &format!("{swap}{both}{fixed}")));
+    }
+
+    #[test]
+    fn positive_loop_check_uses_an_independent_input() {
+        let id = "cpp.book.5-2.exercise";
+        let start = "int main(){ int n=0; int k=0; std::cin>>n; do { k=k+1; }";
+        assert!(grade(
+            id,
+            &format!("{start} while(n>k); std::cout<<k<<std::endl; }}")
+        ));
+        assert!(!grade(
+            id,
+            &format!("{start} while(n==5 && k<n); std::cout<<k<<std::endl; }}")
+        ));
+        assert!(!grade(
+            id,
+            "int main(){ int n=0; std::cin>>n; if(n==5){std::cout<<5<<std::endl;}else{std::cout<<1<<std::endl;} }"
+        ));
+    }
 
     #[test]
     fn judge_shares_the_step_quota_and_withholds_pass() {

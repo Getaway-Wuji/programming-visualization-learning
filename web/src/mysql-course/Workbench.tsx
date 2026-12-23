@@ -1,3 +1,6 @@
+import { ExecutionButton } from '../components/ExecutionButton';
+import { lessonLink } from '../short-course/catalog';
+import { exerciseHints } from './hints';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { MysqlClient } from '../engine/mysql-client';
@@ -275,6 +278,7 @@ function Editor({
       editor.current?.select(start.utf16Offset, end.utf16Offset);
     });
   };
+  const short = lessonLink('mysql', target.id);
   const diagnostic = response?.diagnostic ?? response?.replay?.terminal.diagnostic;
   const where = diagnostic ? positions.get(diagnostic.byteRange.start) : null;
   return (
@@ -288,6 +292,7 @@ function Editor({
       {target.prompt && (
         <section className="mysql-sheet mysql-task" aria-label="题目要求">
           <h2>练习要求</h2>
+          {short && <Link to={short.path}>接着练 · {short.title}（独立课堂库，另存稿）</Link>}
           <p>
             <MysqlText text={target.prompt} />
           </p>
@@ -339,17 +344,22 @@ function Editor({
               onChange={changeSource}
             />
             <div className="mysql-actions">
-              <button
+              <ExecutionButton
+                busy={!!busy}
                 className="button mysql-primary"
-                disabled={!!busy || saving || historical}
+                disabled={saving || historical}
                 onClick={() => void run('run')}
               >
                 运行 SQL
-              </button>
+              </ExecutionButton>
               {target.profile && (
-                <button disabled={!!busy || saving || historical} onClick={() => void run('judge')}>
+                <ExecutionButton
+                  busy={!!busy}
+                  disabled={saving || historical}
+                  onClick={() => void run('judge')}
+                >
                   提交判题
-                </button>
+                </ExecutionButton>
               )}
               <button
                 disabled={!busy}
@@ -462,6 +472,22 @@ function Editor({
             <h2>判题与复盘</h2>
             <Link to="/mysql/review">本地判题记录</Link>
           </div>
+          {!response.judgement.passed && response.judgement.complete && (
+            <>
+              {response.boundary && (
+                <p>
+                  第 1 组还会用另一份表检查临界值。复盘显示原表。请比较成绩为 69 和 70
+                  的记录，再检查筛选条件是否依赖固定学号。
+                </p>
+              )}
+              {target.profile === 'mysql.exercise.transaction' && (
+                <p>
+                  在 ROLLBACK 前暂停，核对符合条件的每位学生是否已加 5
+                  分。再走一步，看看成绩有没有恢复。
+                </p>
+              )}
+            </>
+          )}
           <div className="mysql-case-results">
             {response.judgement.cases.map((item) => (
               <div key={item.index}>
@@ -531,14 +557,19 @@ const loadTarget = async (key: string, signal: AbortSignal): Promise<Target> => 
     lesson: lesson.id,
     cases: profile.cases,
     ...(identity
-      ? { profile: key, prompt: lesson.activity.prompt, hints: lesson.activity.hints }
+      ? {
+          profile: key,
+          prompt: lesson.activity.prompt,
+          hints: exerciseHints(key, lesson.activity.hints),
+        }
       : {}),
   };
 };
 function LoadedEditor({ target }: { target: Target }) {
   const { service, state } = useLearning();
   const epoch = state.sessionEpoch;
-  const writable = state.snapshot?.meta.dbVersion === 15 && state.recovery?.writable !== false;
+  const writable =
+    (state.snapshot?.meta.dbVersion ?? 0) >= 15 && state.recovery?.writable !== false;
   const load = useCallback(
     async () => ({ draft: writable ? await service.readMysqlDraft(target.id, epoch) : null }),
     [writable, service, target.id, epoch],

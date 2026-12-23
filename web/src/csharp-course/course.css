@@ -1,0 +1,162 @@
+.cs-page {
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  padding: clamp(8px, 1.5vw, 22px);
+}
+.cs-page h1 {
+  font-size: clamp(21px, 2vw, 28px);
+  line-height: 1.35;
+  margin: 12px 0;
+}
+.cs-page h2 {
+  font-size: 19px;
+  margin: 8px 0;
+}
+.cs-page h3 {
+  font-size: 16px;
+  margin: 10px 0 4px;
+}
+.cs-page p {
+  margin: 8px 0;
+}
+.cs-page a,
+.cs-page button.text-link {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cs-page a.button-primary {
+  color: var(--lime);
+  text-decoration: none;
+}
+.cs-page summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.cs-page details,
+.cs-row {
+  border-top: 1px solid var(--line);
+  margin: 6px 0;
+}
+.cs-row {
+  display: block;
+  padding: 9px 0;
+}
+.cs-sheet {
+  padding: clamp(12px, 1.3vw, 22px);
+  background: var(--surface-tone, #fff);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.cs-reading {
+  max-width: 78ch;
+  margin: auto;
+  line-height: 1.9;
+}
+.cs-reading h2 {
+  margin-top: 22px;
+}
+.cs-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin: 14px 0;
+}
+.cs-tools,
+.cs-array,
+.cs-variable {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.cs-variable {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+.cs-page textarea,
+.cs-page pre,
+.cs-page select,
+.cs-page button:not(.button, .text-link),
+.cs-array span {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  max-width: 100%;
+}
+.cs-page button:not(:disabled) {
+  cursor: pointer;
+}
+.cs-page button:disabled {
+  opacity: 0.55;
+}
+.cs-page button:not(.button):hover,
+.cs-page button[aria-pressed='true'],
+.cs-change,
+.cs-page .cs-array .cs-change {
+  background: var(--lime);
+  color: var(--ink);
+  border-color: var(--green);
+}
+.cs-page textarea,
+.cs-page pre {
+  font:
+    16px/24px Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  display: block;
+  resize: vertical;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 6px 0;
+  max-height: 52vh;
+  overflow: auto;
+}
+.cs-page textarea.cs-code {
+  min-height: 235px;
+}
+.cs-page .cs-source {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  max-height: 100px;
+  overflow: auto;
+}
+.cs-page input[type='range'] {
+  width: 100%;
+  accent-color: var(--green);
+}
+.cs-page :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.cs-page [role='alert'] {
+  color: var(--amber);
+}
+@media (max-width: 980px) {
+  .cs-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-page {
+    padding: 6px;
+  }
+  .cs-tools {
+    gap: 8px;
+  }
+  .cs-page textarea.cs-code {
+    min-height: 205px;
+  }
+}

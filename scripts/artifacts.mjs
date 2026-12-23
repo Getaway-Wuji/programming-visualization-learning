@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { workspaceDir } from './process.mjs';
@@ -21,12 +21,15 @@ function scan(path) {
     }
   }
 }
+const browserDistDir = join(workspaceDir, '.artifacts/browser-dist');
+const hasBrowserDist = existsSync(browserDistDir);
 scan(join(workspaceDir, 'web/dist'));
-scan(join(workspaceDir, '.artifacts/browser-dist'));
+if (hasBrowserDist) scan(browserDistDir);
 if (entries.some((entry) => /jsdom|node_modules|\.map$/.test(entry.path)))
   throw new Error('Unexpected development resource in build.');
+const prefixes = hasBrowserDist ? ['web/dist/', '.artifacts/browser-dist/'] : ['web/dist/'];
 const totals = Object.fromEntries(
-  ['web/dist/', '.artifacts/browser-dist/'].map((prefix) => [
+  prefixes.map((prefix) => [
     prefix,
     entries
       .filter((entry) => entry.path.startsWith(prefix))

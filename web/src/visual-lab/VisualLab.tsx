@@ -8,6 +8,9 @@ import { CustomCodeController } from '../custom-code/controller';
 import { visualModules, type VisualSpec } from './catalog';
 import { parseVisualInput, type VisualDraft } from './input';
 import { LabState } from './StateView';
+import { BubbleQuestion } from './BubbleQuestion';
+import { BagQuestion } from './BagQuestion';
+import { useLearning } from '../learning/react';
 import './lab.css';
 
 const sources = import.meta.glob('../../../content/algorithms/visual-lab/*.cpp', {
@@ -25,13 +28,21 @@ export default function VisualLab() {
   );
 }
 function Lab({ spec }: { spec: VisualSpec }) {
+  const { service } = useLearning();
   const [controller] = useState(() => new CustomCodeController(undefined, true));
   const snap = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
   const [draft, setDraft] = useState<VisualDraft>(() => ({ ...spec.defaults }));
   const source = sources[`../../../content/algorithms/visual-lab/${spec.slug}.cpp`];
   const parsed = useMemo(() => parseVisualInput(spec, draft), [spec, draft]);
   const guide = teaching.entries.find((entry) => entry.slug === spec.slug);
+  const customExample =
+    (spec.slug === 'bubble' || spec.inputKind === 'knapsack') &&
+    Object.keys(spec.defaults).some((k) => spec.defaults[k] !== draft[k]);
   const busy = snap.status === 'running';
+  useEffect(
+    () => service.subscribeSessionInvalidation(() => controller.invalidate()),
+    [controller, service],
+  );
   useEffect(() => {
     const input = parseVisualInput(spec, spec.defaults);
     void controller.execute(source, 'cpp', input.values);
@@ -281,6 +292,21 @@ function Lab({ spec }: { spec: VisualSpec }) {
           <button className="button button-secondary" type="button" onClick={randomize}>
             随机数据
           </button>
+          {spec.slug === 'bubble' &&
+            ['3 1 2', '3 2 1'].map((values) => (
+              <button
+                className="button button-secondary"
+                type="button"
+                key={values}
+                onClick={() => {
+                  const next = { ...spec.defaults, values };
+                  setDraft(next);
+                  void controller.execute(source, 'cpp', parseVisualInput(spec, next).values);
+                }}
+              >
+                试一试 {values}
+              </button>
+            ))}
           <button
             className="button button-secondary"
             type="button"
@@ -328,6 +354,31 @@ function Lab({ spec }: { spec: VisualSpec }) {
         }}
       >
         <section className="card lab-stage" aria-label="算法动画">
+          {snap.result?.terminal.status === 'completed' && spec.slug === 'bubble' && (
+            <BubbleQuestion
+              key={snap.result.identity.runId}
+              source={source}
+              result={snap.result}
+              cursor={snap.view.cursor}
+              seek={(n) => controller.seek(n)}
+            />
+          )}
+          {snap.result?.terminal.status === 'completed' &&
+            (spec.slug === '01-knapsack' || spec.slug === 'complete-knapsack') && (
+              <BagQuestion
+                key={snap.result.identity.runId}
+                source={source}
+                result={snap.result}
+                cursor={snap.view.cursor}
+                seek={(n) => controller.seek(n)}
+                unlimited={spec.slug === 'complete-knapsack'}
+                otherSource={
+                  sources[
+                    `../../../content/algorithms/visual-lab/${spec.slug === '01-knapsack' ? 'complete-knapsack' : '01-knapsack'}.cpp`
+                  ]
+                }
+              />
+            )}
           <p className="lab-step-caption" role="status">
             {snap.swap
               ? '交换两个元素'
@@ -429,9 +480,16 @@ function Lab({ spec }: { spec: VisualSpec }) {
       {guide && (
         <section className="card lab-teaching" aria-labelledby="algorithm-reading">
           <h2 id="algorithm-reading" tabIndex={-1}>
-            {spec.title}：过程与结果
+            {spec.title}：{customExample ? '默认示例讲解' : '过程与结果'}
           </h2>
-          <C6TeachingReading text={guide.body.join('\n\n')} />
+          {customExample ? (
+            <details>
+              <summary>展开默认数据的讲解，当前输入的结果见上方动画</summary>
+              <C6TeachingReading text={guide.body.join('\n\n')} />
+            </details>
+          ) : (
+            <C6TeachingReading text={guide.body.join('\n\n')} />
+          )}
           <p>
             <Link className="text-link" to="/cases">
               返回算法目录

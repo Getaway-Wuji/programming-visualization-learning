@@ -12,7 +12,10 @@ export type PreparationEngine =
   | 'java'
   | 'cpp'
   | 'rust'
-  | 'mysql';
+  | 'mysql'
+  | 'go'
+  | 'kotlin'
+  | 'csharp';
 
 export type PreparationFailureCode =
   'E_PREPARATION_CANCELLED' | 'E_PREPARATION_TIMEOUT' | 'E_MODULE_LOAD' | 'E_WORKER_LOAD';

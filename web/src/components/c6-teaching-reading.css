@@ -15,6 +15,9 @@
   box-shadow: var(--appearance-panel-shadow, none);
 }
 .python-article-grid > .python-directory {
+  margin: 0;
+  max-height: none;
+  overflow: visible;
   padding: 0.88rem;
   border-color: var(--appearance-panel-border, var(--border-tone, var(--line)));
   border-radius: var(--appearance-panel-radius, 0.8rem);
@@ -25,25 +28,67 @@
   min-height: 44px;
   padding-block: 0.62rem;
   font-weight: 650;
+  cursor: pointer;
+}
+.python-article-grid .python-directory[open] > summary {
+  border-bottom: 1px solid var(--p05-border);
+}
+.python-article-grid .python-tree,
+.python-article-grid .python-tree ul {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+.python-article-grid .python-tree ul {
+  margin: 0 0 0.15rem 0.5rem;
+  padding-left: 0.45rem;
+  border-left: 1px solid var(--p05-border);
+}
+.python-article-grid .python-tree li {
+  margin-block: 0.1rem;
 }
 .python-article-grid .python-tree {
-  font-size: 0.9rem;
+  max-height: min(64dvh, 38rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  font-size: 0.91rem;
+  line-height: 1.55;
 }
-.python-article-grid .python-tree a {
-  display: inline-block;
-  padding: 0.38rem 0.45rem;
+@media (max-width: 760px) {
+  .python-screen .python-article-grid,
+  .mysql-screen .python-article-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .python-article-grid .python-tree {
+    max-height: min(42dvh, 17rem);
+  }
+}
+.python-article-grid .python-tree li > a {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0.36rem 0.55rem;
   border-radius: 0.35rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
 }
-.python-article-grid .python-tree a:is(:hover, [aria-current='page']) {
+.python-article-grid .python-tree li > a:focus-visible {
+  outline-offset: -3px;
+}
+.python-article-grid .python-tree a:is(:hover, :focus-visible, [aria-current='page']) {
   color: var(--p05-accent, var(--green-dark));
   background: var(--p05-active, var(--surface-raised, var(--panel)));
+}
+.python-article-grid .python-tree a[aria-current='page'] {
+  background: color-mix(in srgb, var(--p05-accent) 10%, var(--p05-surface));
+  font-weight: 700;
 }
 :is(.python-screen, .mysql-screen)
   :is(.python-reading, .cpp-reading, .rust-reading, .mysql-reading)
   > h1 {
   margin-block: 0 0.7rem;
   color: var(--p05-text, var(--ink));
-  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-size: clamp(1.5rem, 2.6vw, 2.125rem);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -83,8 +128,8 @@
     max-width: none;
   }
 }
-@media (max-width: 760px) {
-  .python-article-grid .python-tree a {
+@media (max-width: 760px), (pointer: coarse) {
+  .python-article-grid .python-tree li > a {
     min-height: 44px;
     padding-block: 0.65rem;
   }
@@ -143,6 +188,9 @@
 }
 .c6-reading-figure img[src$='.svg'] {
   width: 100%;
+}
+.c6-reading-figure img[src$='/content/c/media/function-pointer-copy.svg'] {
+  aspect-ratio: auto 560 / 760;
 }
 :root[data-appearance] .p05-app .c6-reading-figure > button.button {
   min-height: 44px;
@@ -240,6 +288,73 @@
 }
 .c6-teaching-reading pre code {
   white-space: inherit;
+}
+.reading-code {
+  margin-block: 1.2rem;
+  min-width: 0;
+  border: 1px solid var(--p05-border);
+  border-radius: var(--appearance-panel-radius, 0.65rem);
+  background: var(--p05-raised);
+}
+.reading-code-tools,
+.reading-code-tools button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.reading-code-tools {
+  padding: 0.3rem 0.55rem 0.3rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--p05-border);
+}
+.reading-code-tools > span {
+  margin-right: auto;
+  font-weight: 650;
+  color: var(--p05-text);
+}
+.c6-teaching-reading .reading-code-tools button {
+  min-height: 34px;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  background: transparent;
+  border-radius: var(--appearance-control-radius, 0.45rem);
+  font: inherit;
+  color: var(--p05-muted);
+}
+.reading-code-tools button svg {
+  width: 17px;
+  height: 17px;
+}
+.c6-teaching-reading .reading-code-tools button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  color: var(--p05-accent);
+  background: var(--p05-active);
+}
+.reading-code > p[role='alert'] {
+  margin: 0;
+  padding: 0.45rem 1rem;
+  font-size: 0.9rem;
+  color: var(--p05-negative);
+}
+.c6-teaching-reading .reading-code pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0 0 var(--appearance-panel-radius) var(--appearance-panel-radius);
+}
+.c6-teaching-reading .reading-code pre[data-wrap='true'] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .reading-code-tools {
+    padding: 0.2rem 0.35rem 0.2rem 0.7rem;
+    gap: 0.1rem;
+  }
+  .c6-teaching-reading .reading-code-tools button {
+    min-height: 44px;
+    padding-inline: 0.45rem;
+  }
 }
 .c6-teaching-reading a {
   color: var(--p05-accent, var(--green-dark));

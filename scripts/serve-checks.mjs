@@ -14,6 +14,9 @@ if (
 )
   throw new Error('CHECK_DIST must be web/dist or a candidate inside workspace .artifacts.');
 
+const control = process.argv.includes('--deferred-control')
+  ? await (await import('../tests/deferred-workspace.mjs')).deferredWorkspace(productRoot)
+  : new Map();
 const mime = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -78,8 +81,9 @@ createServer((request, response) => {
     return;
   }
   try {
-    if (!statSync(file).isFile()) throw new Error('Not a file');
-    const bytes = readFileSync(file);
+    const alternate = !isCheck && control.get(pathname);
+    if (!alternate && !statSync(file).isFile()) throw new Error('Not a file');
+    const bytes = alternate || readFileSync(file);
     response.writeHead(200, {
       'Content-Type': mime[extname(file)] ?? 'application/octet-stream',
       'Content-Length': bytes.length,

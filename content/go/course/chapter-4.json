@@ -1,0 +1,802 @@
+[
+  {
+    "key": "4",
+    "id": "go-ms-4",
+    "sourceId": "ms-cn-2013/4",
+    "parent": null,
+    "title": "集合类型",
+    "mode": "讲解",
+    "order": 44,
+    "prerequisite": {
+      "lesson": null,
+      "topic": "先分清一个值和保存它的变量"
+    },
+    "goal": "用身份图比较值复制、共享存储与键查找",
+    "explanation": "理解集合要先问元素靠什么定位。数组和切片用下标，映射用键。再问两份变量是否能碰到同一份数据，这决定一次修改会被谁看到。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "两人各有一张复印表，另有两人共看白板。每组第一人把 3 改成 9。",
+      "result": "第二人的复印表仍写 3，第二位看白板的人读到 9。前者对应数组副本，后者对应共享窗口。"
+    },
+    "misconception": "变量名字不同不保证底层存储不同。",
+    "activity": {
+      "kind": "observe",
+      "task": "两人各有一张复印表，另有两人共看白板。每组第一人把 3 改成 9。",
+      "answer": "第二人的复印表仍写 3，第二位看白板的人读到 9。前者对应数组副本，后者对应共享窗口。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先数实际有几份介质。",
+      "再将每个读者连到自己的那份介质。",
+      "第二人的复印表仍写 3，第二位看白板的人读到 9。前者对应数组副本，后者对应共享窗口。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.1",
+    "id": "go-ms-4-1",
+    "sourceId": "ms-cn-2013/4.1",
+    "parent": "go-ms-4",
+    "title": "值、指针和引用类型",
+    "mode": "执行示例+独立判题",
+    "order": 45,
+    "prerequisite": {
+      "lesson": "go-ms-2-1-u1",
+      "topic": "常量和变量"
+    },
+    "goal": "通过一次双目标赋值交换先后两个读数并依序打印。",
+    "explanation": "赋值先取得右侧各值，再按左侧顺序写入。交换两个数时，必须在覆盖任一旧值之前保存两份读数。原书还可通过指针写回，本课用多目标赋值观察同一问题。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "起点 x 为 2、y 为 5。先把 y 写入 x，再把 x 写回 y，和一次交换比较。",
+      "result": "分开写最终为 5、5。一次交换先保存 5、2，写完为 5、2，乘积仍为 10。"
+    },
+    "misconception": "只将打印顺序调换没有改动变量，回退时也找不到交换步骤。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q05",
+      "profile": "go-ms-4-1.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "先把两个旧值写到纸条上。",
+      "检查第二次读取 x 时，旧值 2 是否还在。",
+      "在一行等号左边列出 x, y，右边按希望写入的次序放两个旧值，先不要调整打印顺序。"
+    ],
+    "originItems": [
+      {
+        "id": "4.1-E1",
+        "label": "swapAndProduct · 指针与返回值变体",
+        "pdf": 129,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": {
+      "id": "go.e05",
+      "title": "交换计时",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var x int\n    fmt.Scan(&x)\n    var y int\n    fmt.Scan(&y)\n    a := x\n    a = y\n    fmt.Println(x, a)\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "2 5",
+          "stdout": "2 5\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "1 1",
+          "stdout": "1 1\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "-1 2",
+          "stdout": "-1 2\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "0 -5",
+          "stdout": "0 -5\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "4.2",
+    "id": "go-ms-4-2",
+    "sourceId": "ms-cn-2013/4.2",
+    "parent": "go-ms-4",
+    "title": "数组和切片",
+    "mode": "讲解",
+    "order": 46,
+    "prerequisite": {
+      "lesson": "go-ms-4-1",
+      "topic": "值、指针和引用类型"
+    },
+    "goal": "用同一底层对象画出复制、偏移、长度、容量及追加",
+    "explanation": "数组长度是类型的一部分，赋给新变量时复制元素。切片记录底层对象、偏移、长度和容量。追加能放下时可复用原存储，容量用尽则要分配新存储。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "a 为 [3,8]，分别从 a[:1] 和 a[:] 出发追加 7，每次从原值重来。",
+      "result": "前一个窗口有空位，原数组变成 [3,7]。后一个已满，新窗变成 [3,8,7]，原数组仍为 [3,8]。"
+    },
+    "misconception": "不能依赖容量按固定倍数增长，也不能丢掉 append 返回的新描述符。",
+    "activity": {
+      "kind": "observe",
+      "task": "a 为 [3,8]，分别从 a[:1] 和 a[:] 出发追加 7，每次从原值重来。",
+      "answer": "前一个窗口有空位，原数组变成 [3,7]。后一个已满，新窗变成 [3,8,7]，原数组仍为 [3,8]。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "把长度和容量分成两栏。",
+      "在每栏下写出新元素需要的末尾位置。",
+      "前一个窗口有空位，原数组变成 [3,7]。后一个已满，新窗变成 [3,8,7]，原数组仍为 [3,8]。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.2.1",
+    "id": "go-ms-4-2-1",
+    "sourceId": "ms-cn-2013/4.2.1",
+    "parent": "go-ms-4-2",
+    "title": "索引与分割切片",
+    "mode": "执行示例+独立判题",
+    "order": 47,
+    "prerequisite": {
+      "lesson": "go-ms-4-2",
+      "topic": "数组和切片"
+    },
+    "goal": "固定记录[4,7,8,9]，从给定起点切至下标3之前，输出长度和容量。",
+    "explanation": "窗口 [低:高] 包含低位，不包含高位。长度为高减低，容量从低位量到底层可用末端。普通索引只看长度，重新切分才可能用到其余容量。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "给 [4,7,8,9] 取 [1:3]，再从新窗口取 [1:3]。",
+      "result": "第一个窗口为 [7,8]，长 2 容 3。第二个窗口为 [8,9]，长 2 容 2。"
+    },
+    "misconception": "第一个窗口直接读下标 2 会越界，即使那格可通过重新切分抵达。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q06",
+      "profile": "go-ms-4-2-1.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "在 4 个格子之间标 0 到 4 五个边界。",
+      "用两支箭头量到高界和底层末端。",
+      "若起点为 i，先画出 a[i:3] 的两个边界。len 量到高界，cap 量到数组末端。"
+    ],
+    "originItems": [],
+    "example": {
+      "id": "go.e06",
+      "title": "复查窗口",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var i int\n    fmt.Scan(&i)\n    var v int\n    fmt.Scan(&v)\n    a := [4]int{4, v, 8, 9}\n    b := a[1:3]\n    fmt.Println(b[i], len(b), cap(b))\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "0 7",
+          "stdout": "7 2 3\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "1 7",
+          "stdout": "8 2 3\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "0 -4",
+          "stdout": "-4 2 3\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "0 0",
+          "stdout": "0 2 3\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "4.2.2",
+    "id": "go-ms-4-2-2",
+    "sourceId": "ms-cn-2013/4.2.2",
+    "parent": "go-ms-4-2",
+    "title": "遍历切片",
+    "mode": "执行示例+独立判题",
+    "order": 48,
+    "prerequisite": {
+      "lesson": "go-ms-4-2-1",
+      "topic": "索引与分割切片"
+    },
+    "goal": "用range遍历三圈，输出严格小于最后所给目标的圈数。",
+    "explanation": "range 用一个变量接下标，用两个变量依次接下标和值。只需读圈速时可用下划线丢弃下标。Go 1.22 用短声明时每轮产生新绑定，赋给已有变量时继续使用旧槽。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "读 59、60、61，以 60 为目标，分别记录严格达标和包含等号的累计数。",
+      "result": "严格时依次为 1、1、1。包含等号时为 1、2、2。示例先练习累加原数，独立题只累加命中次数。"
+    },
+    "misconception": "双变量遍历数组读取起始副本，遍历切片则能看见底层尚未读取位置的新值。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q07",
+      "profile": "go-ms-4-2-2.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "写下每轮的下标和值。",
+      "给值等于 60 的那轮单独标记，检查是否该计入。",
+      "每轮先看 v < t 是否成立。只有成立时才让计数变量加一，圈速本身不加入总数。"
+    ],
+    "originItems": [],
+    "example": {
+      "id": "go.e07",
+      "title": "严格达标",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var a int\n    fmt.Scan(&a)\n    var b int\n    fmt.Scan(&b)\n    var c int\n    fmt.Scan(&c)\n    xs := [3]int{a, b, c}\n    sum := 0\n    for _, v := range xs {\n        sum = sum + v\n    }\n    fmt.Println(sum)\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "1 2 3",
+          "stdout": "6\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "0 0 0",
+          "stdout": "0\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "9 9 9",
+          "stdout": "27\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "60 59 61",
+          "stdout": "180\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "4.2.3",
+    "id": "go-ms-4-2-3",
+    "sourceId": "ms-cn-2013/4.2.3",
+    "parent": "go-ms-4-2",
+    "title": "修改切片",
+    "mode": "执行示例+独立判题",
+    "order": 49,
+    "prerequisite": {
+      "lesson": "go-ms-4-2-1",
+      "topic": "索引与分割切片"
+    },
+    "goal": "复制二元数组并将副本首项改成第三个输入，再通过原数组切片改首项为第四个输入，输出原首项和副本首项。",
+    "explanation": "把计时表交给两位复核员。一人领到整份数组副本，另一人拿到原表的一段切片。复制切片时只复制窗口信息，写元素时仍按底层对象号和偏移找格子。要保留原件，先复制数组，再从副本取窗口。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "原表 [3,8]，b 取全窗，c 取 b 的前一格。让 c 的第一格变成 9。",
+      "result": "沿 c 的偏移 0 找到原表首格，a[0] 与 b[0] 都读到 9。退回写入前，两处都是 3。"
+    },
+    "misconception": "把 c 赋给新变量并没有备份元素。追加时若容量不足，新窗口才会转向新存储。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q08",
+      "profile": "go-ms-4-2-3.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "给原表和整份副本各画一个方框，标出两个编号。",
+      "从 view 画箭头，检查它指向谁，再比较两次写入的目标。",
+      "对照 b := a 和 view := a[:]。在两条写入语句旁分别标上对象号，再确定输出顺序。"
+    ],
+    "originItems": [],
+    "example": {
+      "id": "go.e08",
+      "title": "谁改了原表",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var v int\n    fmt.Scan(&v)\n    a := [2]int{3, 8}\n    b := a[:]\n    c := b[:1]\n    c[0] = v\n    fmt.Println(a[0], b[0])\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "9",
+          "stdout": "9 9\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "3",
+          "stdout": "3 3\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "0",
+          "stdout": "0 0\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "-2",
+          "stdout": "-2 -2\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "4.2.4",
+    "id": "go-ms-4-2-4",
+    "sourceId": "ms-cn-2013/4.2.4",
+    "parent": "go-ms-4-2",
+    "title": "排序和搜索切片",
+    "mode": "阅读自检",
+    "order": 50,
+    "prerequisite": {
+      "lesson": "go-ms-4-2-2",
+      "topic": "遍历切片"
+    },
+    "goal": "在降序数组中推演第一次二分决策",
+    "explanation": "二分搜索每次根据中点排除一侧，它依赖比较结果沿下标保持一致方向。换成降序数组时，寻找边界的关系也要跟着反过来。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "在 [9,7,5,3] 里找 9，第一次读到中间的 5。",
+      "result": "目标更大，应该向左缩小范围。若按升序规则向右走，就会把 9 排除。"
+    },
+    "misconception": "元素碰巧在中点时，错误的比较方向也会看似有效。",
+    "activity": {
+      "kind": "explain",
+      "task": "降序数据能直接用升序二分查找吗",
+      "answer": "比较方向破坏查找前提，先统一排序与比较",
+      "reveal": "afterAttempt",
+      "id": "go-ms-4-2-4.read"
+    },
+    "hints": [
+      "再试首项和尾项。",
+      "把小于目标的各位置标出来，看标记在哪一侧。",
+      "目标更大，应该向左缩小范围。若按升序规则向右走，就会把 9 排除。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.3",
+    "id": "go-ms-4-3",
+    "sourceId": "ms-cn-2013/4.3",
+    "parent": "go-ms-4",
+    "title": "映射",
+    "mode": "讲解",
+    "order": 51,
+    "prerequisite": {
+      "lesson": "go-ms-4",
+      "topic": "集合类型"
+    },
+    "goal": "比较检查键存在、写入、删除和按序报告的成本",
+    "explanation": "映射用键直接寻找对应值，同一个键只能留一项。若报告要求固定顺序，需另取键并排序。这样平时更新无需维持次序，生成报告时才承担排序成本。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "依次登记乙 2、甲 1、乙 3，再按甲乙顺序展示。",
+      "result": "表内共两键，甲为 1，乙为 3。第二次写乙覆盖旧值。"
+    },
+    "misconception": "依赖写入次序输出会让同一份数据的报告不稳定。",
+    "activity": {
+      "kind": "observe",
+      "task": "依次登记乙 2、甲 1、乙 3，再按甲乙顺序展示。",
+      "answer": "表内共两键，甲为 1，乙为 3。第二次写乙覆盖旧值。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先把每次写入归到对应名字下面。",
+      "取出最后值后，再单独安排显示顺序。",
+      "表内共两键，甲为 1，乙为 3。第二次写乙覆盖旧值。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.3.1",
+    "id": "go-ms-4-3-1",
+    "sourceId": "ms-cn-2013/4.3.1",
+    "parent": "go-ms-4-3",
+    "title": "创建和填充映射",
+    "mode": "阅读自检",
+    "order": 52,
+    "prerequisite": {
+      "lesson": "go-ms-4-3",
+      "topic": "映射"
+    },
+    "goal": "追踪映射从零值到首次写入的条件",
+    "explanation": "映射变量的零值是 nil。它可以回答查询，也能报告长度，但还没有可插入的映射。用 make 或映射字面量创建后才能写入。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "一张尚未初始化的整数映射，先查甲，再试写甲为 2。",
+      "result": "查到零且存在标志为假。直接写入会触发 panic，初始化后写入才会得到长度 1。"
+    },
+    "misconception": "长度同为零的 nil 映射和已建空映射，写入能力不同。",
+    "activity": {
+      "kind": "explain",
+      "task": "nil 映射可否直接插入",
+      "answer": "读取零值可行，写前要初始化",
+      "reveal": "afterAttempt",
+      "id": "go-ms-4-3-1.read"
+    },
+    "hints": [
+      "先分开查和写两个动作。",
+      "标出建立可写映射的那一步。",
+      "查到零且存在标志为假。直接写入会触发 panic，初始化后写入才会得到长度 1。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.3.2",
+    "id": "go-ms-4-3-2",
+    "sourceId": "ms-cn-2013/4.3.2",
+    "parent": "go-ms-4-3",
+    "title": "映射查询",
+    "mode": "阅读自检",
+    "order": 53,
+    "prerequisite": {
+      "lesson": "go-ms-4-3-1",
+      "topic": "创建和填充映射"
+    },
+    "goal": "为缺考和真实零分设计不同标记",
+    "explanation": "读取映射时可以再接收一个布尔值。它只说明这个键是否存在，与该键保存的内容无关，适合记录零分和缺考。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "成绩表只录入小林 0 分，小周还没有记录。分别查询两人。",
+      "result": "小林得到 0、true，小周得到 0、false。只有一条有效成绩。"
+    },
+    "misconception": "把零分归入缺考会抬高平均分。",
+    "activity": {
+      "kind": "explain",
+      "task": "查到 0 等于键不存在吗",
+      "answer": "展示已存零与缺键，第二返回值不同",
+      "reveal": "afterAttempt",
+      "id": "go-ms-4-3-2.read"
+    },
+    "hints": [
+      "先看键列表中有谁。",
+      "再将存在标志和得分并排写下。",
+      "小林得到 0、true，小周得到 0、false。只有一条有效成绩。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.3.3",
+    "id": "go-ms-4-3-3",
+    "sourceId": "ms-cn-2013/4.3.3",
+    "parent": "go-ms-4-3",
+    "title": "修改映射",
+    "mode": "阅读自检",
+    "order": 54,
+    "prerequisite": {
+      "lesson": "go-ms-4-3-2",
+      "topic": "映射查询"
+    },
+    "goal": "预测连续覆盖和删除后的键数量",
+    "explanation": "修改已有键会替换内容。删除操作只移走存在的键，重复删除同一个键不会影响其余项。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "初表有甲、乙。先覆盖乙，再删除丙，最后连续两次删除甲。",
+      "result": "每一步的长度为 2、2、1、1，最终只剩乙的新值。"
+    },
+    "misconception": "每遇到一次删除就手工减一会把计数降成负值。",
+    "activity": {
+      "kind": "explain",
+      "task": "删除不存在的键会让大小减一吗",
+      "answer": "删除无效果，覆盖已有键也不增加数量",
+      "reveal": "afterAttempt",
+      "id": "go-ms-4-3-3.read"
+    },
+    "hints": [
+      "按操作顺序写出每次的键集合。",
+      "只有集合真的少了成员才调整数量。",
+      "每一步的长度为 2、2、1、1，最终只剩乙的新值。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.3.4",
+    "id": "go-ms-4-3-4",
+    "sourceId": "ms-cn-2013/4.3.4",
+    "parent": "go-ms-4-3",
+    "title": "键序遍历映射",
+    "mode": "阅读自检",
+    "order": 55,
+    "prerequisite": {
+      "lesson": "go-ms-4-3-2",
+      "topic": "映射查询"
+    },
+    "goal": "构造跨次稳定的报表顺序",
+    "explanation": "映射没有规定遍历顺序。要生成可比较的报表，先把键收到切片里，按所需次序排序，再依次用键查值。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "三次插入的键是 c、a、b。老师要求每次都按字母序看。",
+      "result": "取键排序后稳定得到 a、b、c。直接 range 即便某次也如此，下次仍没有保证。"
+    },
+    "misconception": "一次观察到的顺序不能变成程序约定。",
+    "activity": {
+      "kind": "explain",
+      "task": "两次 range 会保证同一键序吗",
+      "answer": "没有保证，收集并排序键再查值",
+      "reveal": "afterAttempt",
+      "id": "go-ms-4-3-4.read"
+    },
+    "hints": [
+      "把查表和排序各写一行。",
+      "检查输出循环遍历的是排序后的键还是原映射。",
+      "取键排序后稳定得到 a、b、c。直接 range 即便某次也如此，下次仍没有保证。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.3.5",
+    "id": "go-ms-4-3-5",
+    "sourceId": "ms-cn-2013/4.3.5",
+    "parent": "go-ms-4-3",
+    "title": "映射反转",
+    "mode": "阅读自检",
+    "order": 56,
+    "prerequisite": {
+      "lesson": "go-ms-4-3-2",
+      "topic": "映射查询"
+    },
+    "goal": "在反向查找中保留同一组的全部成员",
+    "explanation": "反向索引把原值变为检索入口。如果多个键共享一个值，新的入口就需要容纳一组键，每遇到一项就追加一次。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "小江和小陈都在蓝队，小马在红队。按队名查人。",
+      "result": "蓝队应找回两人，红队一人，成员总数仍为 3。"
+    },
+    "misconception": "反转成队名到单个姓名的表，会丢掉蓝队的一人。",
+    "activity": {
+      "kind": "explain",
+      "task": "两个键同值时直接反转能保留两条吗",
+      "answer": "后写覆盖，需要值到键集合",
+      "reveal": "afterAttempt",
+      "id": "go-ms-4-3-5.read"
+    },
+    "hints": [
+      "先数不同的队名。",
+      "再核对每队人数相加是否回到原表长度。",
+      "蓝队应找回两人，红队一人，成员总数仍为 3。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.4",
+    "id": "go-ms-4-4",
+    "sourceId": "ms-cn-2013/4.4",
+    "parent": "go-ms-4",
+    "title": "例子",
+    "mode": "讲解",
+    "order": 57,
+    "prerequisite": {
+      "lesson": "go-ms-4-3",
+      "topic": "映射"
+    },
+    "goal": "对比分隔符推断与词频统计各自的中间表示",
+    "explanation": "猜分隔符要保留行边界，观察每行能拆出几列。统计词频则要识别同一个词，跨行累积次数。过早丢掉行号会让第一种任务失去证据。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "第一行 a,b，第二行 a,c。分别做列数分析和词频统计。",
+      "result": "两行都是两列，逗号是候选分隔符。去掉标点后 a 出现两次，b 和 c 各一次。"
+    },
+    "misconception": "先合并成一行，便无法检查两行是否对齐。",
+    "activity": {
+      "kind": "observe",
+      "task": "第一行 a,b，第二行 a,c。分别做列数分析和词频统计。",
+      "answer": "两行都是两列，逗号是候选分隔符。去掉标点后 a 出现两次，b 和 c 各一次。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "标出哪些信息允许跨行合并。",
+      "为两种任务分别设计中间表格的列名。",
+      "两行都是两列，逗号是候选分隔符。去掉标点后 a 出现两次，b 和 c 各一次。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.4.1",
+    "id": "go-ms-4-4-1",
+    "sourceId": "ms-cn-2013/4.4.1",
+    "parent": "go-ms-4-4",
+    "title": "猜测分隔符",
+    "mode": "阅读自检",
+    "order": 58,
+    "prerequisite": {
+      "lesson": "go-ms-4-4",
+      "topic": "例子"
+    },
+    "goal": "从多行样本检验候选分隔符是否可靠",
+    "explanation": "分隔符应当在多条记录中稳定地产生合理列数。引号内部出现的标点可能属于字段内容，统计前要按格式规则辨认引号范围。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "实际用竖线分列，两行商品名分别是“笔,蓝,细”和“纸”，每行后面再接一列价格。",
+      "result": "逗号计数分别是 2 和 0，竖线在两行都只有一次。两列解释更稳定。"
+    },
+    "misconception": "只看第一行会把商品名中的逗号选为分隔符。",
+    "activity": {
+      "kind": "explain",
+      "task": "只看一行中出现最多的符号能确定分隔符吗",
+      "answer": "字段内标点会误导，跨行比较列数与引号",
+      "reveal": "afterAttempt",
+      "id": "go-ms-4-4-1.read"
+    },
+    "hints": [
+      "每个候选符号单独列出跨行计数。",
+      "检查分开后的价格列是否都能解释。",
+      "逗号计数分别是 2 和 0，竖线在两行都只有一次。两列解释更稳定。"
+    ],
+    "originItems": [
+      {
+        "id": "4.4.1-E1",
+        "label": "guess_separator · 分隔符分析",
+        "pdf": 152,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.4.2",
+    "id": "go-ms-4-4-2",
+    "sourceId": "ms-cn-2013/4.4.2",
+    "parent": "go-ms-4-4",
+    "title": "词频统计",
+    "mode": "阅读自检",
+    "order": 59,
+    "prerequisite": {
+      "lesson": "go-ms-4-4",
+      "topic": "例子"
+    },
+    "goal": "为词频相同的项制定稳定次序",
+    "explanation": "先约定大小写、标点和词边界，再把每个词的计数加一。按频次报告时，把频次相同的词分到一组，组内再按字母序整理。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "输入 Blue red blue tea，忽略大小写，按次数从高到低排列。",
+      "result": "blue 为 2，red 和 tea 各为 1。同频组中 red 在 tea 前面。"
+    },
+    "misconception": "只比较次数无法保证同频项在不同报告里顺序一致。",
+    "activity": {
+      "kind": "explain",
+      "task": "同频词若要按字母序展示需补什么",
+      "answer": "按频率分组，再组内排序",
+      "reveal": "afterAttempt",
+      "id": "go-ms-4-4-2.read"
+    },
+    "hints": [
+      "先把 Blue 和 blue 合到同一键。",
+      "次数相等时让单词本身决定次序。",
+      "blue 为 2，red 和 tea 各为 1。同频组中 red 在 tea 前面。"
+    ],
+    "originItems": [
+      {
+        "id": "4.4.2-E1",
+        "label": "wordfrequency · 单词及频率",
+        "pdf": 154,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  },
+  {
+    "key": "4.5",
+    "id": "go-ms-4-5",
+    "sourceId": "ms-cn-2013/4.5",
+    "parent": "go-ms-4",
+    "title": "练习",
+    "mode": "阅读自检",
+    "order": 60,
+    "prerequisite": {
+      "lesson": "go-ms-4-4",
+      "topic": "例子"
+    },
+    "goal": "检查去重、重排和配置转写各自丢失的信息",
+    "explanation": "去重需要记住见过的数，还想保留首次顺序就另存结果序列。展平会丢行边界，重新排版要注明列宽和原长度。读 INI 时把节名和键名分成两层，打印时两层分别排序。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "将 [2,2,1] 和 [4,3,0] 按行展开，稳定去重后排成每行三格。另设两个节各有同名键。",
+      "result": "去重后为 2、1、4、3、0。第二行是 3、0 和一个补位，原长度 5 能区分末尾两个零。同名键由各自节名定位。"
+    },
+    "misconception": "展平后仅凭新列宽不能反推原来每行多长，单层键表也会覆盖跨节设置。",
+    "activity": {
+      "kind": "explain",
+      "task": "宽 3 展平再重排 5 项，最后一格能还原吗",
+      "answer": "须约定填充及原长度，否则无法区分末尾原零和补零",
+      "reveal": "afterAttempt",
+      "id": "go-ms-4-5.read"
+    },
+    "hints": [
+      "先标记每个数字第一次出现的位置。",
+      "重排前记下真实长度，打印 INI 前先排节，再排节内的键。",
+      "去重后为 2、1、4、3、0。第二行是 3、0 和一个补位，原长度 5 能区分末尾两个零。同名键由各自节名定位。"
+    ],
+    "originItems": [
+      {
+        "id": "4.5-Q1",
+        "label": "整数切片去重",
+        "pdf": 159,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "4.5-Q2",
+        "label": "二维切片展平",
+        "pdf": 159,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "4.5-Q3",
+        "label": "指定列宽重排",
+        "pdf": 160,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "4.5-Q4",
+        "label": "INI 解析为嵌套映射",
+        "pdf": 160,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "4.5-Q5",
+        "label": "有序打印 INI",
+        "pdf": 161,
+        "kind": "bookExercise",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节按表格或窗口推演，映射和排序库只供阅读。"
+  }
+]

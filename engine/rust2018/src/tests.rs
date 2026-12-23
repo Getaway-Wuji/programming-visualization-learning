@@ -339,6 +339,10 @@ fn judge_output_and_result_accounting_are_shared_across_cases() {
     req["profile"] = profile["id"].clone();
     req["reviewCase"] = json!(1);
     let response = run(req.clone());
+    // The same judge budget must now also cover the small positive check.
+    let paired = run(request(source, "2\n"));
+    expected_bytes += paired["usage"]["resultBytes"].as_u64().unwrap();
+    expected_steps += paired["usage"]["steps"].as_u64().unwrap();
     assert_eq!(response["usage"]["resultBytes"], expected_bytes);
     assert_eq!(response["usage"]["steps"], expected_steps);
     let mut budget = Meter::with_limits(Limits {
@@ -357,6 +361,52 @@ fn judge_output_and_result_accounting_are_shared_across_cases() {
     assert_eq!(response["judgement"]["cases"].as_array().unwrap().len(), 2);
     assert_eq!(response["usage"]["outputBytes"], 7);
     assert_eq!(trace_output(&response), "");
+    let mut four_only = Meter::with_limits(Limits {
+        output_bytes: 28,
+        ..Limits::default()
+    });
+    four_only.set_clock(1000, Box::new(|| 0));
+    assert_eq!(
+        execute(
+            &serde_json::to_vec(&req).unwrap(),
+            &"a".repeat(64),
+            &mut four_only
+        ),
+        Err("E_OUTPUT_LIMIT")
+    );
+}
+
+#[test]
+fn paired_inputs_reject_hardcoded_format_and_off_by_one_sign() {
+    let profiles: Vec<Value> = serde_json::from_str(include_str!(
+        "../../../shared/contracts/rust2018-profiles-1.0.0.json"
+    ))
+    .unwrap();
+    for (index, original, wrong, equivalent) in [
+        (
+            0,
+            r#"println!("Rust {}", n);"#,
+            r#"let k=if n==0 {0} else {if n==1 {1} else {if n==4 {4} else {9}}};println!("Rust {}",k);"#,
+            r#"let shown=n;println!("Rust {}",shown);"#,
+        ),
+        (2, "n > 0", "n > 1", "n >= 1"),
+    ] {
+        let profile = &profiles[index];
+        let source = profile["source"].as_str().unwrap();
+        assert!(source.contains(original));
+        for (replacement, expected) in [(wrong, false), (equivalent, true)] {
+            let mut req = request(&source.replace(original, replacement), "");
+            req.as_object_mut().unwrap().remove("input");
+            req["operation"] = json!("judge");
+            req["profile"] = profile["id"].clone();
+            req["reviewCase"] = json!(2);
+            let response = run(req);
+            assert_eq!(response["status"], "completed");
+            assert_eq!(response["judgement"]["passed"], expected);
+            assert_eq!(response["judgement"]["cases"][2]["passed"], expected);
+            assert_eq!(trace_output(&response), profile["cases"][2]["expected"]);
+        }
+    }
 }
 
 #[test]

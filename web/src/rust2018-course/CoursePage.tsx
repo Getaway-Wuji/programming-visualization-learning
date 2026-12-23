@@ -1,14 +1,13 @@
-import { useMemo, useState } from 'react';
+import { StudioLinks } from '../short-course/Studio';
+import { readingPosition } from '../learning/languages';
+import { BookCatalog } from '../course-ui/BookCatalog';
 import { Link, useParams } from 'react-router';
 import {
   CourseNav,
   CourseReturn,
   CourseLoadState,
-  CourseSearch,
-  CourseMode,
   CourseProgress,
   CourseNext,
-  CourseOpenLink,
 } from '../course-ui/CourseUi';
 import { useCardExpansion } from '../course-ui/card-expansion';
 import { ReadingEnd } from '../c6-learning/ReadingEnd';
@@ -17,12 +16,7 @@ import { bookTeachingBody } from '../content/book-teaching';
 import { useLearning } from '../learning/react';
 import { useJavaResource } from '../java/use-resource';
 import { isRustProgress, rustExercises } from './identities';
-import {
-  loadRustLesson,
-  loadRustManifest,
-  type RustCatalogEntry,
-  type RustManifest,
-} from './repository';
+import { loadRustLesson, loadRustManifest } from './repository';
 import '../python3/python.css';
 import './rust.css';
 
@@ -58,136 +52,57 @@ export function RustText({ text }: { text: string }) {
   );
 }
 
-const runnableLessons = new Set(Object.values(rustExercises).map((profile) => profile.lesson));
-
-function BookCatalog({ index }: { index: RustManifest }) {
-  const { state } = useLearning();
-  const completed = new Set(
-    state.snapshot?.progress
-      .filter((row) => row.eventType === 'lesson.completed' && isRustProgress(row))
-      .map((row) => row.subjectRef.id),
-  );
-  const [query, setQuery] = useState('');
-  const term = query.trim().toLowerCase();
-  const byParent = useMemo(() => {
-    const map = new Map<string | null, RustCatalogEntry[]>();
-    for (const node of index.catalog) {
-      const siblings = map.get(node.parent) ?? [];
-      siblings.push(node);
-      map.set(node.parent, siblings);
-    }
-    return map;
-  }, [index]);
-  const rows = (parent: string | null) => (
-    <ul className="rust-tree">
-      {byParent.get(parent)?.map((node) => (
-        <li key={node.id} data-card-expansion-source={node.leaf || undefined}>
-          {node.leaf ? (
-            <>
-              <CourseOpenLink to={lessonPath(node.id)}>{node.title}</CourseOpenLink>
-              <CourseMode
-                runnable={runnableLessons.has(node.id)}
-                practice={runnableLessons.has(node.id)}
-                completed={completed.has(node.id)}
-              />
-            </>
-          ) : (
-            <details open={node.depth === 1 && node.order === 1 ? true : undefined}>
-              <summary>{node.title}</summary>
-              <CourseOpenLink className="rust-guide" to={lessonPath(node.id)}>
-                阅读导读
-              </CourseOpenLink>
-              {rows(node.id)}
-            </details>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-  const matches = term ? index.catalog.filter((row) => row.title.toLowerCase().includes(term)) : [];
-  return (
-    <section className="rust-sheet course-catalog-panel" aria-label="教材目录">
-      <h2>教材目录</h2>
-      <CourseSearch query={query} change={setQuery} />
-      {term ? (
-        matches.length ? (
-          <ul className="rust-tree">
-            {matches.map((row) => (
-              <li key={row.id} data-card-expansion-source>
-                <CourseOpenLink to={lessonPath(row.id)}>{row.title}</CourseOpenLink>
-                {row.leaf && (
-                  <CourseMode
-                    runnable={runnableLessons.has(row.id)}
-                    practice={runnableLessons.has(row.id)}
-                    completed={completed.has(row.id)}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p role="status">没有匹配的小节。</p>
-        )
-      ) : (
-        rows(null)
-      )}
-    </section>
-  );
-}
-
 function Catalog() {
   const { state } = useLearning();
   const resource = useJavaResource(null, loadIndex);
-  const count =
-    state.snapshot?.progress.filter(
-      (row) => row.eventType === 'lesson.completed' && isRustProgress(row),
-    ).length ?? 0;
-  const index = resource.value;
+  const progress = state.snapshot?.progress.filter(isRustProgress) ?? [];
   const completed = new Set(
-    state.snapshot?.progress
-      .filter((row) => row.eventType === 'lesson.completed' && isRustProgress(row))
-      .map((row) => row.subjectRef.id),
+    progress.filter((row) => row.eventType === 'lesson.completed').map((row) => row.subjectRef.id),
   );
-  const next = index?.catalog.find((node) => node.leaf && !completed.has(node.id));
-  const first = index?.catalog.find((node) => node.leaf);
+  const index = resource.value;
+  const leaves = index?.catalog.filter((node) => node.leaf) ?? [];
+  const { next, firstUnread, started } = readingPosition(
+    leaves,
+    (node) => node.id,
+    completed,
+    progress,
+  );
+  const target = next ?? leaves[0];
   return (
     <>
-      <header className="rust-title">
+      <header className="course-header">
         <div>
           <h1 tabIndex={-1}>Rust 课程</h1>
         </div>
-        <Link className="button" to="/rust/workbench">
+        <Link className="button button-secondary" to="/rust/workbench">
           打开工作台
         </Link>
       </header>
       {index ? (
         <>
           <CourseProgress
-            count={state.snapshot ? count : undefined}
+            count={state.snapshot ? completed.size : undefined}
             total={index.counts.leaves}
             label="Rust 阅读进度"
           />
-          {(next ?? first) && (
+          {target && (
             <CourseNext
-              title={(next ?? first!).title}
-              to={lessonPath((next ?? first)!.id)}
-              started={completed.size > 0}
+              title={target.title}
+              to={lessonPath(target.id)}
+              started={started}
+              fillFrom={
+                firstUnread && firstUnread !== next ? lessonPath(firstUnread.id) : undefined
+              }
               complete={!next}
             />
           )}
-          <div className="rust-catalog-grid">
-            <BookCatalog index={index} />
-            <section className="rust-sheet course-catalog-panel" aria-label="Rust 课程练习">
-              <h2>课程练习</h2>
-              <ul className="rust-tree">
-                {Object.entries(rustExercises).map(([id, profile]) => (
-                  <li key={id}>
-                    <Link to={'/rust/practice/' + id}>{profile.title}</Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
+          <StudioLinks language="rust" />
+          <BookCatalog
+            language="rust"
+            catalog={index.catalog}
+            exercises={rustExercises}
+            completed={completed}
+          />
         </>
       ) : (
         <RustLoadState failed={resource.failed} retry={resource.retry} />

@@ -562,3 +562,36 @@ fn duplicate_alias_resolution_is_consistent_in_group_and_having() {
         assert_eq!(terminal(&out)["session"], session);
     }
 }
+
+#[test]
+fn exact_threshold_and_actual_rollback_values_affect_the_grade() {
+    let bank = profiles();
+    for (at, before, wrong) in [
+        (0, "+ 5", "+ 1"),
+        (0, ">= 70", "> 70"),
+        (3, ">= 70", "> 70"),
+        (6, ">= 70", "> 70"),
+        (6, "dept_id = 1 AND score >= 70", "id IN (1,6)"),
+    ] {
+        let p = &bank["profiles"][at];
+        let reference = p["referenceSource"].as_str().unwrap();
+        assert!(reference.contains(before));
+        for (sql, valid) in [
+            (reference.replace(">= 70", "> 69"), true),
+            (reference.replace(before, wrong), false),
+        ] {
+            let q = json!({"version":"1.0.0","language":"mysql","dialect":"8.0",
+                "operation":"judge","runId":"edge","sourceRevision":"r1","source":sql,
+                "profile":p["id"],"reviewCase":0});
+            let response = run(&q).unwrap();
+            assert_eq!(response["status"], "completed");
+            assert_eq!(response["judgement"]["passed"], valid, "{sql}");
+            assert_eq!(response["judgement"]["cases"][0]["passed"], valid, "{sql}");
+            assert_eq!(response["judgement"]["cases"].as_array().unwrap().len(), 4);
+            if valid || wrong != "+ 1" {
+                assert_eq!(response["boundary"]["terminal"]["status"], "completed");
+            }
+            terminal(&response);
+        }
+    }
+}

@@ -1,0 +1,713 @@
+[
+  {
+    "id": "kotlin-lesson-293",
+    "order": 293,
+    "parent": null,
+    "chapter": 18,
+    "kind": "explain",
+    "title": "第 18 章　异常处理",
+    "original": "第 18 章　异常处理",
+    "translation": null,
+    "number": "18",
+    "navigation": "18",
+    "aliases": [
+      "异常处理",
+      "第18章异常处理"
+    ],
+    "page": 333,
+    "source": "kt-src-293",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-294",
+      "kotlin-lesson-295",
+      "kotlin-lesson-298",
+      "kotlin-lesson-303",
+      "kotlin-lesson-306",
+      "kotlin-lesson-307"
+    ],
+    "goal": "分开处理缺失和异常",
+    "prerequisites": [
+      "kotlin-lesson-292"
+    ],
+    "explanation": "异常把控制从出错处转移到合适的处理器。要区分正常返回的缺失值和中断流程的异常。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "整数解析失败若被捕获，可在提示后继续处理下一行。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "同样面对 \"x\"，toIntOrNull 和 toInt 会怎样？",
+      "kind": "课堂讨论",
+      "hints": [
+        "异常把控制从出错处转移到合适的处理器。",
+        "整数解析失败若被捕获，可在提示后继续处理下一行。"
+      ],
+      "answer": "前者返回 null，后者抛数字格式异常。后续路径因此不同。",
+      "pitfall": "后续路径因此不同。"
+    },
+    "limit": "不执行异常捕获和资源操作。",
+    "transfer": {
+      "prompt": "打开文件后解析首行，数字错由内层捕获，读写错由外层捕获，如何安排收尾？",
+      "criteria": "成功则解析后关闭。格式错可在内层给提示再关闭。读取失败时先退出资源块执行关闭，之后由外层处理读写异常。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-294",
+        "focus": "定位中断后的剩余输出"
+      },
+      {
+        "target": "kotlin-lesson-295",
+        "focus": "调整异常匹配顺序"
+      },
+      {
+        "target": "kotlin-lesson-298",
+        "focus": "缩小重试范围"
+      },
+      {
+        "target": "kotlin-lesson-303",
+        "focus": "设计部分打开时的清理"
+      },
+      {
+        "target": "kotlin-lesson-306",
+        "focus": "在无效参数处停止写入"
+      },
+      {
+        "target": "kotlin-lesson-307",
+        "focus": "清点各路径关闭次数"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-294",
+    "order": 294,
+    "parent": "kotlin-lesson-293",
+    "chapter": 18,
+    "kind": "read-check",
+    "title": "18.1　从一个问题开始",
+    "original": "18.1　从一个问题开始",
+    "translation": null,
+    "number": "18.1",
+    "navigation": "18.1",
+    "aliases": [
+      "从一个问题开始",
+      "18.1从一个问题开始"
+    ],
+    "page": 334,
+    "source": "kt-src-294",
+    "printParent": "kt-src-293",
+    "children": [],
+    "goal": "定位中断后的剩余输出",
+    "prerequisites": [
+      "kotlin-lesson-293"
+    ],
+    "explanation": "先找第一条不能正常完成的表达式，再判断哪些动作已经发生。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "输入 0 作为除数，求商失败，依赖商的输出不会发生。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-294.check",
+      "prompt": "先打印 A，再做整数除零，最后打印 B，未捕获时看到哪些字母？",
+      "kind": "解释判断",
+      "hints": [
+        "先找第一条不能正常完成的表达式，再判断哪些动作已经发生。",
+        "输入 0 作为除数，求商失败，依赖商的输出不会发生。"
+      ],
+      "answer": "只看到 A。出错不会撤掉先前输出，也不会自动执行 B。",
+      "pitfall": "出错不会撤掉先前输出，也不会自动执行 B。"
+    },
+    "limit": "不执行异常捕获和资源操作。"
+  },
+  {
+    "id": "kotlin-lesson-295",
+    "order": 295,
+    "parent": "kotlin-lesson-293",
+    "chapter": 18,
+    "kind": "explain",
+    "title": "18.2　异常类继承层次",
+    "original": "18.2　异常类继承层次",
+    "translation": null,
+    "number": "18.2",
+    "navigation": "18.2",
+    "aliases": [
+      "异常类继承层次",
+      "18.2异常类继承层次"
+    ],
+    "page": 335,
+    "source": "kt-src-295",
+    "printParent": "kt-src-293",
+    "children": [
+      "kotlin-lesson-296",
+      "kotlin-lesson-297"
+    ],
+    "goal": "调整异常匹配顺序",
+    "prerequisites": [
+      "kotlin-lesson-293",
+      "kotlin-lesson-294"
+    ],
+    "explanation": "异常有类型层次，捕获父类型时也能接住对应的子类型。匹配按书写顺序尝试。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "越界异常属于运行时异常，可以交给其父类型的处理器。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "数字格式异常先遇到 Exception，后面的专门处理还会执行吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "异常有类型层次，捕获父类型时也能接住对应的子类型。",
+        "越界异常属于运行时异常，可以交给其父类型的处理器。"
+      ],
+      "answer": "不会。宽泛分支先接走了异常，专门分支应放前面。",
+      "pitfall": "宽泛分支先接走了异常，专门分支应放前面。"
+    },
+    "limit": "不执行异常捕获和资源操作。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-296",
+        "focus": "保留异常原因链"
+      },
+      {
+        "target": "kotlin-lesson-297",
+        "focus": "区分应用错误与环境故障"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-296",
+    "order": 296,
+    "parent": "kotlin-lesson-295",
+    "chapter": 18,
+    "kind": "read-check",
+    "title": "18.2.1　Throwable类",
+    "original": "18.2.1　Throwable类",
+    "translation": null,
+    "number": "18.2.1",
+    "navigation": "18.2.1",
+    "aliases": [
+      "Throwable类",
+      "18.2.1Throwable类"
+    ],
+    "page": 335,
+    "source": "kt-src-296",
+    "printParent": "kt-src-295",
+    "children": [],
+    "goal": "保留异常原因链",
+    "prerequisites": [
+      "kotlin-lesson-295"
+    ],
+    "explanation": "Throwable 是可抛出对象的共同基类，消息和原因链分别提供描述和底层线索。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一条导入异常的原因链可追到原始的数字格式错误。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-296.check",
+      "prompt": "把读入失败包装成“导入失败”时只保留新消息，会少什么？",
+      "kind": "解释判断",
+      "hints": [
+        "Throwable 是可抛出对象的共同基类，消息和原因链分别提供描述和底层线索。",
+        "一条导入异常的原因链可追到原始的数字格式错误。"
+      ],
+      "answer": "可能丢掉原始异常及其位置。保留 cause 才便于追查。",
+      "pitfall": "保留 cause 才便于追查。"
+    },
+    "limit": "不执行异常捕获和资源操作。"
+  },
+  {
+    "id": "kotlin-lesson-297",
+    "order": 297,
+    "parent": "kotlin-lesson-295",
+    "chapter": 18,
+    "kind": "read-check",
+    "title": "18.2.2　Error和Exception",
+    "original": "18.2.2　Error和Exception",
+    "translation": null,
+    "number": "18.2.2",
+    "navigation": "18.2.2",
+    "aliases": [
+      "Error和Exception",
+      "18.2.2Error和Exception"
+    ],
+    "page": 336,
+    "source": "kt-src-297",
+    "printParent": "kt-src-295",
+    "children": [],
+    "goal": "区分应用错误与环境故障",
+    "prerequisites": [
+      "kotlin-lesson-295",
+      "kotlin-lesson-296"
+    ],
+    "explanation": "Error 多指运行环境的严重问题，Exception 常用于应用可处理的异常。恢复策略不能一概而论。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "用户填入“六”触发格式异常，可以引导改成 6。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-297.check",
+      "prompt": "数字输错与虚拟机内存耗尽，都适合提示重新填数字吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Error 多指运行环境的严重问题，Exception 常用于应用可处理的异常。",
+        "用户填入“六”触发格式异常，可以引导改成 6。"
+      ],
+      "answer": "前者可以请用户修正，后者靠改输入框通常不能恢复。要先识别错误层次。",
+      "pitfall": "要先识别错误层次。"
+    },
+    "limit": "不执行异常捕获和资源操作。"
+  },
+  {
+    "id": "kotlin-lesson-298",
+    "order": 298,
+    "parent": "kotlin-lesson-293",
+    "chapter": 18,
+    "kind": "explain",
+    "title": "18.3　捕获异常",
+    "original": "18.3　捕获异常",
+    "translation": null,
+    "number": "18.3",
+    "navigation": "18.3",
+    "aliases": [
+      "捕获异常",
+      "18.3捕获异常"
+    ],
+    "page": 338,
+    "source": "kt-src-298",
+    "printParent": "kt-src-293",
+    "children": [
+      "kotlin-lesson-299",
+      "kotlin-lesson-300",
+      "kotlin-lesson-301",
+      "kotlin-lesson-302"
+    ],
+    "goal": "缩小重试范围",
+    "prerequisites": [
+      "kotlin-lesson-293",
+      "kotlin-lesson-297"
+    ],
+    "explanation": "捕获范围越靠近可恢复的操作，越容易确定需要的补救。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "第二行无法解析时单独标记该行，第一行的合法结果仍可保留。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "读取成功、转数失败，重试时一定要重新打开文件吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "捕获范围越靠近可恢复的操作，越容易确定需要的补救。",
+        "第二行无法解析时单独标记该行，第一行的合法结果仍可保留。"
+      ],
+      "answer": "不一定。保留原始行就能单独校验，别把格式错误归到文件打开失败。",
+      "pitfall": "保留原始行就能单独校验，别把格式错误归到文件打开失败。"
+    },
+    "limit": "不执行异常捕获和资源操作。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-299",
+        "focus": "追踪捕获后的下一句"
+      },
+      {
+        "target": "kotlin-lesson-300",
+        "focus": "避免后备值碰撞"
+      },
+      {
+        "target": "kotlin-lesson-301",
+        "focus": "选择具体异常分支"
+      },
+      {
+        "target": "kotlin-lesson-302",
+        "focus": "追踪异常向外传播"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-299",
+    "order": 299,
+    "parent": "kotlin-lesson-298",
+    "chapter": 18,
+    "kind": "read-check",
+    "title": "18.3.1　try-catch语句",
+    "original": "18.3.1　try-catch语句",
+    "translation": null,
+    "number": "18.3.1",
+    "navigation": "18.3.1",
+    "aliases": [
+      "try-catch语句",
+      "18.3.1try-catch语句"
+    ],
+    "page": 338,
+    "source": "kt-src-299",
+    "printParent": "kt-src-298",
+    "children": [],
+    "goal": "追踪捕获后的下一句",
+    "prerequisites": [
+      "kotlin-lesson-298"
+    ],
+    "explanation": "try 内发生异常会跳过本块余下语句，匹配的 catch 完成后可继续外层流程。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "尝试解析 A 失败，捕获后打印“重新输入”。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-299.check",
+      "prompt": "try 先打 A 再抛错再打 B，catch 打 C，块后打 D，顺序如何？",
+      "kind": "解释判断",
+      "hints": [
+        "try 内发生异常会跳过本块余下语句，匹配的 catch 完成后可继续外层流程。",
+        "尝试解析 A 失败，捕获后打印“重新输入”。"
+      ],
+      "answer": "ACD。捕获完成不会回到原处补打 B。",
+      "pitfall": "捕获完成不会回到原处补打 B。"
+    },
+    "limit": "不执行异常捕获和资源操作。"
+  },
+  {
+    "id": "kotlin-lesson-300",
+    "order": 300,
+    "parent": "kotlin-lesson-298",
+    "chapter": 18,
+    "kind": "read-check",
+    "title": "18.3.2　try-catch表达式",
+    "original": "18.3.2　try-catch表达式",
+    "translation": null,
+    "number": "18.3.2",
+    "navigation": "18.3.2",
+    "aliases": [
+      "try-catch表达式",
+      "18.3.2try-catch表达式"
+    ],
+    "page": 339,
+    "source": "kt-src-300",
+    "printParent": "kt-src-298",
+    "children": [],
+    "goal": "避免后备值碰撞",
+    "prerequisites": [
+      "kotlin-lesson-298",
+      "kotlin-lesson-299"
+    ],
+    "explanation": "try 和 catch 都可以提供表达式结果。失败分支应给出调用者能识别的值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把缺少的价格转换为 null，展示时可显示“尚未定价”。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-300.check",
+      "prompt": "解析非法文本时 catch 返回 -1，若 -1 也是合法温度，有什么问题？",
+      "kind": "解释判断",
+      "hints": [
+        "try 和 catch 都可以提供表达式结果。",
+        "把缺少的价格转换为 null，展示时可显示“尚未定价”。"
+      ],
+      "answer": "无法区分实测低温和失败。可改用可空值或带原因的结果类型。",
+      "pitfall": "可改用可空值或带原因的结果类型。"
+    },
+    "limit": "不执行异常捕获和资源操作。"
+  },
+  {
+    "id": "kotlin-lesson-301",
+    "order": 301,
+    "parent": "kotlin-lesson-298",
+    "chapter": 18,
+    "kind": "read-check",
+    "title": "18.3.3　多catch代码块",
+    "original": "18.3.3　多catch代码块",
+    "translation": null,
+    "number": "18.3.3",
+    "navigation": "18.3.3",
+    "aliases": [
+      "多catch代码块",
+      "18.3.3多catch代码块"
+    ],
+    "page": 339,
+    "source": "kt-src-301",
+    "printParent": "kt-src-298",
+    "children": [],
+    "goal": "选择具体异常分支",
+    "prerequisites": [
+      "kotlin-lesson-298",
+      "kotlin-lesson-300"
+    ],
+    "explanation": "多个 catch 能按异常种类采取不同恢复动作。同一次抛出只执行首个匹配项。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "打开失败先进入文件异常分支，数字解析分支保持未执行。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-301.check",
+      "prompt": "空串转整数与表下标越界分别进入哪个处理器？",
+      "kind": "解释判断",
+      "hints": [
+        "多个 catch 能按异常种类采取不同恢复动作。",
+        "打开失败先进入文件异常分支，数字解析分支保持未执行。"
+      ],
+      "answer": "前者进入数字格式处理，后者进入越界处理。二者不能都解释成输入缺行。",
+      "pitfall": "二者不能都解释成输入缺行。"
+    },
+    "limit": "不执行异常捕获和资源操作。"
+  },
+  {
+    "id": "kotlin-lesson-302",
+    "order": 302,
+    "parent": "kotlin-lesson-298",
+    "chapter": 18,
+    "kind": "read-check",
+    "title": "18.3.4　try-catch语句嵌套",
+    "original": "18.3.4　try-catch语句嵌套",
+    "translation": null,
+    "number": "18.3.4",
+    "navigation": "18.3.4",
+    "aliases": [
+      "try-catch语句嵌套",
+      "18.3.4try-catch语句嵌套"
+    ],
+    "page": 341,
+    "source": "kt-src-302",
+    "printParent": "kt-src-298",
+    "children": [],
+    "goal": "追踪异常向外传播",
+    "prerequisites": [
+      "kotlin-lesson-298",
+      "kotlin-lesson-301"
+    ],
+    "explanation": "内层找不到匹配的处理器时，异常沿调用路径向外传播。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "内层接住格式错误并完成补救，外层没有收到重新抛出的异常。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-302.check",
+      "prompt": "内层只捕获读写异常，实际抛出数字格式异常，外层捕获 Exception，谁处理？",
+      "kind": "解释判断",
+      "hints": [
+        "内层找不到匹配的处理器时，异常沿调用路径向外传播。",
+        "内层接住格式错误并完成补救，外层没有收到重新抛出的异常。"
+      ],
+      "answer": "外层。内层处理器类型不匹配，嵌套本身不会吞掉异常。",
+      "pitfall": "内层处理器类型不匹配，嵌套本身不会吞掉异常。"
+    },
+    "limit": "不执行异常捕获和资源操作。"
+  },
+  {
+    "id": "kotlin-lesson-303",
+    "order": 303,
+    "parent": "kotlin-lesson-293",
+    "chapter": 18,
+    "kind": "explain",
+    "title": "18.4　释放资源",
+    "original": "18.4　释放资源",
+    "translation": null,
+    "number": "18.4",
+    "navigation": "18.4",
+    "aliases": [
+      "释放资源",
+      "18.4释放资源"
+    ],
+    "page": 342,
+    "source": "kt-src-303",
+    "printParent": "kt-src-293",
+    "children": [
+      "kotlin-lesson-304",
+      "kotlin-lesson-305"
+    ],
+    "goal": "设计部分打开时的清理",
+    "prerequisites": [
+      "kotlin-lesson-293",
+      "kotlin-lesson-302"
+    ],
+    "explanation": "文件句柄等资源有明确的使用期。结束业务计算后还要安排归还，尤其是提前返回的路径。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先打开输入再打开输出，复制结束后两者都应关闭。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "打开两个流，第二个打开失败，第一个会因局部变量离开作用域立即关闭吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "文件句柄等资源有明确的使用期。",
+        "先打开输入再打开输出，复制结束后两者都应关闭。"
+      ],
+      "answer": "没有这种保证。先为第一个建立关闭路径，再申请第二个。",
+      "pitfall": "先为第一个建立关闭路径，再申请第二个。"
+    },
+    "limit": "不执行异常捕获和资源操作。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-304",
+        "focus": "确认提前返回的收尾"
+      },
+      {
+        "target": "kotlin-lesson-305",
+        "focus": "确保读取发生在关闭前"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-304",
+    "order": 304,
+    "parent": "kotlin-lesson-303",
+    "chapter": 18,
+    "kind": "read-check",
+    "title": "18.4.1　finally代码块",
+    "original": "18.4.1　finally代码块",
+    "translation": null,
+    "number": "18.4.1",
+    "navigation": "18.4.1",
+    "aliases": [
+      "finally代码块",
+      "18.4.1finally代码块"
+    ],
+    "page": 342,
+    "source": "kt-src-304",
+    "printParent": "kt-src-303",
+    "children": [],
+    "goal": "确认提前返回的收尾",
+    "prerequisites": [
+      "kotlin-lesson-303"
+    ],
+    "explanation": "finally 用来放正常结束和异常退出都要执行的收尾动作。不要让收尾逻辑覆盖原来的返回。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "打开记录后解析出错，收尾仍可打印“已关闭”。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-304.check",
+      "prompt": "try 中提前 return，finally 只打印“清理”，还能看到它吗？",
+      "kind": "解释判断",
+      "hints": [
+        "finally 用来放正常结束和异常退出都要执行的收尾动作。",
+        "打开记录后解析出错，收尾仍可打印“已关闭”。"
+      ],
+      "answer": "正常离开时会先执行清理，再把结果交给调用者。",
+      "pitfall": "正常离开时会先执行清理，再把结果交给调用者。"
+    },
+    "limit": "不执行异常捕获和资源操作。"
+  },
+  {
+    "id": "kotlin-lesson-305",
+    "order": 305,
+    "parent": "kotlin-lesson-303",
+    "chapter": 18,
+    "kind": "read-check",
+    "title": "18.4.2　自动资源管理",
+    "original": "18.4.2　自动资源管理",
+    "translation": null,
+    "number": "18.4.2",
+    "navigation": "18.4.2",
+    "aliases": [
+      "自动资源管理",
+      "18.4.2自动资源管理"
+    ],
+    "page": 344,
+    "source": "kt-src-305",
+    "printParent": "kt-src-303",
+    "children": [],
+    "goal": "确保读取发生在关闭前",
+    "prerequisites": [
+      "kotlin-lesson-303",
+      "kotlin-lesson-304"
+    ],
+    "explanation": "use 把可关闭资源的生命周期限制在代码块内。读取结果应在关闭前转成所需数据。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "在 use 中读出第一行 \"OK\"，结束后普通字符串仍然可用。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-305.check",
+      "prompt": "从 use 返回仍依赖打开流的延迟读取序列，块外再遍历安全吗？",
+      "kind": "解释判断",
+      "hints": [
+        "use 把可关闭资源的生命周期限制在代码块内。",
+        "在 use 中读出第一行 \"OK\"，结束后普通字符串仍然可用。"
+      ],
+      "answer": "不安全。此时流可能已关闭，应在块内完成读取。",
+      "pitfall": "此时流可能已关闭，应在块内完成读取。"
+    },
+    "limit": "不执行异常捕获和资源操作。"
+  },
+  {
+    "id": "kotlin-lesson-306",
+    "order": 306,
+    "parent": "kotlin-lesson-293",
+    "chapter": 18,
+    "kind": "read-check",
+    "title": "18.5　throw与显式抛出异常",
+    "original": "18.5　throw与显式抛出异常",
+    "translation": null,
+    "number": "18.5",
+    "navigation": "18.5",
+    "aliases": [
+      "throw与显式抛出异常",
+      "18.5throw与显式抛出异常"
+    ],
+    "page": 346,
+    "source": "kt-src-306",
+    "printParent": "kt-src-293",
+    "children": [],
+    "goal": "在无效参数处停止写入",
+    "prerequisites": [
+      "kotlin-lesson-293",
+      "kotlin-lesson-305"
+    ],
+    "explanation": "throw 明确指出当前路径无法继续。使用有意义的异常类型和参数说明失败原因。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "参数 -3 不满足非负约定，在创建对象前就可明确报告错误。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-306.check",
+      "prompt": "要求份数为正，接到 0 时抛参数异常，后面的配货记录还会生成吗？",
+      "kind": "解释判断",
+      "hints": [
+        "throw 明确指出当前路径无法继续。",
+        "参数 -3 不满足非负约定，在创建对象前就可明确报告错误。"
+      ],
+      "answer": "同一路径不会。应在写入记录之前校验，避免留下半份状态。",
+      "pitfall": "应在写入记录之前校验，避免留下半份状态。"
+    },
+    "limit": "不执行异常捕获和资源操作。"
+  },
+  {
+    "id": "kotlin-lesson-307",
+    "order": 307,
+    "parent": "kotlin-lesson-293",
+    "chapter": 18,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 348,
+    "source": "kt-src-307",
+    "printParent": "kt-src-293",
+    "children": [],
+    "goal": "清点各路径关闭次数",
+    "prerequisites": [
+      "kotlin-lesson-293",
+      "kotlin-lesson-306"
+    ],
+    "explanation": "用成功、格式错、资源不可用三种情形检查处理与收尾。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一行数据缺列和列值非法，可分别报告列缺失与格式无效。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-307.check",
+      "prompt": "三次都已打开输入流，只有一次正常完成，理论上要关闭几次？",
+      "kind": "解释判断",
+      "hints": [
+        "用成功、格式错、资源不可用三种情形检查处理与收尾。",
+        "同一行数据缺列和列值非法，可分别报告列缺失与格式无效。"
+      ],
+      "answer": "三次。把关闭动作只放在成功分支会遗漏两次。",
+      "pitfall": "把关闭动作只放在成功分支会遗漏两次。"
+    },
+    "limit": "不执行异常捕获和资源操作。"
+  }
+]

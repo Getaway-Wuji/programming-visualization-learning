@@ -1,0 +1,648 @@
+[
+  {
+    "id": "kotlin-lesson-150",
+    "order": 150,
+    "parent": null,
+    "chapter": 10,
+    "kind": "explain",
+    "title": "第 10 章　函数",
+    "original": "第 10 章　函数",
+    "translation": null,
+    "number": "10",
+    "navigation": "10",
+    "aliases": [
+      "函数",
+      "第10章函数"
+    ],
+    "page": 185,
+    "source": "kt-src-150",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-151",
+      "kotlin-lesson-152",
+      "kotlin-lesson-155",
+      "kotlin-lesson-159",
+      "kotlin-lesson-160",
+      "kotlin-lesson-161",
+      "kotlin-lesson-162"
+    ],
+    "goal": "用分类函数保留缺失值",
+    "prerequisites": [
+      "kotlin-lesson-149"
+    ],
+    "explanation": "函数把一段计算的输入和结果写成契约。调用时实参进入新帧，返回后调用者接着计算。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "remind(2) 返回尚余2天，调用者可在前面另加书名。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "借阅天数为 null 时，分类函数返回“待确认”，调用者该把天数改成 0 吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "函数把一段计算的输入和结果写成契约。",
+        "remind(2) 返回尚余2天，调用者可在前面另加书名。"
+      ],
+      "answer": "不应改写。0 有今日到期的独立含义，返回的是状态文本。",
+      "pitfall": "0 有今日到期的独立含义，返回的是状态文本。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。",
+    "transfer": {
+      "prompt": "声明 fun fee(n: Int): Int { return n*2 } 后，比较 fee(3) 和 fee(\"3\")。",
+      "criteria": "实参 3 绑定到形参 n，乘积 6 返回到调用点。第二次传的是文本，在建立调用帧之前就不匹配。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-151",
+        "focus": "区分打印与返回"
+      },
+      {
+        "target": "kotlin-lesson-152",
+        "focus": "判断调用能否正常结束"
+      },
+      {
+        "target": "kotlin-lesson-155",
+        "focus": "区分两次形参绑定"
+      },
+      {
+        "target": "kotlin-lesson-159",
+        "focus": "推断表达式体结果"
+      },
+      {
+        "target": "kotlin-lesson-160",
+        "focus": "识别局部函数依赖"
+      },
+      {
+        "target": "kotlin-lesson-161",
+        "focus": "确定匿名函数返回目标"
+      },
+      {
+        "target": "kotlin-lesson-162",
+        "focus": "用小时边界检验签名"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-151",
+    "order": 151,
+    "parent": "kotlin-lesson-150",
+    "chapter": 10,
+    "kind": "run+judge",
+    "title": "10.1　函数声明",
+    "original": "10.1　函数声明",
+    "translation": null,
+    "number": "10.1",
+    "navigation": "10.1",
+    "aliases": [
+      "函数声明",
+      "10.1函数声明"
+    ],
+    "page": 186,
+    "source": "kt-src-151",
+    "printParent": "kt-src-150",
+    "children": [],
+    "goal": "区分打印与返回",
+    "prerequisites": [
+      "kotlin-lesson-150"
+    ],
+    "explanation": "函数头给出名字、参数类型和返回类型。块体需要在正常完成前交付对应结果。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "fun inc(n: Int): Int { return n+1 } 接到 2 后交回 3。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "fun twice(n: Int): Int 的末句只打印 n*2，调用者得到整数了吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "函数头给出名字、参数类型和返回类型。",
+        "fun inc(n: Int): Int { return n+1 } 接到 2 后交回 3。"
+      ],
+      "answer": "没有。打印只改变输出，要用 return n*2 交回数值。",
+      "pitfall": "打印只改变输出，要用 return n*2 交回数值。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-151.example",
+      "key": "KEX10",
+      "title": "借阅单条提醒",
+      "source": "fun remind(d: Int?): String {\n    return when {\n        d == null -> \"待确认\"\n        d < 0 -> \"逾期\"\n        d == 0 -> \"今日到期\"\n        else -> \"尚余${d}天\"\n    }\n}\nfun main() {\n    val tag = readlnOrNull() ?: \"?\"\n    val d = readlnOrNull()?.toIntOrNull()\n    println(\"$tag ${remind(d)}\")\n}\n",
+      "input": "A\n-1",
+      "stdout": "A 逾期\n",
+      "observe": "参数为 null 的调用直接返回待确认，撤销返回复原被调帧",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-151.exercise",
+      "key": "KJ10",
+      "title": "预约取件",
+      "task": "迁移到取件柜。无首行输出 未录入，空串输出 未填，非整数输出 重填，0 输出 现在，负数输出 已过时，正数输出 还有N小时。 请把每一种输入都交给自己写的函数分支判断，包括没有读到首行的情况。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "2",
+      "stdout": "还有2小时\n",
+      "caseCount": 6,
+      "hints": [
+        "比较未提交、空白行和一段无法解析的文字。",
+        "函数接收原始可空行，保留它，同时另存转换结果。"
+      ],
+      "solution": "help/KJ10.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    }
+  },
+  {
+    "id": "kotlin-lesson-152",
+    "order": 152,
+    "parent": "kotlin-lesson-150",
+    "chapter": 10,
+    "kind": "explain",
+    "title": "10.2　返回特殊数据",
+    "original": "10.2　返回特殊数据",
+    "translation": null,
+    "number": "10.2",
+    "navigation": "10.2",
+    "aliases": [
+      "返回特殊数据",
+      "10.2返回特殊数据"
+    ],
+    "page": 187,
+    "source": "kt-src-152",
+    "printParent": "kt-src-150",
+    "children": [
+      "kotlin-lesson-153",
+      "kotlin-lesson-154"
+    ],
+    "goal": "判断调用能否正常结束",
+    "prerequisites": [
+      "kotlin-lesson-150",
+      "kotlin-lesson-151"
+    ],
+    "explanation": "有些调用只完成动作，有些调用根本不能正常结束。区分二者才能判断后面的代码能否继续。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "保存动作正常结束后才显示下一页，失败路径改为显示原因。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "记录消息的函数与直接抛错的函数，哪个能正常执行下一句？",
+      "kind": "课堂讨论",
+      "hints": [
+        "有些调用只完成动作，有些调用根本不能正常结束。",
+        "保存动作正常结束后才显示下一页，失败路径改为显示原因。"
+      ],
+      "answer": "正常记录完成后可以继续。抛错路径会离开当前顺序流程。",
+      "pitfall": "抛错路径会离开当前顺序流程。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-153",
+        "focus": "辨认动作的结果"
+      },
+      {
+        "target": "kotlin-lesson-154",
+        "focus": "解释无正常返回的分支"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-153",
+    "order": 153,
+    "parent": "kotlin-lesson-152",
+    "chapter": 10,
+    "kind": "read-check",
+    "title": "10.2.1　无返回数据与Unit类型",
+    "original": "10.2.1　无返回数据与Unit类型",
+    "translation": null,
+    "number": "10.2.1",
+    "navigation": "10.2.1",
+    "aliases": [
+      "无返回数据与Unit类型",
+      "10.2.1无返回数据与Unit类型"
+    ],
+    "page": 187,
+    "source": "kt-src-153",
+    "printParent": "kt-src-152",
+    "children": [],
+    "goal": "辨认动作的结果",
+    "prerequisites": [
+      "kotlin-lesson-152"
+    ],
+    "explanation": "Unit 表示动作正常完成时的单一结果，常用于写日志等不需要业务返回值的函数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一个只打印问候的函数正常结束，调用者可继续打印日期。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-153.check",
+      "prompt": "println(8) 打印了 8，能把它的返回结果再加 1 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Unit 表示动作正常完成时的单一结果，常用于写日志等不需要业务返回值的函数。",
+        "一个只打印问候的函数正常结束，调用者可继续打印日期。"
+      ],
+      "answer": "不能。显示的数字和调用结果是两件事，Unit 没有这项整数运算。",
+      "pitfall": "显示的数字和调用结果是两件事，Unit 没有这项整数运算。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。"
+  },
+  {
+    "id": "kotlin-lesson-154",
+    "order": 154,
+    "parent": "kotlin-lesson-152",
+    "chapter": 10,
+    "kind": "read-check",
+    "title": "10.2.2　永远不会正常返回数据与Nothing类型",
+    "original": "10.2.2　永远不会正常返回数据与Nothing类型",
+    "translation": null,
+    "number": "10.2.2",
+    "navigation": "10.2.2",
+    "aliases": [
+      "永远不会正常返回数据与Nothing类型",
+      "10.2.2永远不会正常返回数据与Nothing类型"
+    ],
+    "page": 187,
+    "source": "kt-src-154",
+    "printParent": "kt-src-152",
+    "children": [],
+    "goal": "解释无正常返回的分支",
+    "prerequisites": [
+      "kotlin-lesson-152",
+      "kotlin-lesson-153"
+    ],
+    "explanation": "Nothing 没有实例，用来描述永不正常返回的表达式。这样的分支无需构造正常值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "发现不可恢复的无效参数后直接抛出，后面的计算不会产生值。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-154.check",
+      "prompt": "在完整语言中用 name ?: error(\"缺名\")，缺名时会给出空字符串吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Nothing 没有实例，用来描述永不正常返回的表达式。",
+        "发现不可恢复的无效参数后直接抛出，后面的计算不会产生值。"
+      ],
+      "answer": "会抛异常。因失败路径无法继续，正常走到下一行时才有非空名字。",
+      "pitfall": "因失败路径无法继续，正常走到下一行时才有非空名字。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。"
+  },
+  {
+    "id": "kotlin-lesson-155",
+    "order": 155,
+    "parent": "kotlin-lesson-150",
+    "chapter": 10,
+    "kind": "explain",
+    "title": "10.3　函数参数",
+    "original": "10.3　函数参数",
+    "translation": null,
+    "number": "10.3",
+    "navigation": "10.3",
+    "aliases": [
+      "函数参数",
+      "10.3函数参数"
+    ],
+    "page": 189,
+    "source": "kt-src-155",
+    "printParent": "kt-src-150",
+    "children": [
+      "kotlin-lesson-156",
+      "kotlin-lesson-157",
+      "kotlin-lesson-158"
+    ],
+    "goal": "区分两次形参绑定",
+    "prerequisites": [
+      "kotlin-lesson-150",
+      "kotlin-lesson-154"
+    ],
+    "explanation": "调用把实参依次交给形参。每次调用独立建立参数绑定，不能借此给调用者的整数变量重赋值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "差值函数依次接收 9、2，按前减后得到 7。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "先后传入 2 和 5 给平方函数，第二次的 n 会累加前值吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "调用把实参依次交给形参。",
+        "差值函数依次接收 9、2，按前减后得到 7。"
+      ],
+      "answer": "不会。两帧分别计算 4 和 25，只有显式共享状态才可能累积。",
+      "pitfall": "两帧分别计算 4 和 25，只有显式共享状态才可能累积。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-156",
+        "focus": "按形参名还原输入"
+      },
+      {
+        "target": "kotlin-lesson-157",
+        "focus": "区分省略和传零"
+      },
+      {
+        "target": "kotlin-lesson-158",
+        "focus": "判断数组是否需展开"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-156",
+    "order": 156,
+    "parent": "kotlin-lesson-155",
+    "chapter": 10,
+    "kind": "read-check",
+    "title": "10.3.1　使用命名参数调用函数",
+    "original": "10.3.1　使用命名参数调用函数",
+    "translation": null,
+    "number": "10.3.1",
+    "navigation": "10.3.1",
+    "aliases": [
+      "使用命名参数调用函数",
+      "10.3.1使用命名参数调用函数"
+    ],
+    "page": 189,
+    "source": "kt-src-156",
+    "printParent": "kt-src-155",
+    "children": [],
+    "goal": "按形参名还原输入",
+    "prerequisites": [
+      "kotlin-lesson-155"
+    ],
+    "explanation": "命名参数用形参名匹配值，适合相邻参数同类型但含义不同的接口。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "明确写出 height=3、width=4，矩形面积为 12。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-156.check",
+      "prompt": "width 在前、height 在后，调用时先写 height=2 再写 width=5，宽是多少？",
+      "kind": "解释判断",
+      "hints": [
+        "命名参数用形参名匹配值，适合相邻参数同类型但含义不同的接口。",
+        "明确写出 height=3、width=4，矩形面积为 12。"
+      ],
+      "answer": "宽为 5。名字负责对应，不能按出现顺序交换两值。",
+      "pitfall": "名字负责对应，不能按出现顺序交换两值。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。"
+  },
+  {
+    "id": "kotlin-lesson-157",
+    "order": 157,
+    "parent": "kotlin-lesson-155",
+    "chapter": 10,
+    "kind": "read-check",
+    "title": "10.3.2　参数默认值",
+    "original": "10.3.2　参数默认值",
+    "translation": null,
+    "number": "10.3.2",
+    "navigation": "10.3.2",
+    "aliases": [
+      "参数默认值",
+      "10.3.2参数默认值"
+    ],
+    "page": 189,
+    "source": "kt-src-157",
+    "printParent": "kt-src-155",
+    "children": [],
+    "goal": "区分省略和传零",
+    "prerequisites": [
+      "kotlin-lesson-155",
+      "kotlin-lesson-156"
+    ],
+    "explanation": "默认值在调用者省去对应实参时生效。显式给出零仍然算提供了参数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "默认份数为 1，省略它时购买一件。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-157.check",
+      "prompt": "重试次数默认 3，分别省略和传 0，次数一致吗？",
+      "kind": "解释判断",
+      "hints": [
+        "默认值在调用者省去对应实参时生效。",
+        "默认份数为 1，省略它时购买一件。"
+      ],
+      "answer": "依次是 3 和 0。默认参数不会把零当缺失。",
+      "pitfall": "默认参数不会把零当缺失。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。"
+  },
+  {
+    "id": "kotlin-lesson-158",
+    "order": 158,
+    "parent": "kotlin-lesson-155",
+    "chapter": 10,
+    "kind": "read-check",
+    "title": "10.3.3　可变参数",
+    "original": "10.3.3　可变参数",
+    "translation": null,
+    "number": "10.3.3",
+    "navigation": "10.3.3",
+    "aliases": [
+      "可变参数",
+      "10.3.3可变参数"
+    ],
+    "page": 190,
+    "source": "kt-src-158",
+    "printParent": "kt-src-155",
+    "children": [],
+    "goal": "判断数组是否需展开",
+    "prerequisites": [
+      "kotlin-lesson-155",
+      "kotlin-lesson-157"
+    ],
+    "explanation": "vararg 把不定数量的实参收拢为数组。已有数组展开传递需注意星号。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "提供 4 个整数，函数体可从参数数组看到长度 4。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-158.check",
+      "prompt": "sum 接收 vararg Int，传入 2、4、6，函数内部看到几个元素？",
+      "kind": "解释判断",
+      "hints": [
+        "vararg 把不定数量的实参收拢为数组。",
+        "提供 4 个整数，函数体可从参数数组看到长度 4。"
+      ],
+      "answer": "有三个。已有 IntArray 要用展开方式传，不能把数组本身当单个整数。",
+      "pitfall": "已有 IntArray 要用展开方式传，不能把数组本身当单个整数。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。"
+  },
+  {
+    "id": "kotlin-lesson-159",
+    "order": 159,
+    "parent": "kotlin-lesson-150",
+    "chapter": 10,
+    "kind": "read-check",
+    "title": "10.4　表达式函数体",
+    "original": "10.4　表达式函数体",
+    "translation": null,
+    "number": "10.4",
+    "navigation": "10.4",
+    "aliases": [
+      "表达式函数体",
+      "10.4表达式函数体"
+    ],
+    "page": 192,
+    "source": "kt-src-159",
+    "printParent": "kt-src-150",
+    "children": [],
+    "goal": "推断表达式体结果",
+    "prerequisites": [
+      "kotlin-lesson-150",
+      "kotlin-lesson-158"
+    ],
+    "explanation": "表达式体用等号接一个表达式，编译器通常可由它推断返回类型。运行区采用显式块体。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "fun square(x: Int) = x*x 对 3 返回 9。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-159.check",
+      "prompt": "fun third(n: Int) = n / 3 对 8 返回浮点数吗？",
+      "kind": "解释判断",
+      "hints": [
+        "表达式体用等号接一个表达式，编译器通常可由它推断返回类型。",
+        "fun square(x: Int) = x*x 对 3 返回 9。"
+      ],
+      "answer": "返回 Int 的 2。简写不会改变整数除法。",
+      "pitfall": "简写不会改变整数除法。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。"
+  },
+  {
+    "id": "kotlin-lesson-160",
+    "order": 160,
+    "parent": "kotlin-lesson-150",
+    "chapter": 10,
+    "kind": "read-check",
+    "title": "10.5　局部函数",
+    "original": "10.5　局部函数",
+    "translation": null,
+    "number": "10.5",
+    "navigation": "10.5",
+    "aliases": [
+      "局部函数",
+      "10.5局部函数"
+    ],
+    "page": 193,
+    "source": "kt-src-160",
+    "printParent": "kt-src-150",
+    "children": [],
+    "goal": "识别局部函数依赖",
+    "prerequisites": [
+      "kotlin-lesson-150",
+      "kotlin-lesson-159"
+    ],
+    "explanation": "局部函数可以使用外围的局部值，名字的可见范围也限制在外围函数中。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "外围折扣为 2，局部函数从原价 8 中减去它，得到 6。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-160.check",
+      "prompt": "在结账函数里定义折扣助手并使用局部税率，另一个函数能直接调用吗？",
+      "kind": "解释判断",
+      "hints": [
+        "局部函数可以使用外围的局部值，名字的可见范围也限制在外围函数中。",
+        "外围折扣为 2，局部函数从原价 8 中减去它，得到 6。"
+      ],
+      "answer": "不能。移到外层时还需把原先捕获的税率明确传入。",
+      "pitfall": "移到外层时还需把原先捕获的税率明确传入。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。"
+  },
+  {
+    "id": "kotlin-lesson-161",
+    "order": 161,
+    "parent": "kotlin-lesson-150",
+    "chapter": 10,
+    "kind": "read-check",
+    "title": "10.6　匿名函数",
+    "original": "10.6　匿名函数",
+    "translation": null,
+    "number": "10.6",
+    "navigation": "10.6",
+    "aliases": [
+      "匿名函数",
+      "10.6匿名函数"
+    ],
+    "page": 194,
+    "source": "kt-src-161",
+    "printParent": "kt-src-150",
+    "children": [],
+    "goal": "确定匿名函数返回目标",
+    "prerequisites": [
+      "kotlin-lesson-150",
+      "kotlin-lesson-160"
+    ],
+    "explanation": "匿名函数把参数和函数体作为一个值交给调用者。普通 return 从这个匿名函数本身返回。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "匿名翻倍函数接到 6，返回 12。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-161.check",
+      "prompt": "把 fun(x: Int): Int { return x+1 } 交给 map 处理 2、3，得到什么？",
+      "kind": "解释判断",
+      "hints": [
+        "匿名函数把参数和函数体作为一个值交给调用者。",
+        "匿名翻倍函数接到 6，返回 12。"
+      ],
+      "answer": "得到 3、4。首个 return 只结束一次转换，外层遍历继续。",
+      "pitfall": "首个 return 只结束一次转换，外层遍历继续。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。"
+  },
+  {
+    "id": "kotlin-lesson-162",
+    "order": 162,
+    "parent": "kotlin-lesson-150",
+    "chapter": 10,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 195,
+    "source": "kt-src-162",
+    "printParent": "kt-src-150",
+    "children": [],
+    "goal": "用小时边界检验签名",
+    "prerequisites": [
+      "kotlin-lesson-150",
+      "kotlin-lesson-161"
+    ],
+    "explanation": "从签名推断必要测试。可空入参要有缺失样例，数值分类还要覆盖紧邻零的两侧。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "空取件码先进入缺失分支，有效的零小时则应单独分类。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-162.check",
+      "prompt": "预约剩余 -1、0、1 小时，函数能否统一返回“现在”？",
+      "kind": "解释判断",
+      "hints": [
+        "从签名推断必要测试。",
+        "空取件码先进入缺失分支，有效的零小时则应单独分类。"
+      ],
+      "answer": "应分别为已过时、现在、还有1小时。只测零无法发现负数分支缺失。",
+      "pitfall": "只测零无法发现负数分支缺失。"
+    },
+    "limit": "函数变体只作阅读，运行区采用具名块体函数。"
+  }
+]

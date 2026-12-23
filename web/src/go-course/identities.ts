@@ -1,0 +1,45 @@
+export type Sample = { input: string; stdout: string };
+export type Stage = {
+  id: string;
+  stage: string;
+  returnTo: string;
+  anchor: string;
+  task: string;
+  check: string;
+  evidence: string;
+  probe?: { source: string; input: string };
+  starter?: string;
+  scaffold?: string;
+};
+export type Pathway = { title: string; steps: Stage[] };
+export type Exercise = {
+  id: string;
+  title: string;
+  lesson: string;
+  profile: string;
+  prompt: string;
+  inputFormat: string;
+  outputFormat: string;
+  operation: string;
+  starter: string;
+  samples: Sample[];
+  caseCount: number;
+  supplementCount: number;
+};
+export type GoLesson = {
+  id: string;
+  lesson: string;
+  title: string;
+  key: string;
+  goal: string;
+  explanation: string;
+  misconception: string;
+  scope: string;
+  mode: string;
+  hints: string[];
+  activity: { task?: string; answer?: string };
+  walkthrough: { prompt: string; result: string };
+  example?: { id: string; source: string; cases: Sample[]; title: string };
+  exercise?: Exercise;
+  path: Stage[];
+};

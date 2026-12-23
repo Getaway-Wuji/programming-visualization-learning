@@ -1,0 +1,715 @@
+[
+  {
+    "id": "kotlin-lesson-017",
+    "order": 17,
+    "parent": null,
+    "chapter": 2,
+    "kind": "explain",
+    "title": "第 2 章　开发环境搭建",
+    "original": "第 2 章　开发环境搭建",
+    "translation": null,
+    "number": "2",
+    "navigation": "2",
+    "aliases": [
+      "开发环境搭建",
+      "第2章开发环境搭建"
+    ],
+    "page": 34,
+    "source": "kt-src-017",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-018",
+      "kotlin-lesson-021",
+      "kotlin-lesson-022",
+      "kotlin-lesson-025",
+      "kotlin-lesson-028",
+      "kotlin-lesson-031"
+    ],
+    "goal": "分段验证工具",
+    "prerequisites": [
+      "kotlin-lesson-016"
+    ],
+    "explanation": "搭环境可以分三次验收。先确认运行时，再确认编译器，最后让编辑器使用相同的工具。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "运行时可用而编译器缺失时，能运行现成包，却不能就地把新源文件编成类。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "命令行能构建，编辑器却找不到 SDK，先重装哪部分？",
+      "kind": "课堂讨论",
+      "hints": [
+        "搭环境可以分三次验收。",
+        "运行时可用而编译器缺失时，能运行现成包，却不能就地把新源文件编成类。"
+      ],
+      "answer": "先核项目 SDK 路径。已有的命令行成功记录不足以证明编辑器配置相同。",
+      "pitfall": "已有的命令行成功记录不足以证明编辑器配置相同。"
+    },
+    "limit": "只读工具配置，不启动本机程序。",
+    "transfer": {
+      "prompt": "终端能显示 JDK 版本，编译器却无法启动，怎样缩小排查范围？",
+      "criteria": "先用发行包内的完整命令路径确认编译器能否报告版本。完整路径有效而短命令无效时，比较 PATH 和终端会话。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-018",
+        "focus": "检查工具包完整性"
+      },
+      {
+        "target": "kotlin-lesson-021",
+        "focus": "定位源码根"
+      },
+      {
+        "target": "kotlin-lesson-022",
+        "focus": "核实插件支持"
+      },
+      {
+        "target": "kotlin-lesson-025",
+        "focus": "检查输入路径"
+      },
+      {
+        "target": "kotlin-lesson-028",
+        "focus": "核对真实扩展名"
+      },
+      {
+        "target": "kotlin-lesson-031",
+        "focus": "比较启动配置"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-018",
+    "order": 18,
+    "parent": "kotlin-lesson-017",
+    "chapter": 2,
+    "kind": "explain",
+    "title": "2.1　JDK工具包",
+    "original": "2.1　JDK工具包",
+    "translation": null,
+    "number": "2.1",
+    "navigation": "2.1",
+    "aliases": [
+      "JDK工具包",
+      "2.1JDK工具包"
+    ],
+    "page": 35,
+    "source": "kt-src-018",
+    "printParent": "kt-src-017",
+    "children": [
+      "kotlin-lesson-019",
+      "kotlin-lesson-020"
+    ],
+    "goal": "检查工具包完整性",
+    "prerequisites": [
+      "kotlin-lesson-017"
+    ],
+    "explanation": "JDK 提供开发工具和支持 JVM 的运行环境。识别实际命令来自哪个安装目录能减少版本错配。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一 JDK 的 bin 内同时提供 java 和 javac，前者启动应用，后者编译 Java 源码。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "java 能显示版本而 javac 找不到，能证明完整工具包可用吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "JDK 提供开发工具和支持 JVM 的运行环境。",
+        "同一 JDK 的 bin 内同时提供 java 和 javac，前者启动应用，后者编译 Java 源码。"
+      ],
+      "answer": "不能。可能只选到了运行环境，也可能搜索路径漏了 JDK 的 bin。",
+      "pitfall": "可能只选到了运行环境，也可能搜索路径漏了 JDK 的 bin。"
+    },
+    "limit": "只读工具配置，不启动本机程序。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-019",
+        "focus": "选对系统架构"
+      },
+      {
+        "target": "kotlin-lesson-020",
+        "focus": "核实命令搜索次序"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-019",
+    "order": 19,
+    "parent": "kotlin-lesson-018",
+    "chapter": 2,
+    "kind": "read-check",
+    "title": "2.1.1　JDK下载和安装",
+    "original": "2.1.1　JDK下载和安装",
+    "translation": null,
+    "number": "2.1.1",
+    "navigation": "2.1.1",
+    "aliases": [
+      "JDK下载和安装",
+      "2.1.1JDK下载和安装"
+    ],
+    "page": 35,
+    "source": "kt-src-019",
+    "printParent": "kt-src-018",
+    "children": [],
+    "goal": "选对系统架构",
+    "prerequisites": [
+      "kotlin-lesson-018"
+    ],
+    "explanation": "安装包要与操作系统和处理器架构匹配。安装后用真实可执行文件验证版本。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "在 x64 系统核对安装包的架构标签，再对照安装后显示的版本。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-019.check",
+      "prompt": "给 Windows 机器拿到 Linux 压缩包，解压成功算验收吗？",
+      "kind": "解释判断",
+      "hints": [
+        "安装包要与操作系统和处理器架构匹配。",
+        "在 x64 系统核对安装包的架构标签，再对照安装后显示的版本。"
+      ],
+      "answer": "不算。文件可读不代表其中的程序格式能被该系统加载。",
+      "pitfall": "文件可读不代表其中的程序格式能被该系统加载。"
+    },
+    "limit": "只读工具配置，不启动本机程序。"
+  },
+  {
+    "id": "kotlin-lesson-020",
+    "order": 20,
+    "parent": "kotlin-lesson-018",
+    "chapter": 2,
+    "kind": "read-check",
+    "title": "2.1.2　设置环境变量",
+    "original": "2.1.2　设置环境变量",
+    "translation": null,
+    "number": "2.1.2",
+    "navigation": "2.1.2",
+    "aliases": [
+      "设置环境变量",
+      "2.1.2设置环境变量"
+    ],
+    "page": 38,
+    "source": "kt-src-020",
+    "printParent": "kt-src-018",
+    "children": [],
+    "goal": "核实命令搜索次序",
+    "prerequisites": [
+      "kotlin-lesson-018",
+      "kotlin-lesson-019"
+    ],
+    "explanation": "JAVA_HOME 指向工具包根，命令搜索依赖 PATH 的目录次序。已有终端可能仍保留旧环境。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "搜索路径依次列出 A、B 两套工具时，两边都有的命令通常先取 A。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-020.check",
+      "prompt": "新根目录已写入，但 PATH 第一项仍指旧版，输入 java 会选谁？",
+      "kind": "解释判断",
+      "hints": [
+        "JAVA_HOME 指向工具包根，命令搜索依赖 PATH 的目录次序。",
+        "搜索路径依次列出 A、B 两套工具时，两边都有的命令通常先取 A。"
+      ],
+      "answer": "按搜索顺序仍可能先运行旧版。重开终端并核实命令解析出的完整路径。",
+      "pitfall": "重开终端并核实命令解析出的完整路径。"
+    },
+    "limit": "只读工具配置，不启动本机程序。"
+  },
+  {
+    "id": "kotlin-lesson-021",
+    "order": 21,
+    "parent": "kotlin-lesson-017",
+    "chapter": 2,
+    "kind": "read-check",
+    "title": "2.2　IntelliJ IDEA开发工具",
+    "original": "2.2　IntelliJ IDEA开发工具",
+    "translation": null,
+    "number": "2.2",
+    "navigation": "2.2",
+    "aliases": [
+      "IntelliJ IDEA开发工具",
+      "2.2IntelliJIDEA开发工具"
+    ],
+    "page": 44,
+    "source": "kt-src-021",
+    "printParent": "kt-src-017",
+    "children": [],
+    "goal": "定位源码根",
+    "prerequisites": [
+      "kotlin-lesson-017",
+      "kotlin-lesson-020"
+    ],
+    "explanation": "IDEA 把项目 SDK、模块源目录和运行配置分开管理。红色提示要结合所在模块解释。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "切换到没有配置 SDK 的模块时，原先可识别的基础类也可能标红。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-021.check",
+      "prompt": "同一个文件放在说明文档目录和源目录，哪处会参与通常的模块编译？",
+      "kind": "解释判断",
+      "hints": [
+        "IDEA 把项目 SDK、模块源目录和运行配置分开管理。",
+        "切换到没有配置 SDK 的模块时，原先可识别的基础类也可能标红。"
+      ],
+      "answer": "标作源码根的目录。能在编辑器查看不说明文件进了构建输入。",
+      "pitfall": "能在编辑器查看不说明文件进了构建输入。"
+    },
+    "limit": "只读工具配置，不启动本机程序。"
+  },
+  {
+    "id": "kotlin-lesson-022",
+    "order": 22,
+    "parent": "kotlin-lesson-017",
+    "chapter": 2,
+    "kind": "explain",
+    "title": "2.3　Eclipse开发工具",
+    "original": "2.3　Eclipse开发工具",
+    "translation": null,
+    "number": "2.3",
+    "navigation": "2.3",
+    "aliases": [
+      "Eclipse开发工具",
+      "2.3Eclipse开发工具"
+    ],
+    "page": 46,
+    "source": "kt-src-022",
+    "printParent": "kt-src-017",
+    "children": [
+      "kotlin-lesson-023",
+      "kotlin-lesson-024"
+    ],
+    "goal": "核实插件支持",
+    "prerequisites": [
+      "kotlin-lesson-017",
+      "kotlin-lesson-021"
+    ],
+    "explanation": "Eclipse 用工作空间保存项目设置，语言支持取决于对应插件。书中界面只代表那套组合。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "移到新工作空间后若项目列表为空，需要重新导入原来的工程目录。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "工作空间能打开 Java 项目，能推断已有 Kotlin 向导吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "Eclipse 用工作空间保存项目设置，语言支持取决于对应插件。",
+        "移到新工作空间后若项目列表为空，需要重新导入原来的工程目录。"
+      ],
+      "answer": "不能。先检查已启用的语言插件与版本，再核项目性质。",
+      "pitfall": "先检查已启用的语言插件与版本，再核项目性质。"
+    },
+    "limit": "只读工具配置，不启动本机程序。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-023",
+        "focus": "排查启动环境"
+      },
+      {
+        "target": "kotlin-lesson-024",
+        "focus": "验证插件构建"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-023",
+    "order": 23,
+    "parent": "kotlin-lesson-022",
+    "chapter": 2,
+    "kind": "read-check",
+    "title": "2.3.1　Eclipse下载和安装",
+    "original": "2.3.1　Eclipse下载和安装",
+    "translation": null,
+    "number": "2.3.1",
+    "navigation": "2.3.1",
+    "aliases": [
+      "Eclipse下载和安装",
+      "2.3.1Eclipse下载和安装"
+    ],
+    "page": 46,
+    "source": "kt-src-023",
+    "printParent": "kt-src-022",
+    "children": [],
+    "goal": "排查启动环境",
+    "prerequisites": [
+      "kotlin-lesson-022"
+    ],
+    "explanation": "启动 IDE 需要匹配的运行环境，创建项目时又可单独选目标 SDK。两次选择作用不同。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "IDE 已经显示欢迎页却不能构建模块，故障发生在启动之后。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-023.check",
+      "prompt": "窗口还没出现就提示找不到虚拟机，调整项目源码能解决吗？",
+      "kind": "解释判断",
+      "hints": [
+        "启动 IDE 需要匹配的运行环境，创建项目时又可单独选目标 SDK。",
+        "IDE 已经显示欢迎页却不能构建模块，故障发生在启动之后。"
+      ],
+      "answer": "此时项目尚未加载。应先处理 IDE 启动所需的 JVM。",
+      "pitfall": "应先处理 IDE 启动所需的 JVM。"
+    },
+    "limit": "只读工具配置，不启动本机程序。"
+  },
+  {
+    "id": "kotlin-lesson-024",
+    "order": 24,
+    "parent": "kotlin-lesson-022",
+    "chapter": 2,
+    "kind": "read-check",
+    "title": "2.3.2　安装Kotlin插件",
+    "original": "2.3.2　安装Kotlin插件",
+    "translation": null,
+    "number": "2.3.2",
+    "navigation": "2.3.2",
+    "aliases": [
+      "安装Kotlin插件",
+      "2.3.2安装Kotlin插件"
+    ],
+    "page": 51,
+    "source": "kt-src-024",
+    "printParent": "kt-src-022",
+    "children": [],
+    "goal": "验证插件构建",
+    "prerequisites": [
+      "kotlin-lesson-022",
+      "kotlin-lesson-023"
+    ],
+    "explanation": "插件通过编辑器、构建器和项目向导增加语言能力。安装结果要用最小项目验证。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "新建最小 .kt 文件，故意写错声明，构建器能报告行号才说明参加了检查。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-024.check",
+      "prompt": "重启后 .kt 有颜色，故意漏一个右括号却能构建成功，哪里可疑？",
+      "kind": "解释判断",
+      "hints": [
+        "插件通过编辑器、构建器和项目向导增加语言能力。",
+        "新建最小 .kt 文件，故意写错声明，构建器能报告行号才说明参加了检查。"
+      ],
+      "answer": "检查该文件是否进了 Kotlin 构建任务。语法着色也可能只来自文本插件。",
+      "pitfall": "语法着色也可能只来自文本插件。"
+    },
+    "limit": "只读工具配置，不启动本机程序。"
+  },
+  {
+    "id": "kotlin-lesson-025",
+    "order": 25,
+    "parent": "kotlin-lesson-017",
+    "chapter": 2,
+    "kind": "explain",
+    "title": "2.4　Kotlin编译器",
+    "original": "2.4　Kotlin编译器",
+    "translation": null,
+    "number": "2.4",
+    "navigation": "2.4",
+    "aliases": [
+      "Kotlin编译器",
+      "2.4Kotlin编译器"
+    ],
+    "page": 54,
+    "source": "kt-src-025",
+    "printParent": "kt-src-017",
+    "children": [
+      "kotlin-lesson-026",
+      "kotlin-lesson-027"
+    ],
+    "goal": "检查输入路径",
+    "prerequisites": [
+      "kotlin-lesson-017",
+      "kotlin-lesson-024"
+    ],
+    "explanation": "命令行编译器把源码变成指定产物，可以绕开 IDE 的项目设置做一次对照。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一编译器编译两个入口文件，输出目标不同就能并排检查两个包。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "给出输入 hello.kt 和输出 hello.jar，缺少输入文件会进入运行阶段吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "命令行编译器把源码变成指定产物，可以绕开 IDE 的项目设置做一次对照。",
+        "同一编译器编译两个入口文件，输出目标不同就能并排检查两个包。"
+      ],
+      "answer": "不会。先出现源路径错误，目录里即使留着旧 jar 也不能作本次成功证据。",
+      "pitfall": "先出现源路径错误，目录里即使留着旧 jar 也不能作本次成功证据。"
+    },
+    "limit": "只读工具配置，不启动本机程序。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-026",
+        "focus": "保留配套库"
+      },
+      {
+        "target": "kotlin-lesson-027",
+        "focus": "区分命令和源码路径"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-026",
+    "order": 26,
+    "parent": "kotlin-lesson-025",
+    "chapter": 2,
+    "kind": "read-check",
+    "title": "2.4.1　下载Kotlin编译器",
+    "original": "2.4.1　下载Kotlin编译器",
+    "translation": null,
+    "number": "2.4.1",
+    "navigation": "2.4.1",
+    "aliases": [
+      "下载Kotlin编译器",
+      "2.4.1下载Kotlin编译器"
+    ],
+    "page": 54,
+    "source": "kt-src-026",
+    "printParent": "kt-src-025",
+    "children": [],
+    "goal": "保留配套库",
+    "prerequisites": [
+      "kotlin-lesson-025"
+    ],
+    "explanation": "辨认发行包时检查版本号、命令脚本与配套库。脚本经常按相对位置寻找库。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同名压缩包一个是源码、一个是编译器发行包，后者才配有可用的启动工具。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-026.check",
+      "prompt": "只取 bin 里的启动脚本到空目录，为什么会缺类？",
+      "kind": "解释判断",
+      "hints": [
+        "辨认发行包时检查版本号、命令脚本与配套库。",
+        "同名压缩包一个是源码、一个是编译器发行包，后者才配有可用的启动工具。"
+      ],
+      "answer": "脚本依赖发行目录中的库文件。保留完整目录结构后再核版本。",
+      "pitfall": "保留完整目录结构后再核版本。"
+    },
+    "limit": "只读工具配置，不启动本机程序。"
+  },
+  {
+    "id": "kotlin-lesson-027",
+    "order": 27,
+    "parent": "kotlin-lesson-025",
+    "chapter": 2,
+    "kind": "read-check",
+    "title": "2.4.2　设置Kotlin编译器环境变量",
+    "original": "2.4.2　设置Kotlin编译器环境变量",
+    "translation": null,
+    "number": "2.4.2",
+    "navigation": "2.4.2",
+    "aliases": [
+      "设置Kotlin编译器环境变量",
+      "2.4.2设置Kotlin编译器环境变量"
+    ],
+    "page": 54,
+    "source": "kt-src-027",
+    "printParent": "kt-src-025",
+    "children": [],
+    "goal": "区分命令和源码路径",
+    "prerequisites": [
+      "kotlin-lesson-025",
+      "kotlin-lesson-026"
+    ],
+    "explanation": "终端用搜索路径找到 kotlinc，编译器再按参数定位源码。命令与源文件是两次查找。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "终端能识别 kotlinc 却找不到 Hello.kt，应检查当前工作目录。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-027.check",
+      "prompt": "绝对路径能启动编译器，换短命令就失败，源码移动有用吗？",
+      "kind": "解释判断",
+      "hints": [
+        "终端用搜索路径找到 kotlinc，编译器再按参数定位源码。",
+        "终端能识别 kotlinc 却找不到 Hello.kt，应检查当前工作目录。"
+      ],
+      "answer": "没有。应把编译器的 bin 加入搜索路径，源码还未被读取。",
+      "pitfall": "应把编译器的 bin 加入搜索路径，源码还未被读取。"
+    },
+    "limit": "只读工具配置，不启动本机程序。"
+  },
+  {
+    "id": "kotlin-lesson-028",
+    "order": 28,
+    "parent": "kotlin-lesson-017",
+    "chapter": 2,
+    "kind": "explain",
+    "title": "2.5　文本编辑工具",
+    "original": "2.5　文本编辑工具",
+    "translation": null,
+    "number": "2.5",
+    "navigation": "2.5",
+    "aliases": [
+      "文本编辑工具",
+      "2.5文本编辑工具"
+    ],
+    "page": 57,
+    "source": "kt-src-028",
+    "printParent": "kt-src-017",
+    "children": [
+      "kotlin-lesson-029",
+      "kotlin-lesson-030"
+    ],
+    "goal": "核对真实扩展名",
+    "prerequisites": [
+      "kotlin-lesson-017",
+      "kotlin-lesson-027"
+    ],
+    "explanation": "纯文本编辑器只负责写入字符。保存编码、真实文件名和当前目录都会影响后续编译。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把文本保存为 UTF-8 后重新打开，“你好”应仍是两个汉字。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "资源管理器隐藏扩展名，文件实际叫 A.kt.txt，按 A.kt 传参会怎样？",
+      "kind": "课堂讨论",
+      "hints": [
+        "纯文本编辑器只负责写入字符。",
+        "把文本保存为 UTF-8 后重新打开，“你好”应仍是两个汉字。"
+      ],
+      "answer": "找不到对应路径。先显示完整文件名，排除多余后缀。",
+      "pitfall": "先显示完整文件名，排除多余后缀。"
+    },
+    "limit": "只读工具配置，不启动本机程序。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-029",
+        "focus": "识别着色的局限"
+      },
+      {
+        "target": "kotlin-lesson-030",
+        "focus": "处理带空格路径"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-029",
+    "order": 29,
+    "parent": "kotlin-lesson-028",
+    "chapter": 2,
+    "kind": "read-check",
+    "title": "2.5.1　在Sublime Text中安装Kotlin语言包",
+    "original": "2.5.1　在Sublime Text中安装Kotlin语言包",
+    "translation": null,
+    "number": "2.5.1",
+    "navigation": "2.5.1",
+    "aliases": [
+      "在Sublime Text中安装Kotlin语言包",
+      "2.5.1在SublimeText中安装Kotlin语言包"
+    ],
+    "page": 57,
+    "source": "kt-src-029",
+    "printParent": "kt-src-028",
+    "children": [],
+    "goal": "识别着色的局限",
+    "prerequisites": [
+      "kotlin-lesson-028"
+    ],
+    "explanation": "语法包把标记映射成颜色，便于识别关键字和引号。它看不到所有项目类型信息。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "颜色方案变化只改变显示，字符串 \"blue\" 的内容不变。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-029.check",
+      "prompt": "println(missing) 中调用名有颜色，missing 一定有定义吗？",
+      "kind": "解释判断",
+      "hints": [
+        "语法包把标记映射成颜色，便于识别关键字和引号。",
+        "颜色方案变化只改变显示，字符串 \"blue\" 的内容不变。"
+      ],
+      "answer": "仍可能是未解析引用。高亮成功只说明编辑器识别了词形。",
+      "pitfall": "高亮成功只说明编辑器识别了词形。"
+    },
+    "limit": "只读工具配置，不启动本机程序。"
+  },
+  {
+    "id": "kotlin-lesson-030",
+    "order": 30,
+    "parent": "kotlin-lesson-028",
+    "chapter": 2,
+    "kind": "read-check",
+    "title": "2.5.2　Sublime Text与Kotlin编译器集成",
+    "original": "2.5.2　Sublime Text与Kotlin编译器集成",
+    "translation": null,
+    "number": "2.5.2",
+    "navigation": "2.5.2",
+    "aliases": [
+      "Sublime Text与Kotlin编译器集成",
+      "2.5.2SublimeText与Kotlin编译器集成"
+    ],
+    "page": 58,
+    "source": "kt-src-030",
+    "printParent": "kt-src-028",
+    "children": [],
+    "goal": "处理带空格路径",
+    "prerequisites": [
+      "kotlin-lesson-028",
+      "kotlin-lesson-029"
+    ],
+    "explanation": "编辑器构建命令要传当前文件的完整路径，并能显示编译器的错误输出。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "编辑器未保存时，外部编译命令仍读取上次落盘的文字。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-030.check",
+      "prompt": "目录叫 My Books，未给文件参数加引号时为何提示多余输入？",
+      "kind": "解释判断",
+      "hints": [
+        "编辑器构建命令要传当前文件的完整路径，并能显示编译器的错误输出。",
+        "编辑器未保存时，外部编译命令仍读取上次落盘的文字。"
+      ],
+      "answer": "空格把一个路径分成了两段。把完整路径作为单个参数传递。",
+      "pitfall": "把完整路径作为单个参数传递。"
+    },
+    "limit": "只读工具配置，不启动本机程序。"
+  },
+  {
+    "id": "kotlin-lesson-031",
+    "order": 31,
+    "parent": "kotlin-lesson-017",
+    "chapter": 2,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 61,
+    "source": "kt-src-031",
+    "printParent": "kt-src-017",
+    "children": [],
+    "goal": "比较启动配置",
+    "prerequisites": [
+      "kotlin-lesson-017",
+      "kotlin-lesson-030"
+    ],
+    "explanation": "用同一条问候依次验证保存、编译、启动，能缩小故障范围。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "命令行和编辑器都输出同一份新标记 v2，说明两条路径都取到了更新。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-031.check",
+      "prompt": "独立终端生成新版 jar，编辑器运行却输出旧文字，应比较什么？",
+      "kind": "解释判断",
+      "hints": [
+        "用同一条问候依次验证保存、编译、启动，能缩小故障范围。",
+        "命令行和编辑器都输出同一份新标记 v2，说明两条路径都取到了更新。"
+      ],
+      "answer": "比较启动配置指向的产物和两份文件时间。先排路径分叉再改源码。",
+      "pitfall": "先排路径分叉再改源码。"
+    },
+    "limit": "只读工具配置，不启动本机程序。"
+  }
+]

@@ -1,0 +1,1328 @@
+[
+  {
+    "id": "kotlin-lesson-370",
+    "order": 370,
+    "parent": null,
+    "chapter": 23,
+    "kind": "explain",
+    "title": "第 23 章　网络编程",
+    "original": "第 23 章　网络编程",
+    "translation": null,
+    "number": "23",
+    "navigation": "23",
+    "aliases": [
+      "网络编程",
+      "第23章网络编程"
+    ],
+    "page": 404,
+    "source": "kt-src-370",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-371",
+      "kotlin-lesson-376",
+      "kotlin-lesson-382",
+      "kotlin-lesson-386",
+      "kotlin-lesson-390",
+      "kotlin-lesson-397"
+    ],
+    "goal": "识别消息编码错配",
+    "prerequisites": [
+      "kotlin-lesson-369"
+    ],
+    "explanation": "网络程序让两个独立进程交换数据。先约定目的地、传输方式和消息格式，才能解释接收到的字节。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两个程序约定先发长度 2 再发 AB，接收端累计到两字节后交付消息。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "两端都能连接，一端发数字文本 \"42\"，另一端按四字节整数读，会成功吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "网络程序让两个独立进程交换数据。",
+        "两个程序约定先发长度 2 再发 AB，接收端累计到两字节后交付消息。"
+      ],
+      "answer": "可能一直等剩余字节。连接建立没有保证编码一致。",
+      "pitfall": "连接建立没有保证编码一致。"
+    },
+    "limit": "不打开网络连接。",
+    "transfer": {
+      "prompt": "发送方声明消息长 5 字节，对端收到 2 字节后超时，与明确读到结束有什么区别？",
+      "criteria": "超时表示当前等待期限内没收齐，断开则此流不能再补齐。两种情况都不能把当前的 2 字节交作完整消息。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-371",
+        "focus": "分层定位访问故障"
+      },
+      {
+        "target": "kotlin-lesson-376",
+        "focus": "约定首个发送方"
+      },
+      {
+        "target": "kotlin-lesson-382",
+        "focus": "识别丢包和乱序"
+      },
+      {
+        "target": "kotlin-lesson-386",
+        "focus": "保留编号书写格式"
+      },
+      {
+        "target": "kotlin-lesson-390",
+        "focus": "区分响应和解析成功"
+      },
+      {
+        "target": "kotlin-lesson-397",
+        "focus": "识别尚未收全的消息"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-371",
+    "order": 371,
+    "parent": "kotlin-lesson-370",
+    "chapter": 23,
+    "kind": "explain",
+    "title": "23.1　网络基础",
+    "original": "23.1　网络基础",
+    "translation": null,
+    "number": "23.1",
+    "navigation": "23.1",
+    "aliases": [
+      "网络基础",
+      "23.1网络基础"
+    ],
+    "page": 405,
+    "source": "kt-src-371",
+    "printParent": "kt-src-370",
+    "children": [
+      "kotlin-lesson-372",
+      "kotlin-lesson-373",
+      "kotlin-lesson-374",
+      "kotlin-lesson-375"
+    ],
+    "goal": "分层定位访问故障",
+    "prerequisites": [
+      "kotlin-lesson-370"
+    ],
+    "explanation": "定位网络问题可分为名字解析、到达主机、到达服务、解析响应。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "目标地址解析正常而服务无响应时，需要继续检查下一层。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "主机地址已经解析出来，就能断定指定服务在线吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "定位网络问题可分为名字解析、到达主机、到达服务、解析响应。",
+        "目标地址解析正常而服务无响应时，需要继续检查下一层。"
+      ],
+      "answer": "不能。目标端口可能没有监听，解析只是其中一步。",
+      "pitfall": "目标端口可能没有监听，解析只是其中一步。"
+    },
+    "limit": "不打开网络连接。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-372",
+        "focus": "判断双向消息的角色"
+      },
+      {
+        "target": "kotlin-lesson-373",
+        "focus": "区分写入次数与读取次数"
+      },
+      {
+        "target": "kotlin-lesson-374",
+        "focus": "追踪回环地址的目标"
+      },
+      {
+        "target": "kotlin-lesson-375",
+        "focus": "区分不同协议的端点"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-372",
+    "order": 372,
+    "parent": "kotlin-lesson-371",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.1.1　网络结构",
+    "original": "23.1.1　网络结构",
+    "translation": null,
+    "number": "23.1.1",
+    "navigation": "23.1.1",
+    "aliases": [
+      "网络结构",
+      "23.1.1网络结构"
+    ],
+    "page": 405,
+    "source": "kt-src-372",
+    "printParent": "kt-src-371",
+    "children": [],
+    "goal": "判断双向消息的角色",
+    "prerequisites": [
+      "kotlin-lesson-371"
+    ],
+    "explanation": "客户端和服务端按本次交互承担不同角色。发起连接的一端可以在连接中继续接收消息。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "客户端发出查询，服务端可在同一连接返回两条结果。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-372.check",
+      "prompt": "客服通知由服务端发回，是否必须让原客户端也变成监听服务器？",
+      "kind": "解释判断",
+      "hints": [
+        "客户端和服务端按本次交互承担不同角色。",
+        "客户端发出查询，服务端可在同一连接返回两条结果。"
+      ],
+      "answer": "现有双向连接可承载返回消息，角色不由每个包的方向决定。",
+      "pitfall": "现有双向连接可承载返回消息，角色不由每个包的方向决定。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-373",
+    "order": 373,
+    "parent": "kotlin-lesson-371",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.1.2　TCP/IP协议",
+    "original": "23.1.2　TCP/IP协议",
+    "translation": null,
+    "number": "23.1.2",
+    "navigation": "23.1.2",
+    "aliases": [
+      "TCP/IP协议",
+      "23.1.2TCP/IP协议"
+    ],
+    "page": 406,
+    "source": "kt-src-373",
+    "printParent": "kt-src-371",
+    "children": [],
+    "goal": "区分写入次数与读取次数",
+    "prerequisites": [
+      "kotlin-lesson-371",
+      "kotlin-lesson-372"
+    ],
+    "explanation": "IP 负责寻址和传送数据包，TCP 在其上提供有序字节流。应用仍需定义消息边界。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一段有序文本可以拆成不同大小的数据块到达。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-373.check",
+      "prompt": "一次发两条短文本，TCP 接收侧必定恰好读两次吗？",
+      "kind": "解释判断",
+      "hints": [
+        "IP 负责寻址和传送数据包，TCP 在其上提供有序字节流。",
+        "同一段有序文本可以拆成不同大小的数据块到达。"
+      ],
+      "answer": "不保证。可能一次读完或分多次读，要按约定拆分。",
+      "pitfall": "可能一次读完或分多次读，要按约定拆分。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-374",
+    "order": 374,
+    "parent": "kotlin-lesson-371",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.1.3　IP地址",
+    "original": "23.1.3　IP地址",
+    "translation": null,
+    "number": "23.1.3",
+    "navigation": "23.1.3",
+    "aliases": [
+      "IP地址",
+      "23.1.3IP地址"
+    ],
+    "page": 406,
+    "source": "kt-src-374",
+    "printParent": "kt-src-371",
+    "children": [],
+    "goal": "追踪回环地址的目标",
+    "prerequisites": [
+      "kotlin-lesson-371",
+      "kotlin-lesson-373"
+    ],
+    "explanation": "地址指向网络接口，回环地址表示发起访问的机器自身。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "在本机访问回环地址，目标仍在本机网络栈内。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-374.check",
+      "prompt": "把测试程序从甲机移到乙机，仍使用 127.0.0.1，它会找甲机吗？",
+      "kind": "解释判断",
+      "hints": [
+        "地址指向网络接口，回环地址表示发起访问的机器自身。",
+        "在本机访问回环地址，目标仍在本机网络栈内。"
+      ],
+      "answer": "它会找乙机自己。回环地址不随原服务所在机器迁移。",
+      "pitfall": "回环地址不随原服务所在机器迁移。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-375",
+    "order": 375,
+    "parent": "kotlin-lesson-371",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.1.4　端口",
+    "original": "23.1.4　端口",
+    "translation": null,
+    "number": "23.1.4",
+    "navigation": "23.1.4",
+    "aliases": [
+      "端口",
+      "23.1.4端口"
+    ],
+    "page": 407,
+    "source": "kt-src-375",
+    "printParent": "kt-src-371",
+    "children": [],
+    "goal": "区分不同协议的端点",
+    "prerequisites": [
+      "kotlin-lesson-371",
+      "kotlin-lesson-374"
+    ],
+    "explanation": "端口把同一主机上的传输交给对应服务。协议也参与区分端点。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一台机器可分别为两个本地服务安排不同端口。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-375.check",
+      "prompt": "同一地址上 TCP 端口 5000 有服务，向 UDP 5000 发包能自动交给它吗？",
+      "kind": "解释判断",
+      "hints": [
+        "端口把同一主机上的传输交给对应服务。",
+        "同一台机器可分别为两个本地服务安排不同端口。"
+      ],
+      "answer": "不会。两个传输协议的端点彼此独立。",
+      "pitfall": "两个传输协议的端点彼此独立。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-376",
+    "order": 376,
+    "parent": "kotlin-lesson-370",
+    "chapter": 23,
+    "kind": "explain",
+    "title": "23.2　TCP Socket低层次网络编程",
+    "original": "23.2　TCP Socket低层次网络编程",
+    "translation": null,
+    "number": "23.2",
+    "navigation": "23.2",
+    "aliases": [
+      "TCP Socket低层次网络编程",
+      "23.2TCPSocket低层次网络编程"
+    ],
+    "page": 408,
+    "source": "kt-src-376",
+    "printParent": "kt-src-370",
+    "children": [
+      "kotlin-lesson-377",
+      "kotlin-lesson-378",
+      "kotlin-lesson-379",
+      "kotlin-lesson-380",
+      "kotlin-lesson-381"
+    ],
+    "goal": "约定首个发送方",
+    "prerequisites": [
+      "kotlin-lesson-370",
+      "kotlin-lesson-375"
+    ],
+    "explanation": "TCP 套接字提供连接上的输入流和输出流。双方都要清楚谁先发送、怎样识别完整请求。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一端先送问候，另一端读完约定的结束标记后回复。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "双方连接后都先等对方发第一行，会怎样？",
+      "kind": "课堂讨论",
+      "hints": [
+        "TCP 套接字提供连接上的输入流和输出流。",
+        "一端先送问候，另一端读完约定的结束标记后回复。"
+      ],
+      "answer": "在没有超时或关闭时可能一直等待。应约定首个发送方。",
+      "pitfall": "应约定首个发送方。"
+    },
+    "limit": "不打开网络连接。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-377",
+        "focus": "还原分批收到的字节"
+      },
+      {
+        "target": "kotlin-lesson-378",
+        "focus": "分开关闭连接与监听"
+      },
+      {
+        "target": "kotlin-lesson-379",
+        "focus": "判断是否还需继续接收"
+      },
+      {
+        "target": "kotlin-lesson-380",
+        "focus": "配对请求和连接"
+      },
+      {
+        "target": "kotlin-lesson-381",
+        "focus": "检测文件提前结束"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-377",
+    "order": 377,
+    "parent": "kotlin-lesson-376",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.2.1　TCP Socket通信概述",
+    "original": "23.2.1　TCP Socket通信概述",
+    "translation": null,
+    "number": "23.2.1",
+    "navigation": "23.2.1",
+    "aliases": [
+      "TCP Socket通信概述",
+      "23.2.1TCPSocket通信概述"
+    ],
+    "page": 408,
+    "source": "kt-src-377",
+    "printParent": "kt-src-376",
+    "children": [],
+    "goal": "还原分批收到的字节",
+    "prerequisites": [
+      "kotlin-lesson-376"
+    ],
+    "explanation": "TCP 保持字节顺序，不记录应用每次 write 的分界。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "第一次收到 A，第二次收到 BC，按长度 3 可还原 ABC。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-377.check",
+      "prompt": "发送方依次写 AB 和 CD，接收方先读到 A 再读 BCD 合法吗？",
+      "kind": "解释判断",
+      "hints": [
+        "TCP 保持字节顺序，不记录应用每次 write 的分界。",
+        "第一次收到 A，第二次收到 BC，按长度 3 可还原 ABC。"
+      ],
+      "answer": "合法。拼起来仍是 ABCD，消息划分要依靠上层规则。",
+      "pitfall": "拼起来仍是 ABCD，消息划分要依靠上层规则。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-378",
+    "order": 378,
+    "parent": "kotlin-lesson-376",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.2.2　TCP Socket通信过程",
+    "original": "23.2.2　TCP Socket通信过程",
+    "translation": null,
+    "number": "23.2.2",
+    "navigation": "23.2.2",
+    "aliases": [
+      "TCP Socket通信过程",
+      "23.2.2TCPSocket通信过程"
+    ],
+    "page": 408,
+    "source": "kt-src-378",
+    "printParent": "kt-src-376",
+    "children": [],
+    "goal": "分开关闭连接与监听",
+    "prerequisites": [
+      "kotlin-lesson-376",
+      "kotlin-lesson-377"
+    ],
+    "explanation": "从监听到通信要经过连接建立和接受。接收完成后，还需关闭每条连接使用的资源。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "监听端接受新请求后得到一条独立会话，原监听仍可等待下一次。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-378.check",
+      "prompt": "处理首位访客后关掉监听套接字，下一位还能被正常接受吗？",
+      "kind": "解释判断",
+      "hints": [
+        "从监听到通信要经过连接建立和接受。",
+        "监听端接受新请求后得到一条独立会话，原监听仍可等待下一次。"
+      ],
+      "answer": "不能继续接受。应区分本次会话和长期监听对象。",
+      "pitfall": "应区分本次会话和长期监听对象。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-379",
+    "order": 379,
+    "parent": "kotlin-lesson-376",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.2.3　Socket类",
+    "original": "23.2.3　Socket类",
+    "translation": null,
+    "number": "23.2.3",
+    "navigation": "23.2.3",
+    "aliases": [
+      "Socket类",
+      "23.2.3Socket类"
+    ],
+    "page": 409,
+    "source": "kt-src-379",
+    "printParent": "kt-src-376",
+    "children": [],
+    "goal": "判断是否还需继续接收",
+    "prerequisites": [
+      "kotlin-lesson-376",
+      "kotlin-lesson-378"
+    ],
+    "explanation": "Socket 表示通信两端之间的一条连接。read 返回结束时，说明该方向已无后续数据。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "读入缓冲区请求 6 字节，实际返回 2，就只累计 2。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-379.check",
+      "prompt": "一次读取只收到预期 8 字节中的 3 字节，是否马上判为结束？",
+      "kind": "解释判断",
+      "hints": [
+        "Socket 表示通信两端之间的一条连接。",
+        "读入缓冲区请求 6 字节，实际返回 2，就只累计 2。"
+      ],
+      "answer": "不能。继续累计。只有读到结束标记仍不够，才说明消息不完整。",
+      "pitfall": "继续累计。只有读到结束标记仍不够，才说明消息不完整。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-380",
+    "order": 380,
+    "parent": "kotlin-lesson-376",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.2.4　ServerSocket类",
+    "original": "23.2.4　ServerSocket类",
+    "translation": null,
+    "number": "23.2.4",
+    "navigation": "23.2.4",
+    "aliases": [
+      "ServerSocket类",
+      "23.2.4ServerSocket类"
+    ],
+    "page": 410,
+    "source": "kt-src-380",
+    "printParent": "kt-src-376",
+    "children": [],
+    "goal": "配对请求和连接",
+    "prerequisites": [
+      "kotlin-lesson-376",
+      "kotlin-lesson-379"
+    ],
+    "explanation": "ServerSocket 等待连接，accept 成功后交出用于该会话的新 Socket。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两次 accept 对应甲乙两条会话，各有各的输入流。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-380.check",
+      "prompt": "同时服务两位读者，可以把第二位的数据写给第一次返回的连接吗？",
+      "kind": "解释判断",
+      "hints": [
+        "ServerSocket 等待连接，accept 成功后交出用于该会话的新 Socket。",
+        "两次 accept 对应甲乙两条会话，各有各的输入流。"
+      ],
+      "answer": "会发给错误对象。每个会话都要保留自己的连接身份。",
+      "pitfall": "每个会话都要保留自己的连接身份。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-381",
+    "order": 381,
+    "parent": "kotlin-lesson-376",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.2.5　案例：文件上传工具",
+    "original": "23.2.5　案例：文件上传工具",
+    "translation": null,
+    "number": "23.2.5",
+    "navigation": "23.2.5",
+    "aliases": [
+      "案例：文件上传工具",
+      "23.2.5案例：文件上传工具"
+    ],
+    "page": 410,
+    "source": "kt-src-381",
+    "printParent": "kt-src-376",
+    "children": [],
+    "goal": "检测文件提前结束",
+    "prerequisites": [
+      "kotlin-lesson-376",
+      "kotlin-lesson-380"
+    ],
+    "explanation": "文件上传可先传长度，再按字节累计，累计足够才确认完整。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "文件头标 5，按 2 和 3 两段接收，累计达到约定长度。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-381.check",
+      "prompt": "头部声明 9 字节，先收 4 再收 3 就结束，能显示成功吗？",
+      "kind": "解释判断",
+      "hints": [
+        "文件上传可先传长度，再按字节累计，累计足够才确认完整。",
+        "文件头标 5，按 2 和 3 两段接收，累计达到约定长度。"
+      ],
+      "answer": "只有 7 字节，还缺 2。应报告未完成，不能把断开当成正常结束。",
+      "pitfall": "应报告未完成，不能把断开当成正常结束。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-382",
+    "order": 382,
+    "parent": "kotlin-lesson-370",
+    "chapter": 23,
+    "kind": "explain",
+    "title": "23.3　UDP Socket低层次网络编程",
+    "original": "23.3　UDP Socket低层次网络编程",
+    "translation": null,
+    "number": "23.3",
+    "navigation": "23.3",
+    "aliases": [
+      "UDP Socket低层次网络编程",
+      "23.3UDPSocket低层次网络编程"
+    ],
+    "page": 413,
+    "source": "kt-src-382",
+    "printParent": "kt-src-370",
+    "children": [
+      "kotlin-lesson-383",
+      "kotlin-lesson-384",
+      "kotlin-lesson-385"
+    ],
+    "goal": "识别丢包和乱序",
+    "prerequisites": [
+      "kotlin-lesson-370",
+      "kotlin-lesson-381"
+    ],
+    "explanation": "UDP 按数据报收发，保留单个报文边界，却不承诺每个包都到达或按序到达。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两个独立报文即使正文相同，也可能代表两次不同事件。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "发送编号 1、2、3，只收到 3、1，能直接依收到次序拼接吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "UDP 按数据报收发，保留单个报文边界，却不承诺每个包都到达或按序到达。",
+        "两个独立报文即使正文相同，也可能代表两次不同事件。"
+      ],
+      "answer": "不能。还缺 2 且顺序被打乱，需要按编号核实。",
+      "pitfall": "还缺 2 且顺序被打乱，需要按编号核实。"
+    },
+    "limit": "不打开网络连接。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-383",
+        "focus": "选择当前回复目的地"
+      },
+      {
+        "target": "kotlin-lesson-384",
+        "focus": "提取报文有效载荷"
+      },
+      {
+        "target": "kotlin-lesson-385",
+        "focus": "识别重复分片"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-383",
+    "order": 383,
+    "parent": "kotlin-lesson-382",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.3.1　DatagramSocket类",
+    "original": "23.3.1　DatagramSocket类",
+    "translation": null,
+    "number": "23.3.1",
+    "navigation": "23.3.1",
+    "aliases": [
+      "DatagramSocket类",
+      "23.3.1DatagramSocket类"
+    ],
+    "page": 413,
+    "source": "kt-src-383",
+    "printParent": "kt-src-382",
+    "children": [],
+    "goal": "选择当前回复目的地",
+    "prerequisites": [
+      "kotlin-lesson-382"
+    ],
+    "explanation": "DatagramSocket 负责发送和接收数据报，收到的每个包可以带不同的来源地址。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一接收端可从每个到达报文中取出其来源。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-383.check",
+      "prompt": "同一接收端先后收到甲和乙的问候，第二次回复应使用谁的地址？",
+      "kind": "解释判断",
+      "hints": [
+        "DatagramSocket 负责发送和接收数据报，收到的每个包可以带不同的来源地址。",
+        "同一接收端可从每个到达报文中取出其来源。"
+      ],
+      "answer": "使用第二个包的来源和端口。沿用第一次的记录会回给甲。",
+      "pitfall": "沿用第一次的记录会回给甲。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-384",
+    "order": 384,
+    "parent": "kotlin-lesson-382",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.3.2　DatagramPacket类",
+    "original": "23.3.2　DatagramPacket类",
+    "translation": null,
+    "number": "23.3.2",
+    "navigation": "23.3.2",
+    "aliases": [
+      "DatagramPacket类",
+      "23.3.2DatagramPacket类"
+    ],
+    "page": 413,
+    "source": "kt-src-384",
+    "printParent": "kt-src-382",
+    "children": [],
+    "goal": "提取报文有效载荷",
+    "prerequisites": [
+      "kotlin-lesson-382",
+      "kotlin-lesson-383"
+    ],
+    "explanation": "DatagramPacket 的缓冲容量和收到的有效长度不同。解码要取有效区间。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "收到 3 字节的有效负载 ABC，只解码该段得到 ABC。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-384.check",
+      "prompt": "缓冲区 256 字节，这次包长 5，解码全部会怎样？",
+      "kind": "解释判断",
+      "hints": [
+        "DatagramPacket 的缓冲容量和收到的有效长度不同。",
+        "收到 3 字节的有效负载 ABC，只解码该段得到 ABC。"
+      ],
+      "answer": "可能读到旧内容或多余零值，应只取偏移开始的 5 个字节。",
+      "pitfall": "可能读到旧内容或多余零值，应只取偏移开始的 5 个字节。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-385",
+    "order": 385,
+    "parent": "kotlin-lesson-382",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.3.3　案例：文件上传工具",
+    "original": "23.3.3　案例：文件上传工具",
+    "translation": null,
+    "number": "23.3.3",
+    "navigation": "23.3.3",
+    "aliases": [
+      "案例：文件上传工具",
+      "23.3.3案例：文件上传工具"
+    ],
+    "page": 414,
+    "source": "kt-src-385",
+    "printParent": "kt-src-382",
+    "children": [],
+    "goal": "识别重复分片",
+    "prerequisites": [
+      "kotlin-lesson-382",
+      "kotlin-lesson-384"
+    ],
+    "explanation": "用 UDP 传文件需要自行处理分片编号、重复包和缺片。可按唯一片号核实进度。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "分片 2 先到、1 后到，按片号排序再组合可恢复原次序。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-385.check",
+      "prompt": "文件分三片，收到 1、1、3 共三包，完成了吗？",
+      "kind": "解释判断",
+      "hints": [
+        "用 UDP 传文件需要自行处理分片编号、重复包和缺片。",
+        "分片 2 先到、1 后到，按片号排序再组合可恢复原次序。"
+      ],
+      "answer": "未完成。只有两个不同编号，缺第 2 片，重复包不能增加完成数。",
+      "pitfall": "只有两个不同编号，缺第 2 片，重复包不能增加完成数。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-386",
+    "order": 386,
+    "parent": "kotlin-lesson-370",
+    "chapter": 23,
+    "kind": "explain",
+    "title": "23.4　数据交换格式",
+    "original": "23.4　数据交换格式",
+    "translation": null,
+    "number": "23.4",
+    "navigation": "23.4",
+    "aliases": [
+      "数据交换格式",
+      "23.4数据交换格式"
+    ],
+    "page": 416,
+    "source": "kt-src-386",
+    "printParent": "kt-src-370",
+    "children": [
+      "kotlin-lesson-387",
+      "kotlin-lesson-388",
+      "kotlin-lesson-389"
+    ],
+    "goal": "保留编号书写格式",
+    "prerequisites": [
+      "kotlin-lesson-370",
+      "kotlin-lesson-385"
+    ],
+    "explanation": "交换格式定义字段名称、值类型与缺失约定。读写两端必须对同一字段作相同解释。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "字段 count 用数值 2，字段 name 用文本甲，接收方可直接区分类型。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "编号 007 经过数字字段传递再显示，能保留三位吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "交换格式定义字段名称、值类型与缺失约定。",
+        "字段 count 用数值 2，字段 name 用文本甲，接收方可直接区分类型。"
+      ],
+      "answer": "可能只剩 7。需要保留前导零时用字符串表示编号。",
+      "pitfall": "需要保留前导零时用字符串表示编号。"
+    },
+    "limit": "不打开网络连接。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-387",
+        "focus": "区分布尔与文本"
+      },
+      {
+        "target": "kotlin-lesson-388",
+        "focus": "匹配文档字段与模型"
+      },
+      {
+        "target": "kotlin-lesson-389",
+        "focus": "还原含引号的内容"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-387",
+    "order": 387,
+    "parent": "kotlin-lesson-386",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.4.1　JSON文档结构",
+    "original": "23.4.1　JSON文档结构",
+    "translation": null,
+    "number": "23.4.1",
+    "navigation": "23.4.1",
+    "aliases": [
+      "JSON文档结构",
+      "23.4.1JSON文档结构"
+    ],
+    "page": 417,
+    "source": "kt-src-387",
+    "printParent": "kt-src-386",
+    "children": [],
+    "goal": "区分布尔与文本",
+    "prerequisites": [
+      "kotlin-lesson-386"
+    ],
+    "explanation": "JSON 用对象表达命名字段，用数组表达有顺序的项目。布尔值和带引号的文字类型不同。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "数组 [3,1] 保留次序，首项是 3。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-387.check",
+      "prompt": "{\"open\":\"false\"} 的 open 是布尔值吗？",
+      "kind": "解释判断",
+      "hints": [
+        "JSON 用对象表达命名字段，用数组表达有顺序的项目。",
+        "数组 [3,1] 保留次序，首项是 3。"
+      ],
+      "answer": "它是字符串。去掉引号才是 JSON 的 false。",
+      "pitfall": "去掉引号才是 JSON 的 false。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-388",
+    "order": 388,
+    "parent": "kotlin-lesson-386",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.4.2　使用第三方JSON库",
+    "original": "23.4.2　使用第三方JSON库",
+    "translation": null,
+    "number": "23.4.2",
+    "navigation": "23.4.2",
+    "aliases": [
+      "使用第三方JSON库",
+      "23.4.2使用第三方JSON库"
+    ],
+    "page": 418,
+    "source": "kt-src-388",
+    "printParent": "kt-src-386",
+    "children": [],
+    "goal": "匹配文档字段与模型",
+    "prerequisites": [
+      "kotlin-lesson-386",
+      "kotlin-lesson-387"
+    ],
+    "explanation": "第三方库负责把文档映射到对象。字段缺失、额外字段和类型冲突要依配置与模型处理。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "约定字段可缺省时，解码器可在缺失时使用双方同意的默认值。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-388.check",
+      "prompt": "模型必需字段名为 count，文档只给 total，能自动当同一项吗？",
+      "kind": "解释判断",
+      "hints": [
+        "第三方库负责把文档映射到对象。",
+        "约定字段可缺省时，解码器可在缺失时使用双方同意的默认值。"
+      ],
+      "answer": "通常不能。应约定同名字段或明确映射，不要凭含义相近推断。",
+      "pitfall": "应约定同名字段或明确映射，不要凭含义相近推断。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-389",
+    "order": 389,
+    "parent": "kotlin-lesson-386",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.4.3　JSON数据编码和解码",
+    "original": "23.4.3　JSON数据编码和解码",
+    "translation": null,
+    "number": "23.4.3",
+    "navigation": "23.4.3",
+    "aliases": [
+      "JSON数据编码和解码",
+      "23.4.3JSON数据编码和解码"
+    ],
+    "page": 419,
+    "source": "kt-src-389",
+    "printParent": "kt-src-386",
+    "children": [],
+    "goal": "还原含引号的内容",
+    "prerequisites": [
+      "kotlin-lesson-386",
+      "kotlin-lesson-388"
+    ],
+    "explanation": "编码把对象写成文档，解码把文档还原成值。验证往返要比较字段内容。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一行里包含换行符时，编码成 JSON 字符串需要转义，解码后恢复。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-389.check",
+      "prompt": "名字中带双引号，编码后出现反斜线，说明名字已被修改吗？",
+      "kind": "解释判断",
+      "hints": [
+        "编码把对象写成文档，解码把文档还原成值。",
+        "一行里包含换行符时，编码成 JSON 字符串需要转义，解码后恢复。"
+      ],
+      "answer": "不一定。转义用于表达引号，正确解码后应取回原字符。",
+      "pitfall": "转义用于表达引号，正确解码后应取回原字符。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-390",
+    "order": 390,
+    "parent": "kotlin-lesson-370",
+    "chapter": 23,
+    "kind": "explain",
+    "title": "23.5　访问互联网资源",
+    "original": "23.5　访问互联网资源",
+    "translation": null,
+    "number": "23.5",
+    "navigation": "23.5",
+    "aliases": [
+      "访问互联网资源",
+      "23.5访问互联网资源"
+    ],
+    "page": 422,
+    "source": "kt-src-390",
+    "printParent": "kt-src-370",
+    "children": [
+      "kotlin-lesson-391",
+      "kotlin-lesson-392",
+      "kotlin-lesson-393",
+      "kotlin-lesson-394",
+      "kotlin-lesson-395",
+      "kotlin-lesson-396"
+    ],
+    "goal": "区分响应和解析成功",
+    "prerequisites": [
+      "kotlin-lesson-370",
+      "kotlin-lesson-389"
+    ],
+    "explanation": "访问远端资源要分开记录连接结果、响应状态和内容解析结果。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "资源返回了文本却没有要求的字段，仍需报告解析失败。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "拿到响应状态 200 但内容为空，可以直接当作一条商品记录吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "访问远端资源要分开记录连接结果、响应状态和内容解析结果。",
+        "资源返回了文本却没有要求的字段，仍需报告解析失败。"
+      ],
+      "answer": "不可以。还要根据响应契约检查内容，成功状态不补齐字段。",
+      "pitfall": "还要根据响应契约检查内容，成功状态不补齐字段。"
+    },
+    "limit": "不打开网络连接。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-391",
+        "focus": "划分查询与片段"
+      },
+      {
+        "target": "kotlin-lesson-392",
+        "focus": "从响应状态定位资源问题"
+      },
+      {
+        "target": "kotlin-lesson-393",
+        "focus": "区分描述位置与获取内容"
+      },
+      {
+        "target": "kotlin-lesson-394",
+        "focus": "避免查询参数误拆"
+      },
+      {
+        "target": "kotlin-lesson-395",
+        "focus": "识别重复提交风险"
+      },
+      {
+        "target": "kotlin-lesson-396",
+        "focus": "按累计字节计算进度"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-391",
+    "order": 391,
+    "parent": "kotlin-lesson-390",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.5.1　URL概念",
+    "original": "23.5.1　URL概念",
+    "translation": null,
+    "number": "23.5.1",
+    "navigation": "23.5.1",
+    "aliases": [
+      "URL概念",
+      "23.5.1URL概念"
+    ],
+    "page": 422,
+    "source": "kt-src-391",
+    "printParent": "kt-src-390",
+    "children": [],
+    "goal": "划分查询与片段",
+    "prerequisites": [
+      "kotlin-lesson-390"
+    ],
+    "explanation": "URL 包含方案、主机、路径等部分。问号后是查询，井号后通常是客户端定位片段。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "/list?page=2 的路径为 /list，查询部分指定第 2 页。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-391.check",
+      "prompt": "路径 /book?id=7#notes 中选书的参数是什么？",
+      "kind": "解释判断",
+      "hints": [
+        "URL 包含方案、主机、路径等部分。",
+        "/list?page=2 的路径为 /list，查询部分指定第 2 页。"
+      ],
+      "answer": "查询项 id=7。notes 用于定位片段，不能当作编号的一部分。",
+      "pitfall": "notes 用于定位片段，不能当作编号的一部分。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-392",
+    "order": 392,
+    "parent": "kotlin-lesson-390",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.5.2　HTTP/HTTPS协议",
+    "original": "23.5.2　HTTP/HTTPS协议",
+    "translation": null,
+    "number": "23.5.2",
+    "navigation": "23.5.2",
+    "aliases": [
+      "HTTP/HTTPS协议",
+      "23.5.2HTTP/HTTPS协议"
+    ],
+    "page": 422,
+    "source": "kt-src-392",
+    "printParent": "kt-src-390",
+    "children": [],
+    "goal": "从响应状态定位资源问题",
+    "prerequisites": [
+      "kotlin-lesson-390",
+      "kotlin-lesson-391"
+    ],
+    "explanation": "HTTP 用请求与响应交换资源，HTTPS 在传输上增加 TLS。应用仍要判断响应状态。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "收到 200 后读取内容，收到 404 时进入资源缺失提示。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-392.check",
+      "prompt": "HTTPS 返回 404 是因没有加密吗？",
+      "kind": "解释判断",
+      "hints": [
+        "HTTP 用请求与响应交换资源，HTTPS 在传输上增加 TLS。",
+        "收到 200 后读取内容，收到 404 时进入资源缺失提示。"
+      ],
+      "answer": "不是。已收到资源未找到的响应，应核实请求路径。",
+      "pitfall": "已收到资源未找到的响应，应核实请求路径。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-393",
+    "order": 393,
+    "parent": "kotlin-lesson-390",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.5.3　使用URL类",
+    "original": "23.5.3　使用URL类",
+    "translation": null,
+    "number": "23.5.3",
+    "navigation": "23.5.3",
+    "aliases": [
+      "使用URL类",
+      "23.5.3使用URL类"
+    ],
+    "page": 423,
+    "source": "kt-src-393",
+    "printParent": "kt-src-390",
+    "children": [],
+    "goal": "区分描述位置与获取内容",
+    "prerequisites": [
+      "kotlin-lesson-390",
+      "kotlin-lesson-392"
+    ],
+    "explanation": "URL 对象描述资源位置，真正读取还需要打开连接或流。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "构造资源位置后只读取其路径，不必下载正文。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-393.check",
+      "prompt": "构造一个语法正确的位置对象，就能证明该文件可以下载吗？",
+      "kind": "解释判断",
+      "hints": [
+        "URL 对象描述资源位置，真正读取还需要打开连接或流。",
+        "构造资源位置后只读取其路径，不必下载正文。"
+      ],
+      "answer": "不能。资源可能不存在，访问动作才会得到结果。",
+      "pitfall": "资源可能不存在，访问动作才会得到结果。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-394",
+    "order": 394,
+    "parent": "kotlin-lesson-390",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.5.4　使用HttpURLConnection发送GET请求",
+    "original": "23.5.4　使用HttpURLConnection发送GET请求",
+    "translation": null,
+    "number": "23.5.4",
+    "navigation": "23.5.4",
+    "aliases": [
+      "使用HttpURLConnection发送GET请求",
+      "23.5.4使用HttpURLConnection发送GET请求"
+    ],
+    "page": 423,
+    "source": "kt-src-394",
+    "printParent": "kt-src-390",
+    "children": [],
+    "goal": "避免查询参数误拆",
+    "prerequisites": [
+      "kotlin-lesson-390",
+      "kotlin-lesson-393"
+    ],
+    "explanation": "以 GET 查询时把参数放在适当的查询字段中，避免让参数内容变成新的分隔符。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "请求第 3 页可用 page=3 表示查询条件。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-394.check",
+      "prompt": "搜索词为 A&B，直接拼到 q= 后面会有何歧义？",
+      "kind": "解释判断",
+      "hints": [
+        "以 GET 查询时把参数放在适当的查询字段中，避免让参数内容变成新的分隔符。",
+        "请求第 3 页可用 page=3 表示查询条件。"
+      ],
+      "answer": "& 可能被解释成下一字段的分隔符。对参数值编码可保留这个字符。",
+      "pitfall": "对参数值编码可保留这个字符。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-395",
+    "order": 395,
+    "parent": "kotlin-lesson-390",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.5.5　使用HttpURLConnection发送POST请求",
+    "original": "23.5.5　使用HttpURLConnection发送POST请求",
+    "translation": null,
+    "number": "23.5.5",
+    "navigation": "23.5.5",
+    "aliases": [
+      "使用HttpURLConnection发送POST请求",
+      "23.5.5使用HttpURLConnection发送POST请求"
+    ],
+    "page": 424,
+    "source": "kt-src-395",
+    "printParent": "kt-src-390",
+    "children": [],
+    "goal": "识别重复提交风险",
+    "prerequisites": [
+      "kotlin-lesson-390",
+      "kotlin-lesson-394"
+    ],
+    "explanation": "POST 的请求体有独立的格式和编码声明。接收方要按同一约定解析，并对重复提交作明确处理。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "提交两条记录时把记录数组放进约定格式的请求体，接收端按数组读取。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-395.check",
+      "prompt": "创建订单后回包丢失，立即再交一份能保证只有一单吗？",
+      "kind": "解释判断",
+      "hints": [
+        "POST 的请求体有独立的格式和编码声明。",
+        "提交两条记录时把记录数组放进约定格式的请求体，接收端按数组读取。"
+      ],
+      "answer": "不能。可以用业务请求编号查证并识别重复操作。",
+      "pitfall": "可以用业务请求编号查证并识别重复操作。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-396",
+    "order": 396,
+    "parent": "kotlin-lesson-390",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "23.5.6　实例：Downloader",
+    "original": "23.5.6　实例：Downloader",
+    "translation": null,
+    "number": "23.5.6",
+    "navigation": "23.5.6",
+    "aliases": [
+      "实例：Downloader",
+      "23.5.6实例：Downloader"
+    ],
+    "page": 425,
+    "source": "kt-src-396",
+    "printParent": "kt-src-390",
+    "children": [],
+    "goal": "按累计字节计算进度",
+    "prerequisites": [
+      "kotlin-lesson-390",
+      "kotlin-lesson-395"
+    ],
+    "explanation": "下载进度应按实际收到的字节累计。总长度未知时可以显示已收大小，避免给出虚假百分比。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "总长 400，已读 100，完成度为四分之一。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-396.check",
+      "prompt": "预计 1000 字节，先读 300 再读 150，进度多少？",
+      "kind": "解释判断",
+      "hints": [
+        "下载进度应按实际收到的字节累计。",
+        "总长 400，已读 100，完成度为四分之一。"
+      ],
+      "answer": "累计 450 字节，即 45%。不能把最后一次的 150 当作总数。",
+      "pitfall": "不能把最后一次的 150 当作总数。"
+    },
+    "limit": "不打开网络连接。"
+  },
+  {
+    "id": "kotlin-lesson-397",
+    "order": 397,
+    "parent": "kotlin-lesson-370",
+    "chapter": 23,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 427,
+    "source": "kt-src-397",
+    "printParent": "kt-src-370",
+    "children": [],
+    "goal": "识别尚未收全的消息",
+    "prerequisites": [
+      "kotlin-lesson-370",
+      "kotlin-lesson-396"
+    ],
+    "explanation": "网络排错时逐层寻找最后一个可确认的事实。收到字节、得到整包和解析成功需要不同证据。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "读到完整数据之后仍要验证字段是否满足当前消息类型。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-397.check",
+      "prompt": "连接仍在，消息长度字段为 12，当前仅 8 字节，应立刻按 JSON 解码吗？",
+      "kind": "解释判断",
+      "hints": [
+        "网络排错时逐层寻找最后一个可确认的事实。",
+        "读到完整数据之后仍要验证字段是否满足当前消息类型。"
+      ],
+      "answer": "先等余下 4 字节。半包导致的解析错误不能判为发送端格式必错。",
+      "pitfall": "半包导致的解析错误不能判为发送端格式必错。"
+    },
+    "limit": "不打开网络连接。"
+  }
+]

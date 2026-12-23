@@ -87,7 +87,8 @@ export function AppearanceSettings() {
   const { state } = useLearning();
   const appearance = useAppearance();
   const [resetOpen, setResetOpen] = useState(false);
-  const busy = state.status === 'loading' || state.status === 'saving';
+  const busy =
+    state.status === 'loading' || state.status === 'saving' || appearance.preparingDefaults;
   const writable =
     !!state.snapshot &&
     !busy &&
@@ -108,7 +109,7 @@ export function AppearanceSettings() {
             ? '临时默认外观'
             : appearance.loaded?.status === 'fallback'
               ? '临时回退外观'
-              : !state.snapshot
+              : !state.snapshot || appearance.preparingDefaults
                 ? '正在读取外观'
                 : appearance.draft
                   ? '预览中，尚未保存'

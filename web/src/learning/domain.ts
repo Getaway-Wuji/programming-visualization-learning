@@ -1,4 +1,17 @@
 import { mysqlExercise, mysqlPackageRef, isMysqlProgress } from '../mysql-course/identities';
+import {
+  csharpExercise,
+  csharpPackageRef,
+  isCsharpSubject,
+  isCsharpProgress,
+} from '../csharp-course/records';
+import { goExercise, goPackageRef, isGoSubject, isGoProgress } from '../go-course/records';
+import {
+  kotlinExercise,
+  kotlinPackageRef,
+  isKotlinSubject,
+  isKotlinProgress,
+} from '../kotlin-course/records';
 import { isJavaProgress, javaExercise, javaPackageRef } from '../java/identities';
 import { cppExercise, cppPackageRef, isCppProgress } from '../cpp-course/identities';
 import { rustExercise, rustPackageRef, isRustProgress } from '../rust2018-course/identities';
@@ -87,6 +100,21 @@ export function isCompatibleLearningHistory(
   if (current.ref.id.startsWith('java.') && !isJavaProgress(progress)) return false;
   if (current.ref.id.startsWith('cpp.book.') && !isCppProgress(progress)) return false;
   if (current.ref.id.startsWith('mysql.') && !isMysqlProgress(progress)) return false;
+  if (
+    (isCsharpSubject('lesson.completed', current.ref.id) || current.ref.id.startsWith('csharp.')) &&
+    !isCsharpProgress(progress)
+  )
+    return false;
+  if (
+    (isGoSubject('lesson.completed', current.ref.id) || current.ref.id.startsWith('go.')) &&
+    !isGoProgress(progress)
+  )
+    return false;
+  if (
+    (isKotlinSubject('lesson.completed', current.ref.id) || current.ref.id.startsWith('kotlin-')) &&
+    !isKotlinProgress(progress)
+  )
+    return false;
   if (current.ref.id.startsWith('rust.book.') && !isRustProgress(progress)) return false;
   if (
     /^(lesson|exercise)\.c6\./u.test(current.ref.id) &&
@@ -209,6 +237,15 @@ export function applyRustLearningEvent(snapshot: StorageSnapshot, command: Learn
 export function applyMysqlLearningEvent(snapshot: StorageSnapshot, command: LearningCommand) {
   return applyTextCourseLearningEvent(snapshot, command, 'mysql');
 }
+export function applyCsharpLearningEvent(snapshot: StorageSnapshot, command: LearningCommand) {
+  return applyTextCourseLearningEvent(snapshot, command, 'csharp');
+}
+export function applyGoLearningEvent(snapshot: StorageSnapshot, command: LearningCommand) {
+  return applyTextCourseLearningEvent(snapshot, command, 'go');
+}
+export function applyKotlinLearningEvent(snapshot: StorageSnapshot, command: LearningCommand) {
+  return applyTextCourseLearningEvent(snapshot, command, 'kotlin');
+}
 
 const textCourses = {
   mysql: {
@@ -216,6 +253,24 @@ const textCourses = {
     progress: isMysqlProgress,
     packageRef: mysqlPackageRef,
     lesson: (id: string) => mysqlExercise(id)?.lesson,
+  },
+  csharp: {
+    db: 16,
+    progress: isCsharpProgress,
+    packageRef: csharpPackageRef,
+    lesson: (id: string) => csharpExercise(id)?.lesson,
+  },
+  go: {
+    db: 17,
+    progress: isGoProgress,
+    packageRef: goPackageRef,
+    lesson: (id: string) => goExercise(id)?.lesson,
+  },
+  kotlin: {
+    db: 18,
+    progress: isKotlinProgress,
+    packageRef: kotlinPackageRef,
+    lesson: (id: string) => kotlinExercise(id)?.lesson,
   },
   rust: {
     db: 14,
@@ -278,7 +333,16 @@ function applyTextCourseLearningEvent(
           {
             ...entity(receipt.subjectRef.id),
             lessonRef: lesson.ref,
-            caseKeys: ['case-1', 'case-2', 'case-3', 'case-4'],
+            caseKeys: Array.from(
+              {
+                length:
+                  goExercise(receipt.subjectRef.id)?.groups ??
+                  kotlinExercise(receipt.subjectRef.id)?.groups ??
+                  csharpExercise(receipt.subjectRef.id)?.groups ??
+                  4,
+              },
+              (_, i) => 'case-' + (i + 1),
+            ),
           },
         ]
       : [],

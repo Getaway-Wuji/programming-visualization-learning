@@ -163,6 +163,7 @@ export function collectC6NoteEntries(
     entries.push(entry);
   }
   for (const draft of drafts) {
+    if (draft.evidence) continue;
     const lesson = index.lessons.find((l) => l[1] === draft.nodeRef.id);
     const node = state.c6!.manifest!.nodes.find((n) => `node.${n.id}` === draft.nodeRef.id)!;
     const entry = base(

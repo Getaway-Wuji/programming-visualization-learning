@@ -1,3 +1,4 @@
+import { studioStep, type Experiment } from '../short-course/catalog';
 import type { RustResponse } from '../engine/rust2018-protocol';
 import { applyRustLearningEvent } from './domain';
 import {
@@ -223,8 +224,15 @@ export class RustLearningSession {
     });
   }
 
-  async saveDraft(id: string, source: string, expectedDraft: number | null, epoch: number) {
-    if (!isRustDocument(id)) throw new StorageError('S_CONTENT_INCOMPATIBLE');
+  async saveDraft(
+    id: string,
+    source: string,
+    expectedDraft: number | null,
+    epoch: number,
+    experiment?: Experiment,
+  ) {
+    if (experiment ? !studioStep('rust', id) : !isRustDocument(id))
+      throw new StorageError('S_CONTENT_INCOMPATIBLE');
     const { generation } = this.meta(epoch);
     return this.hooks.run(async () => {
       const storage = this.hooks.storage();
@@ -238,13 +246,16 @@ export class RustLearningSession {
           const prior = state.rows.drafts.find((row) => row.documentId === id);
           if ((prior?.revision ?? null) !== expectedDraft)
             throw new StorageError('S_REVISION_CONFLICT');
-          if (prior?.source === source) return { operations: [] };
+          if ((prior?.experiment?.help ?? 0) > (experiment?.help ?? 0))
+            throw new StorageError('S_REVISION_CONFLICT');
+          if (!experiment && prior?.source === source) return { operations: [] };
           return {
             operations: [],
             draft: {
               draftVersion: '2.2.0',
               generation,
               documentId: id,
+              ...(experiment ? { experiment } : {}),
               source,
               revision: state.snapshot.meta.revision + 1,
               updatedAt: this.hooks.clock(),
@@ -255,7 +266,11 @@ export class RustLearningSession {
       await this.hooks.saved(saved, generation, epoch);
       const current = await this.read(epoch);
       const savedDraft = current.drafts.find((row) => row.documentId === id);
-      if (savedDraft?.source !== source) throw new StorageError('S_REVISION_CONFLICT');
+      if (
+        savedDraft?.source !== source ||
+        JSON.stringify(savedDraft.experiment) !== JSON.stringify(experiment)
+      )
+        throw new StorageError('S_REVISION_CONFLICT');
       return savedDraft;
     });
   }

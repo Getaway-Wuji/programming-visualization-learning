@@ -1,3 +1,4 @@
+import { supportsCourse } from './course-versions';
 import type { C6ResetMeta } from './c6-reset';
 import { StorageError } from './errors';
 import {
@@ -73,7 +74,7 @@ export function assertActiveCourseMeta(
 }
 
 export function queueJavaStores(db: IDBDatabase, tx: IDBTransaction, meta: PythonMeta) {
-  if (![JAVA_DB_VERSION, 13, 14, 15].includes(db.version) || tx.mode !== 'versionchange') {
+  if (!supportsCourse(db.version, JAVA_DB_VERSION) || tx.mode !== 'versionchange') {
     throw new StorageError('S_MIGRATION_UNSUPPORTED');
   }
   const next = toJavaMeta(meta);

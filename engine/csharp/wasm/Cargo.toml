@@ -1,0 +1,19 @@
+[workspace]
+resolver="3"
+[package]
+name="csharp-edu"
+version="0.1.0"
+edition="2024"
+rust-version="1.99"
+publish=false
+[lib]
+crate-type=["cdylib","rlib"]
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = {version="=1.0.154",features=["raw_value"]}
+[profile.release]
+opt-level=3
+lto=true
+codegen-units=1
+panic="abort"
+strip=true

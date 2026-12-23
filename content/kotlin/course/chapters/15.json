@@ -1,0 +1,474 @@
+[
+  {
+    "id": "kotlin-lesson-252",
+    "order": 252,
+    "parent": null,
+    "chapter": 15,
+    "kind": "explain",
+    "title": "第 15 章　泛型",
+    "original": "第 15 章　泛型",
+    "translation": null,
+    "number": "15",
+    "navigation": "15",
+    "aliases": [
+      "泛型",
+      "第15章泛型"
+    ],
+    "page": 286,
+    "source": "kt-src-252",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-253",
+      "kotlin-lesson-258",
+      "kotlin-lesson-259",
+      "kotlin-lesson-260",
+      "kotlin-lesson-261"
+    ],
+    "goal": "用类型约束阻止误写",
+    "prerequisites": [
+      "kotlin-lesson-251"
+    ],
+    "explanation": "泛型让同一段结构保留元素的具体类型。编译器可以在放入数据时就发现错误。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "List<Int> 中读出的 3 可以直接参加整数加法。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "只接收 Int 的盒子能放入 \"3\" 吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "泛型让同一段结构保留元素的具体类型。",
+        "List<Int> 中读出的 3 可以直接参加整数加法。"
+      ],
+      "answer": "不能。内容长得像数字也仍是 String，先解析再存放。",
+      "pitfall": "内容长得像数字也仍是 String，先解析再存放。"
+    },
+    "limit": "不执行通用泛型。",
+    "transfer": {
+      "prompt": "比较 Box<Int> 与 Box<String> 的 value，分别写入 2 和 \"2\" 后能否都直接做整数乘法？",
+      "criteria": "第一个读取的是整数，可乘 3 得 6。第二个读取的是文本，需要转换。两个盒子的类型实参限制了读写两端。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-253",
+        "focus": "从输入推导首项类型"
+      },
+      {
+        "target": "kotlin-lesson-258",
+        "focus": "限制泛型属性写入"
+      },
+      {
+        "target": "kotlin-lesson-259",
+        "focus": "判断可写容器的类型风险"
+      },
+      {
+        "target": "kotlin-lesson-260",
+        "focus": "核对具体提供者签名"
+      },
+      {
+        "target": "kotlin-lesson-261",
+        "focus": "区分空元素和空集合"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-253",
+    "order": 253,
+    "parent": "kotlin-lesson-252",
+    "chapter": 15,
+    "kind": "explain",
+    "title": "15.1　泛型函数",
+    "original": "15.1　泛型函数",
+    "translation": null,
+    "number": "15.1",
+    "navigation": "15.1",
+    "aliases": [
+      "泛型函数",
+      "15.1泛型函数"
+    ],
+    "page": 287,
+    "source": "kt-src-253",
+    "printParent": "kt-src-252",
+    "children": [
+      "kotlin-lesson-254",
+      "kotlin-lesson-255",
+      "kotlin-lesson-256",
+      "kotlin-lesson-257"
+    ],
+    "goal": "从输入推导首项类型",
+    "prerequisites": [
+      "kotlin-lesson-252"
+    ],
+    "explanation": "函数可以用类型参数连接实参和返回值，避免调用者手动转换结果。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "首项函数读 5、6 的第一项，结果仍为 Int。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "取列表首项的函数接收一串书名，成功取值后得到哪种类型？",
+      "kind": "课堂讨论",
+      "hints": [
+        "函数可以用类型参数连接实参和返回值，避免调用者手动转换结果。",
+        "首项函数读 5、6 的第一项，结果仍为 Int。"
+      ],
+      "answer": "得到 String。元素类型沿着签名传递，无需先当 Any 再强转。",
+      "pitfall": "元素类型沿着签名传递，无需先当 Any 再强转。"
+    },
+    "limit": "不执行通用泛型。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-254",
+        "focus": "替换调用处的类型变量"
+      },
+      {
+        "target": "kotlin-lesson-255",
+        "focus": "识别独立的键值类型"
+      },
+      {
+        "target": "kotlin-lesson-256",
+        "focus": "为长度操作选择上界"
+      },
+      {
+        "target": "kotlin-lesson-257",
+        "focus": "界定非空类型参数"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-254",
+    "order": 254,
+    "parent": "kotlin-lesson-253",
+    "chapter": 15,
+    "kind": "read-check",
+    "title": "15.1.1　声明泛型函数",
+    "original": "15.1.1　声明泛型函数",
+    "translation": null,
+    "number": "15.1.1",
+    "navigation": "15.1.1",
+    "aliases": [
+      "声明泛型函数",
+      "15.1.1声明泛型函数"
+    ],
+    "page": 287,
+    "source": "kt-src-254",
+    "printParent": "kt-src-253",
+    "children": [],
+    "goal": "替换调用处的类型变量",
+    "prerequisites": [
+      "kotlin-lesson-253"
+    ],
+    "explanation": "在函数名前声明的 <T> 引入本次调用可使用的类型变量。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "echo(\"A\") 实例化文本参数，结果为同一段文字。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-254.check",
+      "prompt": "fun <T> echo(x: T): T = x 接受 true 时，T 是什么？",
+      "kind": "解释判断",
+      "hints": [
+        "在函数名前声明的 <T> 引入本次调用可使用的类型变量。",
+        "echo(\"A\") 实例化文本参数，结果为同一段文字。"
+      ],
+      "answer": "此处推断为 Boolean。T 并不是值为 true 的普通参数。",
+      "pitfall": "T 并不是值为 true 的普通参数。"
+    },
+    "limit": "不执行通用泛型。"
+  },
+  {
+    "id": "kotlin-lesson-255",
+    "order": 255,
+    "parent": "kotlin-lesson-253",
+    "chapter": 15,
+    "kind": "read-check",
+    "title": "15.1.2　多类型参数",
+    "original": "15.1.2　多类型参数",
+    "translation": null,
+    "number": "15.1.2",
+    "navigation": "15.1.2",
+    "aliases": [
+      "多类型参数",
+      "15.1.2多类型参数"
+    ],
+    "page": 288,
+    "source": "kt-src-255",
+    "printParent": "kt-src-253",
+    "children": [],
+    "goal": "识别独立的键值类型",
+    "prerequisites": [
+      "kotlin-lesson-253",
+      "kotlin-lesson-254"
+    ],
+    "explanation": "多个独立类型参数允许输入和输出保持不同类型。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "键用书号 7，值用书名“潮”，二者类型可以独立变化。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-255.check",
+      "prompt": "Pair<String, Int> 保存“甲”和 6，解构后的第二项需要转数吗？",
+      "kind": "解释判断",
+      "hints": [
+        "多个独立类型参数允许输入和输出保持不同类型。",
+        "键用书号 7，值用书名“潮”，二者类型可以独立变化。"
+      ],
+      "answer": "不需要。第二项本来就是 Int，不能因第一项是文本就统一处理。",
+      "pitfall": "第二项本来就是 Int，不能因第一项是文本就统一处理。"
+    },
+    "limit": "不执行通用泛型。"
+  },
+  {
+    "id": "kotlin-lesson-256",
+    "order": 256,
+    "parent": "kotlin-lesson-253",
+    "chapter": 15,
+    "kind": "read-check",
+    "title": "15.1.3　泛型约束",
+    "original": "15.1.3　泛型约束",
+    "translation": null,
+    "number": "15.1.3",
+    "navigation": "15.1.3",
+    "aliases": [
+      "泛型约束",
+      "15.1.3泛型约束"
+    ],
+    "page": 288,
+    "source": "kt-src-256",
+    "printParent": "kt-src-253",
+    "children": [],
+    "goal": "为长度操作选择上界",
+    "prerequisites": [
+      "kotlin-lesson-253",
+      "kotlin-lesson-255"
+    ],
+    "explanation": "上界约束规定类型参数至少具备哪些成员。要读取长度可把 T 限定到 CharSequence。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "限定为字符序列后，函数能读取 \"XY\" 的长度 2。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-256.check",
+      "prompt": "一个无约束的 T 能直接调用 length 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "上界约束规定类型参数至少具备哪些成员。",
+        "限定为字符序列后，函数能读取 \"XY\" 的长度 2。"
+      ],
+      "answer": "不能。实参可能为整数，约束后才有共同的长度属性。",
+      "pitfall": "实参可能为整数，约束后才有共同的长度属性。"
+    },
+    "limit": "不执行通用泛型。"
+  },
+  {
+    "id": "kotlin-lesson-257",
+    "order": 257,
+    "parent": "kotlin-lesson-253",
+    "chapter": 15,
+    "kind": "read-check",
+    "title": "15.1.4　可空类型参数",
+    "original": "15.1.4　可空类型参数",
+    "translation": null,
+    "number": "15.1.4",
+    "navigation": "15.1.4",
+    "aliases": [
+      "可空类型参数",
+      "15.1.4可空类型参数"
+    ],
+    "page": 289,
+    "source": "kt-src-257",
+    "printParent": "kt-src-253",
+    "children": [],
+    "goal": "界定非空类型参数",
+    "prerequisites": [
+      "kotlin-lesson-253",
+      "kotlin-lesson-256"
+    ],
+    "explanation": "没有显式上界时，类型参数可以接纳可空类型。要求非空可用 T : Any。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "接受可空类型的容器能保存一次未获得的查询结果。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-257.check",
+      "prompt": "给只收非空元素的泛型函数传 String? 会自动去掉问号吗？",
+      "kind": "解释判断",
+      "hints": [
+        "没有显式上界时，类型参数可以接纳可空类型。",
+        "接受可空类型的容器能保存一次未获得的查询结果。"
+      ],
+      "answer": "不会。应先检查值，或重新设计允许缺失的契约。",
+      "pitfall": "应先检查值，或重新设计允许缺失的契约。"
+    },
+    "limit": "不执行通用泛型。"
+  },
+  {
+    "id": "kotlin-lesson-258",
+    "order": 258,
+    "parent": "kotlin-lesson-252",
+    "chapter": 15,
+    "kind": "read-check",
+    "title": "15.2　泛型属性",
+    "original": "15.2　泛型属性",
+    "translation": null,
+    "number": "15.2",
+    "navigation": "15.2",
+    "aliases": [
+      "泛型属性",
+      "15.2泛型属性"
+    ],
+    "page": 290,
+    "source": "kt-src-258",
+    "printParent": "kt-src-252",
+    "children": [],
+    "goal": "限制泛型属性写入",
+    "prerequisites": [
+      "kotlin-lesson-252",
+      "kotlin-lesson-257"
+    ],
+    "explanation": "属性类型可以由外部泛型类或扩展接收者决定。类型绑定后，写入也要遵守它。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Box<String> 的 value 写入 \"东\" 后读出文本东。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-258.check",
+      "prompt": "Box<Int> 的 var value: T 可以改写成 \"9\" 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "属性类型可以由外部泛型类或扩展接收者决定。",
+        "Box<String> 的 value 写入 \"东\" 后读出文本东。"
+      ],
+      "answer": "不能。var 只控制是否允许赋值，T 在这个盒子里已经确定为 Int。",
+      "pitfall": "var 只控制是否允许赋值，T 在这个盒子里已经确定为 Int。"
+    },
+    "limit": "不执行通用泛型。"
+  },
+  {
+    "id": "kotlin-lesson-259",
+    "order": 259,
+    "parent": "kotlin-lesson-252",
+    "chapter": 15,
+    "kind": "read-check",
+    "title": "15.3　泛型类",
+    "original": "15.3　泛型类",
+    "translation": null,
+    "number": "15.3",
+    "navigation": "15.3",
+    "aliases": [
+      "泛型类",
+      "15.3泛型类"
+    ],
+    "page": 291,
+    "source": "kt-src-259",
+    "printParent": "kt-src-252",
+    "children": [],
+    "goal": "判断可写容器的类型风险",
+    "prerequisites": [
+      "kotlin-lesson-252",
+      "kotlin-lesson-258"
+    ],
+    "explanation": "每个泛型类实例使用自己的类型实参。可以写入数据的容器尤其要避免把不相容类型混用。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两个 Box 分别保存整数 1 与文本 \"1\"，读取时保留不同类型。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-259.check",
+      "prompt": "若把 MutableList<String> 当作 MutableList<Any>，再放入 7，会破坏什么？",
+      "kind": "解释判断",
+      "hints": [
+        "每个泛型类实例使用自己的类型实参。",
+        "两个 Box 分别保存整数 1 与文本 \"1\"，读取时保留不同类型。"
+      ],
+      "answer": "原调用方按字符串读取就不再可靠，编译器因此限制这种赋值。",
+      "pitfall": "原调用方按字符串读取就不再可靠，编译器因此限制这种赋值。"
+    },
+    "limit": "不执行通用泛型。"
+  },
+  {
+    "id": "kotlin-lesson-260",
+    "order": 260,
+    "parent": "kotlin-lesson-252",
+    "chapter": 15,
+    "kind": "read-check",
+    "title": "15.4　泛型接口",
+    "original": "15.4　泛型接口",
+    "translation": null,
+    "number": "15.4",
+    "navigation": "15.4",
+    "aliases": [
+      "泛型接口",
+      "15.4泛型接口"
+    ],
+    "page": 293,
+    "source": "kt-src-260",
+    "printParent": "kt-src-252",
+    "children": [],
+    "goal": "核对具体提供者签名",
+    "prerequisites": [
+      "kotlin-lesson-252",
+      "kotlin-lesson-259"
+    ],
+    "explanation": "泛型接口描述提供者和使用者之间的数据类型。实现可以把参数固定为一种具体类型。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "提供整数的 Source 实现可以让 next() 返回 12。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-260.check",
+      "prompt": "实现 Source<String> 的 next 返回 Int，签名能满足接口吗？",
+      "kind": "解释判断",
+      "hints": [
+        "泛型接口描述提供者和使用者之间的数据类型。",
+        "提供整数的 Source 实现可以让 next() 返回 12。"
+      ],
+      "answer": "不满足。调用者有权把 next 的结果直接交给字符串操作。",
+      "pitfall": "调用者有权把 next 的结果直接交给字符串操作。"
+    },
+    "limit": "不执行通用泛型。"
+  },
+  {
+    "id": "kotlin-lesson-261",
+    "order": 261,
+    "parent": "kotlin-lesson-252",
+    "chapter": 15,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 295,
+    "source": "kt-src-261",
+    "printParent": "kt-src-252",
+    "children": [],
+    "goal": "区分空元素和空集合",
+    "prerequisites": [
+      "kotlin-lesson-252",
+      "kotlin-lesson-260"
+    ],
+    "explanation": "阅读泛型签名时从实际类型替换每个参数，再判断哪些操作可用。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把 T 换成 Int?，则 List<T> 的一项可以为 null。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-261.check",
+      "prompt": "List<String?> 中首项存在，能保证它的 length 可直接读取吗？",
+      "kind": "解释判断",
+      "hints": [
+        "阅读泛型签名时从实际类型替换每个参数，再判断哪些操作可用。",
+        "把 T 换成 Int?，则 List<T> 的一项可以为 null。"
+      ],
+      "answer": "不能。列表存在、下标有效和元素非空是三项不同条件。",
+      "pitfall": "列表存在、下标有效和元素非空是三项不同条件。"
+    },
+    "limit": "不执行通用泛型。"
+  }
+]

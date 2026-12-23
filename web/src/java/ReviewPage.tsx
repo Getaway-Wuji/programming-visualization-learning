@@ -1,3 +1,5 @@
+import { practiceName } from '../learning/practice-names';
+import { StudioLinks } from '../short-course/Studio';
 import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { useLearning } from '../learning/react';
@@ -36,6 +38,7 @@ export default function JavaReviewPage() {
     <section className="python-screen java-screen">
       <JavaNavigation />
       <h1 tabIndex={-1}>Java 复盘</h1>
+      <StudioLinks language="java" drafts={value?.drafts} />
       {!ready && state.status !== 'loading' && <p role="alert">本地学习档案暂不可用。</p>}
       {state.status === 'loading' && <p role="status">正在读取本地档案…</p>}
       {ready && failed && (
@@ -52,7 +55,7 @@ export default function JavaReviewPage() {
               return (
                 <li key={subjectRef.id}>
                   <div>
-                    <h2>{exercise.title}</h2>
+                    <h2>{practiceName(subjectRef.id, exercise.title)}</h2>
                     <p>
                       {latestAttempt.category
                         ? failureLabels[latestAttempt.category] +

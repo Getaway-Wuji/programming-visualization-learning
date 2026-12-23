@@ -11,10 +11,12 @@ export function PracticeExamples({
   samples,
   inputFormat,
   outputFormat,
+  policy = '行尾空格和末尾换行不影响判题。',
 }: {
   samples: readonly PracticeExample[];
   inputFormat?: string;
   outputFormat?: string;
+  policy?: string;
 }) {
   const [copied, setCopied] = useState('');
   const [failed, setFailed] = useState(false);
@@ -59,7 +61,7 @@ export function PracticeExamples({
           )}
         </div>
       )}
-      <p className="practice-output-policy">行尾空格和末尾换行不影响判题。</p>
+      <p className="practice-output-policy">{policy}</p>
       <h3>输入输出示例</h3>
       {examples.map((sample, index) => (
         <div className="practice-sample-pair" key={index} data-testid="practice-sample-pair">

@@ -309,6 +309,35 @@ pub fn execute(bytes: &[u8], build_id: &str, meter: &mut Meter) -> Result<Vec<u8
                         break;
                     }
                 }
+                // A second small positive input distinguishes the operation from
+                // listing the four sample outputs. Pair it with the third group
+                // without resetting fuel, trace, step, output or time budgets.
+                let boundary = match profile.id.as_str() {
+                    "rust.book.root01.02.02.exercise" => Some(("2\n", "Rust 2\n")),
+                    "rust.book.root03.02.01.exercise" => Some(("1\n", "2 true\n")),
+                    _ => None,
+                };
+                if all
+                    && cases.len() == 4
+                    && let Some((input, expected)) = boundary
+                {
+                    let run = runtime::run(&program, input, meter, &mut usage);
+                    if let Some(e) = &run.fault
+                        && (e.status() == "limited"
+                            || e.code == "E_CANCELLED"
+                            || e.code == "E_DEADLINE")
+                    {
+                        return Err(e.code);
+                    }
+                    all = run.fault.is_none()
+                        && run.state.output == expected
+                        && run.state.control.input_cursor == input.len()
+                        && profile.cases[2]
+                            .required_features
+                            .iter()
+                            .all(|name| run.features & runtime::feature(name) != 0);
+                    cases[2].passed = all;
+                }
                 judgement = Some(Judgement {
                     passed: all && cases.len() == 4,
                     review_case,

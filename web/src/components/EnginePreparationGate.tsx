@@ -27,6 +27,9 @@ const engineNames: Record<PreparationEngine, string> = {
   cpp: 'C++',
   rust: 'Rust',
   mysql: 'MySQL',
+  csharp: 'C#',
+  go: 'Go',
+  kotlin: 'Kotlin',
 };
 
 function failureMessage(cause: unknown) {

@@ -39,7 +39,15 @@ scope.onmessage = async ({ data }) => {
     if (remaining < 1) throw new Error('E_DEADLINE');
     const bytes = execute_c6(new Uint8Array(data.buffer), data.buildId, remaining);
     if (!bytes.byteLength || bytes.byteLength > 16777216) throw new Error('E_ENCODING_FAILURE');
-    const buffer = bytes.slice().buffer;
+    // wasm-bindgen returns a standalone copy of its output. Only transfer a
+    // complete, independently owned buffer, never a view onto linear memory.
+    const buffer =
+      bytes.buffer instanceof ArrayBuffer &&
+      bytes.buffer !== wasm.memory.buffer &&
+      bytes.byteOffset === 0 &&
+      bytes.byteLength === bytes.buffer.byteLength
+        ? bytes.buffer
+        : bytes.slice().buffer;
     scope.postMessage(
       { ok: true, operationId, buffer, wasmPages: wasm.memory.buffer.byteLength / 65536 },
       [buffer],

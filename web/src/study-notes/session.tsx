@@ -1,9 +1,9 @@
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useLearning } from '../learning/react';
-import { encodeSnapshot } from '../snapshot-export/document';
+import { encodeC6Snapshot, encodeSnapshot } from '../snapshot-export/encode';
 import type { SnapshotDocument } from '../snapshot-export/types';
 import { NOTE_LIMITS } from './types';
-import { encodeC6Snapshot, type C6SnapshotDocument } from '../c6-learning/snapshot';
+import type { C6SnapshotDocument } from '../c6-learning/snapshot';
 
 function freeze<T>(value: T): T {
   if (value && typeof value === 'object') {

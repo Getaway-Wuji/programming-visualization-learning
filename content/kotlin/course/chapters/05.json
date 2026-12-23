@@ -1,0 +1,807 @@
+[
+  {
+    "id": "kotlin-lesson-067",
+    "order": 67,
+    "parent": null,
+    "chapter": 5,
+    "kind": "explain",
+    "title": "第 5 章　Kotlin编码规范",
+    "original": "第 5 章　Kotlin编码规范",
+    "translation": null,
+    "number": "5",
+    "navigation": "5",
+    "aliases": [
+      "Kotlin编码规范",
+      "第5章Kotlin编码规范"
+    ],
+    "page": 101,
+    "source": "kt-src-067",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-068",
+      "kotlin-lesson-069",
+      "kotlin-lesson-074",
+      "kotlin-lesson-077",
+      "kotlin-lesson-082",
+      "kotlin-lesson-083"
+    ],
+    "goal": "复查排版中的边界变化",
+    "prerequisites": [
+      "kotlin-lesson-066"
+    ],
+    "explanation": "规范的价值在于让改动容易辨认。先把命名和排版统一，再单独改行为。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把空格整理前后的同一输入 0 各走一次，两个版本都应走零值分支。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "一次评审同时重排全文件并把 <= 改成 <，最易漏掉哪种输入？",
+      "kind": "课堂讨论",
+      "hints": [
+        "规范的价值在于让改动容易辨认。",
+        "把空格整理前后的同一输入 0 各走一次，两个版本都应走零值分支。"
+      ],
+      "answer": "两端相等的情形。分开提交格式和行为变化能突出边界。",
+      "pitfall": "分开提交格式和行为变化能突出边界。"
+    },
+    "limit": "编码风格练习不调用格式化器。",
+    "transfer": {
+      "prompt": "把 n+1 写成 n + 1，再把 n 误写成 N，哪次修改影响名称解析？",
+      "criteria": "补空格改善可读性，名字不变。若只有小写 n 的声明，改成大写会使引用失效。注释说明单位也不能补救拼写。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-068",
+        "focus": "命名动作与查询"
+      },
+      {
+        "target": "kotlin-lesson-069",
+        "focus": "说明业务约束"
+      },
+      {
+        "target": "kotlin-lesson-074",
+        "focus": "理清声明依赖"
+      },
+      {
+        "target": "kotlin-lesson-077",
+        "focus": "识别真实语句边界"
+      },
+      {
+        "target": "kotlin-lesson-082",
+        "focus": "判断省略类型的影响"
+      },
+      {
+        "target": "kotlin-lesson-083",
+        "focus": "验证只读改造"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-068",
+    "order": 68,
+    "parent": "kotlin-lesson-067",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.1　命名规范",
+    "original": "5.1　命名规范",
+    "translation": null,
+    "number": "5.1",
+    "navigation": "5.1",
+    "aliases": [
+      "命名规范",
+      "5.1命名规范"
+    ],
+    "page": 102,
+    "source": "kt-src-068",
+    "printParent": "kt-src-067",
+    "children": [],
+    "goal": "命名动作与查询",
+    "prerequisites": [
+      "kotlin-lesson-067"
+    ],
+    "explanation": "类型名常以大写字母开头，函数名用动词描述行为，布尔名读成一个判断。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "hasTicket 读成“是否有票”，buyTicket 则提示购买动作。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-068.check",
+      "prompt": "isEmpty 和 clear 哪个更适合表示清空书架的动作？",
+      "kind": "解释判断",
+      "hints": [
+        "类型名常以大写字母开头，函数名用动词描述行为，布尔名读成一个判断。",
+        "hasTicket 读成“是否有票”，buyTicket 则提示购买动作。"
+      ],
+      "answer": "用 clear。isEmpty 暗示只查询状态，拿它表示删除容易误用。",
+      "pitfall": "isEmpty 暗示只查询状态，拿它表示删除容易误用。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-069",
+    "order": 69,
+    "parent": "kotlin-lesson-067",
+    "chapter": 5,
+    "kind": "explain",
+    "title": "5.2　注释规范",
+    "original": "5.2　注释规范",
+    "translation": null,
+    "number": "5.2",
+    "navigation": "5.2",
+    "aliases": [
+      "注释规范",
+      "5.2注释规范"
+    ],
+    "page": 104,
+    "source": "kt-src-069",
+    "printParent": "kt-src-067",
+    "children": [
+      "kotlin-lesson-070",
+      "kotlin-lesson-071",
+      "kotlin-lesson-072",
+      "kotlin-lesson-073"
+    ],
+    "goal": "说明业务约束",
+    "prerequisites": [
+      "kotlin-lesson-067",
+      "kotlin-lesson-068"
+    ],
+    "explanation": "注释应保留代码里看不出的约束和理由。能由代码直接读出的结果不必再维护一遍。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "给除以 100 的换算添一句“存储用分，展示用元”，交代了单位。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "截止日当天仍免费，在 fee 分支旁写什么最有用？",
+      "kind": "课堂讨论",
+      "hints": [
+        "注释应保留代码里看不出的约束和理由。",
+        "给除以 100 的换算添一句“存储用分，展示用元”，交代了单位。"
+      ],
+      "answer": "写明从次日开始收费的业务约定。只写“小于零”无法解释等号归属。",
+      "pitfall": "只写“小于零”无法解释等号归属。"
+    },
+    "limit": "编码风格练习不调用格式化器。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-070",
+        "focus": "记录共同单位"
+      },
+      {
+        "target": "kotlin-lesson-071",
+        "focus": "解释特殊返回值"
+      },
+      {
+        "target": "kotlin-lesson-072",
+        "focus": "纠正过期注释"
+      },
+      {
+        "target": "kotlin-lesson-073",
+        "focus": "把待办变为测试"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-070",
+    "order": 70,
+    "parent": "kotlin-lesson-069",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.2.1　文件注释",
+    "original": "5.2.1　文件注释",
+    "translation": null,
+    "number": "5.2.1",
+    "navigation": "5.2.1",
+    "aliases": [
+      "文件注释",
+      "5.2.1文件注释"
+    ],
+    "page": 104,
+    "source": "kt-src-070",
+    "printParent": "kt-src-069",
+    "children": [],
+    "goal": "记录共同单位",
+    "prerequisites": [
+      "kotlin-lesson-069"
+    ],
+    "explanation": "文件说明交代该文件统一承担的职责和共同约束。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "文件开头列出时间统一按分钟传入，方便审查后续的小时换算。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-070.check",
+      "prompt": "同一文件所有距离都按米传递，只给首个函数写单位会漏掉什么？",
+      "kind": "解释判断",
+      "hints": [
+        "文件说明交代该文件统一承担的职责和共同约束。",
+        "文件开头列出时间统一按分钟传入，方便审查后续的小时换算。"
+      ],
+      "answer": "单读其他函数会失去单位约定。把共性写在文件说明里，公开接口也应标明单位。",
+      "pitfall": "把共性写在文件说明里，公开接口也应标明单位。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-071",
+    "order": 71,
+    "parent": "kotlin-lesson-069",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.2.2　文档注释",
+    "original": "5.2.2　文档注释",
+    "translation": null,
+    "number": "5.2.2",
+    "navigation": "5.2.2",
+    "aliases": [
+      "文档注释",
+      "5.2.2文档注释"
+    ],
+    "page": 104,
+    "source": "kt-src-071",
+    "printParent": "kt-src-069",
+    "children": [],
+    "goal": "解释特殊返回值",
+    "prerequisites": [
+      "kotlin-lesson-069",
+      "kotlin-lesson-070"
+    ],
+    "explanation": "KDoc 用 /** 开头，可以把参数和返回契约交给文档工具。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "给参数标出含右端的有效范围，调用者能据此设计临界输入。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-071.check",
+      "prompt": "find 没找到返回 -1，用哪一处提醒调用者？",
+      "kind": "解释判断",
+      "hints": [
+        "KDoc 用 /** 开头，可以把参数和返回契约交给文档工具。",
+        "给参数标出含右端的有效范围，调用者能据此设计临界输入。"
+      ],
+      "answer": "在返回值说明中明确 -1 是哨兵。只写“返回位置”会让调用者拿它直接做下标。",
+      "pitfall": "只写“返回位置”会让调用者拿它直接做下标。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-072",
+    "order": 72,
+    "parent": "kotlin-lesson-069",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.2.3　代码注释",
+    "original": "5.2.3　代码注释",
+    "translation": null,
+    "number": "5.2.3",
+    "navigation": "5.2.3",
+    "aliases": [
+      "代码注释",
+      "5.2.3代码注释"
+    ],
+    "page": 106,
+    "source": "kt-src-072",
+    "printParent": "kt-src-069",
+    "children": [],
+    "goal": "纠正过期注释",
+    "prerequisites": [
+      "kotlin-lesson-069",
+      "kotlin-lesson-071"
+    ],
+    "explanation": "实现旁的注释要跟着算法一起维护，尤其是单位换算和舍入。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "给首次索引减一注明从展示序号转为下标，说明为何从零开始。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-072.check",
+      "prompt": "代码从除以 60 改成除以 3600，注释仍说分钟，实际 7200 秒得到什么？",
+      "kind": "解释判断",
+      "hints": [
+        "实现旁的注释要跟着算法一起维护，尤其是单位换算和舍入。",
+        "给首次索引减一注明从展示序号转为下标，说明为何从零开始。"
+      ],
+      "answer": "得到 2 小时。应修正单位说明，注释不会改变运算。",
+      "pitfall": "应修正单位说明，注释不会改变运算。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-073",
+    "order": 73,
+    "parent": "kotlin-lesson-069",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.2.4　使用地标注释",
+    "original": "5.2.4　使用地标注释",
+    "translation": null,
+    "number": "5.2.4",
+    "navigation": "5.2.4",
+    "aliases": [
+      "使用地标注释",
+      "5.2.4使用地标注释"
+    ],
+    "page": 108,
+    "source": "kt-src-073",
+    "printParent": "kt-src-069",
+    "children": [],
+    "goal": "把待办变为测试",
+    "prerequisites": [
+      "kotlin-lesson-069",
+      "kotlin-lesson-072"
+    ],
+    "explanation": "TODO 一类标记让未完成事项能被工具检索。标明触发条件比泛写“优化”更容易验证。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把“补测试”细化为“补空表求和”，预期结果就能定为 0。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-073.check",
+      "prompt": "代码写了 TODO 校验空名，输入空行会被自动拦截吗？",
+      "kind": "解释判断",
+      "hints": [
+        "TODO 一类标记让未完成事项能被工具检索。",
+        "把“补测试”细化为“补空表求和”，预期结果就能定为 0。"
+      ],
+      "answer": "不会。标记只供定位，还要补条件和空行测试。",
+      "pitfall": "标记只供定位，还要补条件和空行测试。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-074",
+    "order": 74,
+    "parent": "kotlin-lesson-067",
+    "chapter": 5,
+    "kind": "explain",
+    "title": "5.3　声明",
+    "original": "5.3　声明",
+    "translation": null,
+    "number": "5.3",
+    "navigation": "5.3",
+    "aliases": [
+      "声明",
+      "5.3声明"
+    ],
+    "page": 110,
+    "source": "kt-src-074",
+    "printParent": "kt-src-067",
+    "children": [
+      "kotlin-lesson-075",
+      "kotlin-lesson-076"
+    ],
+    "goal": "理清声明依赖",
+    "prerequisites": [
+      "kotlin-lesson-067",
+      "kotlin-lesson-073"
+    ],
+    "explanation": "声明顺序应使依赖容易看见，尤其是属性按顺序初始化时。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先算行金额再合并总额，读者沿声明次序即可核算。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "先准备单价再计算总价，随意交换两行有什么风险？",
+      "kind": "课堂讨论",
+      "hints": [
+        "声明顺序应使依赖容易看见，尤其是属性按顺序初始化时。",
+        "先算行金额再合并总额，读者沿声明次序即可核算。"
+      ],
+      "answer": "计算时单价可能尚不可用。按字母排序不能越过初始化依赖。",
+      "pitfall": "按字母排序不能越过初始化依赖。"
+    },
+    "limit": "编码风格练习不调用格式化器。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-075",
+        "focus": "对比带后缀的初值"
+      },
+      {
+        "target": "kotlin-lesson-076",
+        "focus": "确认必需构造参数"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-075",
+    "order": 75,
+    "parent": "kotlin-lesson-074",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.3.1　变量或常量声明",
+    "original": "5.3.1　变量或常量声明",
+    "translation": null,
+    "number": "5.3.1",
+    "navigation": "5.3.1",
+    "aliases": [
+      "变量或常量声明",
+      "5.3.1变量或常量声明"
+    ],
+    "page": 110,
+    "source": "kt-src-075",
+    "printParent": "kt-src-074",
+    "children": [],
+    "goal": "对比带后缀的初值",
+    "prerequisites": [
+      "kotlin-lesson-074"
+    ],
+    "explanation": "局部变量可以交给推断，跨接口的数量和单位最好写清。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "val users: Int = 2 明确数量用整数表示。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-075.check",
+      "prompt": "val count = 1 和 val count = 1L 的类型相同吗？",
+      "kind": "解释判断",
+      "hints": [
+        "局部变量可以交给推断，跨接口的数量和单位最好写清。",
+        "val users: Int = 2 明确数量用整数表示。"
+      ],
+      "answer": "前者推断 Int，后者是 Long。删去后缀并非只改格式。",
+      "pitfall": "删去后缀并非只改格式。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-076",
+    "order": 76,
+    "parent": "kotlin-lesson-074",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.3.2　类声明",
+    "original": "5.3.2　类声明",
+    "translation": null,
+    "number": "5.3.2",
+    "navigation": "5.3.2",
+    "aliases": [
+      "类声明",
+      "5.3.2类声明"
+    ],
+    "page": 111,
+    "source": "kt-src-076",
+    "printParent": "kt-src-074",
+    "children": [],
+    "goal": "确认必需构造参数",
+    "prerequisites": [
+      "kotlin-lesson-074",
+      "kotlin-lesson-075"
+    ],
+    "explanation": "类头集中列出构造参数和主要关系，相关操作放在一起，便于判断对象的最小有效状态。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "class User(val name: String) 让创建者一眼看出要提供姓名。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-076.check",
+      "prompt": "class Card(val id: Int) 创建时能省略编号吗？",
+      "kind": "解释判断",
+      "hints": [
+        "类头集中列出构造参数和主要关系，相关操作放在一起，便于判断对象的最小有效状态。",
+        "class User(val name: String) 让创建者一眼看出要提供姓名。"
+      ],
+      "answer": "不能。参数没有默认值，把它移到普通注释里也不能代替传参。",
+      "pitfall": "参数没有默认值，把它移到普通注释里也不能代替传参。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-077",
+    "order": 77,
+    "parent": "kotlin-lesson-067",
+    "chapter": 5,
+    "kind": "explain",
+    "title": "5.4　代码排版",
+    "original": "5.4　代码排版",
+    "translation": null,
+    "number": "5.4",
+    "navigation": "5.4",
+    "aliases": [
+      "代码排版",
+      "5.4代码排版"
+    ],
+    "page": 112,
+    "source": "kt-src-077",
+    "printParent": "kt-src-067",
+    "children": [
+      "kotlin-lesson-078",
+      "kotlin-lesson-079",
+      "kotlin-lesson-080",
+      "kotlin-lesson-081"
+    ],
+    "goal": "识别真实语句边界",
+    "prerequisites": [
+      "kotlin-lesson-067",
+      "kotlin-lesson-076"
+    ],
+    "explanation": "布局可以突出准备、处理、输出三个阶段。格式化前后要保持括号和语句边界。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把读取和汇总分段后，仍能依次追到同一笔输入。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "把一次输出缩进到循环下方但不移入花括号，会重复吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "布局可以突出准备、处理、输出三个阶段。",
+        "把读取和汇总分段后，仍能依次追到同一笔输入。"
+      ],
+      "answer": "仍在循环外，只执行一次。缩进只给读者提示。",
+      "pitfall": "缩进只给读者提示。"
+    },
+    "limit": "编码风格练习不调用格式化器。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-078",
+        "focus": "区分空行和作用域"
+      },
+      {
+        "target": "kotlin-lesson-079",
+        "focus": "消除减号歧义"
+      },
+      {
+        "target": "kotlin-lesson-080",
+        "focus": "纠正误导缩进"
+      },
+      {
+        "target": "kotlin-lesson-081",
+        "focus": "选择断行位置"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-078",
+    "order": 78,
+    "parent": "kotlin-lesson-077",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.4.1　空行",
+    "original": "5.4.1　空行",
+    "translation": null,
+    "number": "5.4.1",
+    "navigation": "5.4.1",
+    "aliases": [
+      "空行",
+      "5.4.1空行"
+    ],
+    "page": 112,
+    "source": "kt-src-078",
+    "printParent": "kt-src-077",
+    "children": [],
+    "goal": "区分空行和作用域",
+    "prerequisites": [
+      "kotlin-lesson-077"
+    ],
+    "explanation": "空行用来隔开职责，作用域由语法结构划定。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "计算和打印之间留一行，前面声明的变量仍可直接使用。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-078.check",
+      "prompt": "两个同层的 val id 中间隔三行，第二次声明合法吗？",
+      "kind": "解释判断",
+      "hints": [
+        "空行用来隔开职责，作用域由语法结构划定。",
+        "计算和打印之间留一行，前面声明的变量仍可直接使用。"
+      ],
+      "answer": "仍会重名。要换名或把用途限制到独立作用域。",
+      "pitfall": "要换名或把用途限制到独立作用域。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-079",
+    "order": 79,
+    "parent": "kotlin-lesson-077",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.4.2　空格",
+    "original": "5.4.2　空格",
+    "translation": null,
+    "number": "5.4.2",
+    "navigation": "5.4.2",
+    "aliases": [
+      "空格",
+      "5.4.2空格"
+    ],
+    "page": 113,
+    "source": "kt-src-079",
+    "printParent": "kt-src-077",
+    "children": [],
+    "goal": "消除减号歧义",
+    "prerequisites": [
+      "kotlin-lesson-077",
+      "kotlin-lesson-078"
+    ],
+    "explanation": "二元运算符两旁留空格有助于区分取负和相减。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "x + y * 2 中间的空格不改变先乘后加。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-079.check",
+      "prompt": "a - -b 在 a=5、b=2 时结果是什么？",
+      "kind": "解释判断",
+      "hints": [
+        "二元运算符两旁留空格有助于区分取负和相减。",
+        "x + y * 2 中间的空格不改变先乘后加。"
+      ],
+      "answer": "得 7。连写成 a--b 会让词法分析遇到另一个运算符。",
+      "pitfall": "连写成 a--b 会让词法分析遇到另一个运算符。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-080",
+    "order": 80,
+    "parent": "kotlin-lesson-077",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.4.3　缩进",
+    "original": "5.4.3　缩进",
+    "translation": null,
+    "number": "5.4.3",
+    "navigation": "5.4.3",
+    "aliases": [
+      "缩进",
+      "5.4.3缩进"
+    ],
+    "page": 114,
+    "source": "kt-src-080",
+    "printParent": "kt-src-077",
+    "children": [],
+    "goal": "纠正误导缩进",
+    "prerequisites": [
+      "kotlin-lesson-077",
+      "kotlin-lesson-079"
+    ],
+    "explanation": "同一层采用一致缩进，先配对括号再判断每条语句的归属。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "循环体整体内缩一级，循环后的汇总回到外层。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-080.check",
+      "prompt": "if 条件为假，右花括号外却多缩进了一行 println(7)，它执行吗？",
+      "kind": "解释判断",
+      "hints": [
+        "同一层采用一致缩进，先配对括号再判断每条语句的归属。",
+        "循环体整体内缩一级，循环后的汇总回到外层。"
+      ],
+      "answer": "执行并输出 7。应把缩进退回外层，防止读者误判。",
+      "pitfall": "应把缩进退回外层，防止读者误判。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-081",
+    "order": 81,
+    "parent": "kotlin-lesson-077",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.4.4　断行",
+    "original": "5.4.4　断行",
+    "translation": null,
+    "number": "5.4.4",
+    "navigation": "5.4.4",
+    "aliases": [
+      "断行",
+      "5.4.4断行"
+    ],
+    "page": 114,
+    "source": "kt-src-081",
+    "printParent": "kt-src-077",
+    "children": [],
+    "goal": "选择断行位置",
+    "prerequisites": [
+      "kotlin-lesson-077",
+      "kotlin-lesson-080"
+    ],
+    "explanation": "长表达式宜在结构未结束处换行，用括号明确它仍属同一个计算。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把多个参数分行并保留逗号，参数个数保持不变。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-081.check",
+      "prompt": "把 (2 + 3) 断在加号后再接 3，结果改变吗？",
+      "kind": "解释判断",
+      "hints": [
+        "长表达式宜在结构未结束处换行，用括号明确它仍属同一个计算。",
+        "把多个参数分行并保留逗号，参数个数保持不变。"
+      ],
+      "answer": "仍得 5。若在一条已经完整的语句后换行，下一行可能另起一条语句。",
+      "pitfall": "若在一条已经完整的语句后换行，下一行可能另起一条语句。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-082",
+    "order": 82,
+    "parent": "kotlin-lesson-067",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "5.5　省略规范",
+    "original": "5.5　省略规范",
+    "translation": null,
+    "number": "5.5",
+    "navigation": "5.5",
+    "aliases": [
+      "省略规范",
+      "5.5省略规范"
+    ],
+    "page": 116,
+    "source": "kt-src-082",
+    "printParent": "kt-src-067",
+    "children": [],
+    "goal": "判断省略类型的影响",
+    "prerequisites": [
+      "kotlin-lesson-067",
+      "kotlin-lesson-081"
+    ],
+    "explanation": "省略重复信息前要看推断是否保持。可空上限往往需要显式写出。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "val ok: Boolean = true 去掉标注仍可推断 Boolean。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-082.check",
+      "prompt": "var label: String? = \"东\" 去掉类型后还能写入 null 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "省略重复信息前要看推断是否保持。",
+        "val ok: Boolean = true 去掉标注仍可推断 Boolean。"
+      ],
+      "answer": "不能。只从非空初值推断会得到 String，删标注收窄了范围。",
+      "pitfall": "只从非空初值推断会得到 String，删标注收窄了范围。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  },
+  {
+    "id": "kotlin-lesson-083",
+    "order": 83,
+    "parent": "kotlin-lesson-067",
+    "chapter": 5,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 117,
+    "source": "kt-src-083",
+    "printParent": "kt-src-067",
+    "children": [],
+    "goal": "验证只读改造",
+    "prerequisites": [
+      "kotlin-lesson-067",
+      "kotlin-lesson-082"
+    ],
+    "explanation": "用同一组边界输入对照整理前后的代码，能发现伪装成排版变化的语义改变。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "将误写成动作名的查询改为 isReady 后，调用者更容易预期布尔返回值。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-083.check",
+      "prompt": "把 var total 改为 val 后首次赋值正常，第二次还行吗？",
+      "kind": "解释判断",
+      "hints": [
+        "用同一组边界输入对照整理前后的代码，能发现伪装成排版变化的语义改变。",
+        "将误写成动作名的查询改为 isReady 后，调用者更容易预期布尔返回值。"
+      ],
+      "answer": "重新赋值被禁止。规范建议优先只读，前提是后续确实无需重绑。",
+      "pitfall": "规范建议优先只读，前提是后续确实无需重绑。"
+    },
+    "limit": "编码风格练习不调用格式化器。"
+  }
+]

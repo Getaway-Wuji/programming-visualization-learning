@@ -1,3 +1,4 @@
+import { supportsCourse } from './course-versions';
 import {
   assertActiveCourseMeta as assertEarlier,
   assertRustMeta,
@@ -63,7 +64,7 @@ export function assertActiveCourseMeta(
   else assertEarlier(value);
 }
 export function queueMysqlStores(db: IDBDatabase, tx: IDBTransaction, meta: RustMeta) {
-  if (db.version !== MYSQL_DB_VERSION || tx.mode !== 'versionchange')
+  if (!supportsCourse(db.version, MYSQL_DB_VERSION) || tx.mode !== 'versionchange')
     throw new StorageError('S_MIGRATION_UNSUPPORTED');
   const next = toMysqlMeta(meta);
   for (const name of MYSQL_STORES) db.createObjectStore(name);

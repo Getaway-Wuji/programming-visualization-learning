@@ -1,3 +1,12 @@
+import type { C6CourseRows } from '../c6-learning/model';
+import { assertGoMeta, GO_DB_VERSION, GO_STORES, queueGoStores, toGoMeta } from './go-meta';
+import { goCourseTransaction, type PrepareGoCourse } from './go-course';
+import { KOTLIN_DB_VERSION, KOTLIN_STORES, queueKotlinStores, toKotlinMeta } from './kotlin-meta';
+import { kotlinCourseTransaction, type PrepareKotlinCourse } from './kotlin-course';
+import { assertCsharpMeta } from './csharp-meta';
+import { assertMysqlMeta } from './mysql-meta';
+import { CSHARP_DB_VERSION, CSHARP_STORES, queueCsharpStores, toCsharpMeta } from './csharp-meta';
+import { csharpCourseTransaction, type PrepareCsharpCourse } from './csharp-course';
 import {
   DB_NAME,
   DB_VERSION,
@@ -167,6 +176,9 @@ export interface OpenStorageOptions {
   enableCpp?: boolean;
   enableRust?: boolean;
   enableMysql?: boolean;
+  enableCsharp?: boolean;
+  enableGo?: boolean;
+  enableKotlin?: boolean;
   signal?: AbortSignal;
   onBlocked?: () => void;
   // Dependency injection is internal; the public entry point fixes the production DB.
@@ -177,7 +189,7 @@ export interface OpenStorageOptions {
 }
 
 function physicalStores(db: IDBDatabase): readonly string[] {
-  if (db.version === MYSQL_DB_VERSION)
+  if ([MYSQL_DB_VERSION, CSHARP_DB_VERSION, GO_DB_VERSION, KOTLIN_DB_VERSION].includes(db.version))
     return [
       ...C6_RESET_STORES,
       ...PYTHON_STORES,
@@ -185,6 +197,9 @@ function physicalStores(db: IDBDatabase): readonly string[] {
       ...CPP_STORES,
       ...RUST_STORES,
       ...MYSQL_STORES,
+      ...(db.version >= GO_DB_VERSION ? GO_STORES : []),
+      ...(db.version >= KOTLIN_DB_VERSION ? KOTLIN_STORES : []),
+      ...(db.version >= CSHARP_DB_VERSION ? CSHARP_STORES : []),
     ];
   if (db.version === RUST_DB_VERSION)
     return [...C6_RESET_STORES, ...PYTHON_STORES, ...JAVA_STORES, ...CPP_STORES, ...RUST_STORES];
@@ -196,7 +211,7 @@ function physicalStores(db: IDBDatabase): readonly string[] {
   if (db.version === DB_VERSION) return ALL_STORE_NAMES;
   throw new StorageError('S_VERSION_UNKNOWN');
 }
-function checkLayout(db: IDBDatabase): void {
+export function checkLayout(db: IDBDatabase): void {
   const names = physicalStores(db);
   if (
     db.objectStoreNames.length !== names.length ||
@@ -232,7 +247,10 @@ function checkedMeta(value: unknown): asserts value is Meta {
     value.schemaVersion !== '12.0.0' &&
     value.schemaVersion !== '13.0.0' &&
     value.schemaVersion !== '14.0.0' &&
-    value.schemaVersion !== '15.0.0'
+    value.schemaVersion !== '15.0.0' &&
+    value.schemaVersion !== '16.0.0' &&
+    value.schemaVersion !== '17.0.0' &&
+    value.schemaVersion !== '18.0.0'
   ) {
     throw new StorageError(
       value.schemaVersion === '0.9.0' ? 'S_MIGRATION_UNSUPPORTED' : 'S_VERSION_UNKNOWN',
@@ -260,6 +278,9 @@ export function readTransaction(
       CPP_DB_VERSION,
       RUST_DB_VERSION,
       MYSQL_DB_VERSION,
+      CSHARP_DB_VERSION,
+      GO_DB_VERSION,
+      KOTLIN_DB_VERSION,
     ].includes(expectedDbVersion)
   ) {
     fail(new StorageError('S_VERSION_UNKNOWN'));
@@ -300,7 +321,7 @@ export class StorageClient {
   async exportBackup(): Promise<Blob> {
     const db = this.connection();
     checkLayout(db);
-    if (db.version !== MYSQL_DB_VERSION || !this.initialization?.c6Activation)
+    if (db.version !== KOTLIN_DB_VERSION || !this.initialization?.c6Activation)
       throw new StorageError('S_CONTENT_INCOMPATIBLE');
     const [{ readBackupRows }, { createBackupFile }] = await Promise.all([
       import('./backup-store'),
@@ -313,7 +334,7 @@ export class StorageClient {
     );
   }
   async prepareBackup(file: Blob): Promise<import('./backup').PreparedBackup> {
-    if (this.connection().version !== MYSQL_DB_VERSION || !this.initialization?.c6Activation)
+    if (this.connection().version !== KOTLIN_DB_VERSION || !this.initialization?.c6Activation)
       throw new StorageError('S_CONTENT_INCOMPATIBLE');
     const { prepareBackupFile } = await import('./backup');
     return prepareBackupFile(file, c6ActivationIndex(this.initialization.c6Activation), (a, b) =>
@@ -327,7 +348,7 @@ export class StorageClient {
   ): Promise<StorageSnapshot> {
     const db = this.connection();
     checkLayout(db);
-    if (db.version !== MYSQL_DB_VERSION || !this.initialization?.c6Activation)
+    if (db.version !== KOTLIN_DB_VERSION || !this.initialization?.c6Activation)
       throw new StorageError('S_CONTENT_INCOMPATIBLE');
     const { restoreBackup } = await import('./backup-store');
     const result = await restoreBackup(
@@ -605,6 +626,42 @@ export class StorageClient {
     if (!result.saved.replayed) this.broadcast(result.state.snapshot.meta);
     return result.saved;
   }
+  async readCsharpCourse() {
+    return (await csharpCourseTransaction(this.connection(), this.factory)).state;
+  }
+  async commitCsharpCourse(generation: string, revision: number, prepare: PrepareCsharpCourse) {
+    const result = await csharpCourseTransaction(this.connection(), this.factory, {
+      generation,
+      revision,
+      prepare,
+    });
+    if (!result.saved.replayed) this.broadcast(result.state.snapshot.meta);
+    return result.saved;
+  }
+  async readGoCourse() {
+    return (await goCourseTransaction(this.connection(), this.factory)).state;
+  }
+  async commitGoCourse(generation: string, revision: number, prepare: PrepareGoCourse) {
+    const result = await goCourseTransaction(this.connection(), this.factory, {
+      generation,
+      revision,
+      prepare,
+    });
+    if (!result.saved.replayed) this.broadcast(result.state.snapshot.meta);
+    return result.saved;
+  }
+  async readKotlinCourse() {
+    return (await kotlinCourseTransaction(this.connection(), this.factory)).state;
+  }
+  async commitKotlinCourse(generation: string, revision: number, prepare: PrepareKotlinCourse) {
+    const result = await kotlinCourseTransaction(this.connection(), this.factory, {
+      generation,
+      revision,
+      prepare,
+    });
+    if (!result.saved.replayed) this.broadcast(result.state.snapshot.meta);
+    return result.saved;
+  }
   async readRustCourse() {
     return (await rustCourseTransaction(this.connection(), this.factory)).state;
   }
@@ -622,110 +679,140 @@ export class StorageClient {
     await this.execute(initial.meta.generation, () => [], undefined, undefined, true);
     return { available: true };
   }
-  private async readRaw(): Promise<RawStorageRows> {
-    try {
-      const db = this.connection();
-      checkLayout(db);
-      const tx = transaction(db, 'readonly');
-      return await new Promise((resolve, reject) => {
-        let raw: RawStorageRows | undefined;
-        let failure: unknown;
-        tx.oncomplete = () => (raw ? resolve(raw) : reject(storageError(failure)));
-        tx.onabort = () =>
-          reject(storageError(failure ?? tx.error ?? new StorageError('S_ABORTED')));
-        tx.onerror = () => {
-          failure ??= tx.error;
-        };
-        readRawTransaction(
-          tx,
-          (value) => {
-            raw = value;
-          },
-          (error) => {
-            failure = error;
-            try {
-              tx.abort();
-            } catch {
-              /* already ended */
-            }
-          },
-        );
-      });
-    } catch (error) {
-      throw storageError(error);
-    }
+  // A recovery projection belongs to one read-only transaction. Reading the
+  // shared stores once per language both repeated validation and allowed
+  // different parts of a single view to come from different revisions.
+  private async readRecoveryData() {
+    const db = this.connection();
+    checkLayout(db);
+    const tx = db.transaction(physicalStores(db), 'readonly');
+    type Read = { raw: RawStorageRows; recovery: RecoveryRead; course?: C6CourseRows };
+    return new Promise<Read>((resolve, reject) => {
+      let output: Read | undefined;
+      let failure: unknown;
+      const fail = (error: unknown) => {
+        failure ??= error;
+        try {
+          tx.abort();
+        } catch {
+          /* already ended */
+        }
+      };
+      tx.onabort = () => reject(storageError(failure ?? tx.error ?? new StorageError('S_ABORTED')));
+      tx.onerror = () => {
+        failure ??= tx.error;
+      };
+      tx.oncomplete = () => (output && !failure ? resolve(output) : reject(storageError(failure)));
+      readRawTransaction(
+        tx,
+        (raw) => {
+          const recovery: RecoveryRead = {
+            ...inspectRecoveryRows(
+              raw,
+              (a, b) => this.factory.cmp(a, b),
+              physicalSchemaVersion(db.version),
+            ),
+            guard: crypto.randomUUID(),
+          };
+          const view: Read = { raw, recovery };
+          output = view;
+          const snapshot = recovery.snapshot;
+          if (snapshot && snapshot.meta.dbVersion !== db.version) {
+            recovery.snapshot = null;
+            recovery.writable = false;
+            recovery.canClear = false;
+            recovery.errorCode = 'S_VERSION_UNKNOWN';
+            recovery.issues.push({ store: 'layout', count: 1 });
+          }
+          if (!snapshot || !recovery.writable || db.version < 10) return;
+          if (!this.initialization?.c6Activation) throw new StorageError('S_CONTENT_INCOMPATIBLE');
+          const rejectCourse = (error: unknown) => {
+            const code = storageError(error).code;
+            if (code !== 'S_RECORD_INVALID' && code !== 'S_VERSION_UNKNOWN') return fail(error);
+            if (!recovery.courseReadOnly) recovery.issues.push({ store: 'course', count: 1 });
+            recovery.snapshot = null;
+            recovery.courseReadOnly = true;
+            recovery.writable = false;
+            recovery.ledgerUncertain = true;
+            if (recovery.errorCode !== 'S_VERSION_UNKNOWN') recovery.errorCode = code;
+            recovery.canClear &&= code !== 'S_VERSION_UNKNOWN';
+            recovery.resettable = [];
+            delete recovery.draftPositions;
+          };
+          const remember =
+            (language: string) =>
+            (drafts: readonly { documentId: string; updatedAt: string }[]) => {
+              if (!recovery.writable) return;
+              for (const { documentId, updatedAt } of drafts)
+                (recovery.draftPositions ??= []).push({ language, documentId, updatedAt });
+            };
+          // These readers check native keys as well as values and all references
+          // into the shared snapshot. No rows survive for reuse by a later read.
+          readC6Rows(
+            tx,
+            c6ActivationIndex(this.initialization.c6Activation),
+            snapshot,
+            (rows) => {
+              view.course = rows;
+            },
+            rejectCourse,
+          );
+          if (db.version >= PYTHON_DB_VERSION)
+            readPythonUpgradeRows(tx, this.factory, snapshot, remember('python'), rejectCourse);
+          for (const [version, language] of [
+            [JAVA_DB_VERSION, 'java'],
+            [CPP_DB_VERSION, 'cpp'],
+            [RUST_DB_VERSION, 'rust'],
+            [MYSQL_DB_VERSION, 'mysql'],
+            [CSHARP_DB_VERSION, 'csharp'],
+            [GO_DB_VERSION, 'go'],
+            [KOTLIN_DB_VERSION, 'kotlin'],
+          ] as const)
+            if (db.version >= version)
+              readJavaUpgradeRows(
+                tx,
+                this.factory,
+                snapshot,
+                remember(language),
+                rejectCourse,
+                language,
+              );
+        },
+        fail,
+      );
+    });
   }
-  async readRecovery(): Promise<RecoveryRead> {
-    const raw = await this.readRaw();
-    const recovery: RecoveryRead = {
-      ...inspectRecoveryRows(
-        raw,
-        (a, b) => this.factory.cmp(a, b),
-        physicalSchemaVersion(this.connection().version),
-      ),
-      guard: crypto.randomUUID(),
-    };
-    if (recovery.snapshot && recovery.snapshot.meta.dbVersion !== this.connection().version) {
-      recovery.snapshot = null;
-      recovery.writable = false;
-      recovery.canClear = false;
-      recovery.errorCode = 'S_VERSION_UNKNOWN';
-      recovery.issues.push({ store: 'layout', count: 1 });
+
+  private async sameStoredMeta(expected: RawStorageRows['meta']) {
+    const tx = this.connection().transaction('meta', 'readonly');
+    const store = tx.objectStore('meta');
+    const keys = store.getAllKeys(),
+      values = store.getAll();
+    return new Promise<boolean>((resolve, reject) => {
+      tx.onabort = () => reject(storageError(tx.error ?? new StorageError('S_ABORTED')));
+      tx.oncomplete = () =>
+        resolve(sameRecoveryValue(expected, { keys: keys.result, values: values.result }));
+    });
+  }
+
+  async readRecovery(onCourse?: (rows: C6CourseRows) => void): Promise<RecoveryRead> {
+    const { raw, recovery, course } = await this.readRecoveryData();
+    const checkAsset = !!recovery.snapshot?.appearanceAssets.length && !recovery.appearanceReadOnly;
+    if (
+      checkAsset &&
+      recovery.snapshot &&
+      !(await usableBackground(recovery.snapshot.appearanceAssets[0]))
+    ) {
+      recovery.appearanceReadOnly = true;
+      recovery.issues.push({ store: 'appearanceAssets', count: 1 });
+      recovery.snapshot.appearance = defaultAppearance();
+      recovery.snapshot.appearanceAssets = [];
     }
-    if (recovery.snapshot?.appearanceAssets.length && !recovery.appearanceReadOnly) {
-      const valid = await usableBackground(recovery.snapshot.appearanceAssets[0]);
-      const latest = await this.readRaw();
-      if (!sameRecoveryValue(raw.meta, latest.meta)) return this.readRecovery();
-      if (!valid) {
-        recovery.appearanceReadOnly = true;
-        recovery.issues.push({ store: 'appearanceAssets', count: 1 });
-        recovery.snapshot.appearance = defaultAppearance();
-        recovery.snapshot.appearanceAssets = [];
-      }
-    }
-    if (this.connection().version >= 10 && recovery.writable && recovery.snapshot) {
-      try {
-        const state = await this.readC6Course();
-        if (!sameRecoveryValue(state.snapshot.meta, recovery.snapshot.meta))
-          return this.readRecovery();
-        if (this.connection().version >= PYTHON_DB_VERSION) {
-          const python = await this.readPythonCourse();
-          if (!sameRecoveryValue(python.snapshot.meta, recovery.snapshot.meta))
-            return this.readRecovery();
-        }
-        if (this.connection().version >= JAVA_DB_VERSION) {
-          const java = await this.readJavaCourse();
-          if (!sameRecoveryValue(java.snapshot.meta, recovery.snapshot.meta))
-            return this.readRecovery();
-        }
-        if (this.connection().version >= CPP_DB_VERSION) {
-          const cpp = await this.readCppCourse();
-          if (!sameRecoveryValue(cpp.snapshot.meta, recovery.snapshot.meta))
-            return this.readRecovery();
-        }
-        if (this.connection().version >= RUST_DB_VERSION) {
-          const rust = await this.readRustCourse();
-          if (!sameRecoveryValue(rust.snapshot.meta, recovery.snapshot.meta))
-            return this.readRecovery();
-        }
-        if (this.connection().version >= MYSQL_DB_VERSION) {
-          const mysql = await this.readMysqlCourse();
-          if (!sameRecoveryValue(mysql.snapshot.meta, recovery.snapshot.meta))
-            return this.readRecovery();
-        }
-      } catch (error) {
-        const code = storageError(error).code;
-        if (code !== 'S_RECORD_INVALID' && code !== 'S_VERSION_UNKNOWN') throw error;
-        recovery.snapshot = null;
-        recovery.courseReadOnly = true;
-        recovery.writable = false;
-        recovery.ledgerUncertain = true;
-        recovery.errorCode = code;
-        recovery.canClear &&= code !== 'S_VERSION_UNKNOWN';
-        recovery.resettable = [];
-        recovery.issues.push({ store: 'course', count: 1 });
-      }
-    }
+    // A queued clear, restore or peer save can finish between the read and
+    // publication, especially while a background image is being decoded.
+    if ((checkAsset || course || recovery.courseReadOnly) && !(await this.sameStoredMeta(raw.meta)))
+      return this.readRecovery(onCourse);
+    if (course && recovery.writable && recovery.snapshot) onCourse?.(course);
     this.guards.set(recovery.guard, {
       raw: structuredClone({ meta: raw.meta, settings: raw.settings, avatar: raw.avatar }),
       recovery: structuredClone(recovery),
@@ -761,8 +848,11 @@ export class StorageClient {
     if (meta.dbVersion === PYTHON_DB_VERSION && version >= JAVA_DB_VERSION) meta = toJavaMeta(meta);
     if (meta.dbVersion === JAVA_DB_VERSION && version >= CPP_DB_VERSION) meta = toCppMeta(meta);
     if (meta.dbVersion === CPP_DB_VERSION && version >= RUST_DB_VERSION) meta = toRustMeta(meta);
-    if (meta.dbVersion === RUST_DB_VERSION && version === MYSQL_DB_VERSION)
-      meta = toMysqlMeta(meta);
+    if (meta.dbVersion === RUST_DB_VERSION && version >= MYSQL_DB_VERSION) meta = toMysqlMeta(meta);
+    if (meta.dbVersion === MYSQL_DB_VERSION && version >= CSHARP_DB_VERSION)
+      meta = toCsharpMeta(meta);
+    if (meta.dbVersion === CSHARP_DB_VERSION && version >= GO_DB_VERSION) meta = toGoMeta(meta);
+    if (meta.dbVersion === GO_DB_VERSION && version >= KOTLIN_DB_VERSION) meta = toKotlinMeta(meta);
     assertRecord('meta', meta);
     if (meta.generation === rawGeneration(confirmation.raw.meta))
       throw new StorageError('S_RECORD_INVALID');
@@ -1284,22 +1374,31 @@ export async function openStorage(options: OpenStorageOptions): Promise<StorageC
       (options.enableJava && !options.enablePython) ||
       (options.enableCpp && !options.enableJava) ||
       (options.enableRust && !options.enableCpp) ||
+      (options.enableKotlin && !options.enableGo) ||
+      (options.enableGo && !options.enableCsharp) ||
+      (options.enableCsharp && !options.enableMysql) ||
       (options.enableMysql && !options.enableRust)
     )
       throw new StorageError('S_CONTENT_INCOMPATIBLE');
-    const targetVersion = options.enableMysql
-      ? MYSQL_DB_VERSION
-      : options.enableRust
-        ? RUST_DB_VERSION
-        : options.enableCpp
-          ? CPP_DB_VERSION
-          : options.enableJava
-            ? JAVA_DB_VERSION
-            : index
-              ? options.enablePython
-                ? PYTHON_DB_VERSION
-                : 10
-              : DB_VERSION;
+    const targetVersion = options.enableKotlin
+      ? KOTLIN_DB_VERSION
+      : options.enableGo
+        ? GO_DB_VERSION
+        : options.enableCsharp
+          ? CSHARP_DB_VERSION
+          : options.enableMysql
+            ? MYSQL_DB_VERSION
+            : options.enableRust
+              ? RUST_DB_VERSION
+              : options.enableCpp
+                ? CPP_DB_VERSION
+                : options.enableJava
+                  ? JAVA_DB_VERSION
+                  : index
+                    ? options.enablePython
+                      ? PYTHON_DB_VERSION
+                      : 10
+                    : DB_VERSION;
     const activePackageRef = { ...options.activePackageRef };
     if (activePackageRef.id === 'content.c.primer6' && !index)
       throw new StorageError('S_CONTENT_INCOMPATIBLE');
@@ -1368,7 +1467,16 @@ export async function openStorage(options: OpenStorageOptions): Promise<StorageC
               const cpp = queueCppStores(db, tx, value);
               if (options.enableRust) {
                 const rust = queueRustStores(db, tx, cpp);
-                if (options.enableMysql) queueMysqlStores(db, tx, rust);
+                if (options.enableMysql) {
+                  const mysql = queueMysqlStores(db, tx, rust);
+                  if (options.enableCsharp) {
+                    const cs = queueCsharpStores(db, tx, mysql);
+                    if (options.enableGo) {
+                      const go = queueGoStores(db, tx, cs);
+                      if (options.enableKotlin) queueKotlinStores(db, tx, go);
+                    }
+                  }
+                }
               }
             };
             const afterPython = (value: ReturnType<typeof toPythonMeta>) => {
@@ -1387,6 +1495,9 @@ export async function openStorage(options: OpenStorageOptions): Promise<StorageC
                 ...(oldVersion >= PYTHON_DB_VERSION ? PYTHON_STORES : []),
                 ...(oldVersion >= JAVA_DB_VERSION ? JAVA_STORES : []),
                 ...(oldVersion >= CPP_DB_VERSION ? CPP_STORES : []),
+                ...(oldVersion >= GO_DB_VERSION ? GO_STORES : []),
+                ...(oldVersion >= CSHARP_DB_VERSION ? CSHARP_STORES : []),
+                ...(oldVersion >= MYSQL_DB_VERSION ? MYSQL_STORES : []),
                 ...(oldVersion >= RUST_DB_VERSION ? RUST_STORES : []),
               ];
               if (
@@ -1411,6 +1522,9 @@ export async function openStorage(options: OpenStorageOptions): Promise<StorageC
                     else if (oldVersion === PYTHON_DB_VERSION) assertPythonMeta(meta);
                     else if (oldVersion === JAVA_DB_VERSION) assertJavaMeta(meta);
                     else if (oldVersion === CPP_DB_VERSION) assertCppMeta(meta);
+                    else if (oldVersion === GO_DB_VERSION) assertGoMeta(meta);
+                    else if (oldVersion === CSHARP_DB_VERSION) assertCsharpMeta(meta);
+                    else if (oldVersion === MYSQL_DB_VERSION) assertMysqlMeta(meta);
                     else if (oldVersion === RUST_DB_VERSION) assertRustMeta(meta);
                     else throw new StorageError('S_MIGRATION_UNSUPPORTED');
                     const upgrade = () => {
@@ -1424,11 +1538,17 @@ export async function openStorage(options: OpenStorageOptions): Promise<StorageC
                       if (next.dbVersion === CPP_DB_VERSION && options.enableRust)
                         next = queueRustStores(db, tx, next);
                       if (next.dbVersion === RUST_DB_VERSION && options.enableMysql)
-                        queueMysqlStores(db, tx, next);
+                        next = queueMysqlStores(db, tx, next);
+                      if (next.dbVersion === MYSQL_DB_VERSION && options.enableCsharp)
+                        next = queueCsharpStores(db, tx, next);
+                      if (next.dbVersion === CSHARP_DB_VERSION && options.enableGo)
+                        next = queueGoStores(db, tx, next);
+                      if (next.dbVersion === GO_DB_VERSION && options.enableKotlin)
+                        queueKotlinStores(db, tx, next);
                     };
-                    const languages = (['java', 'cpp', 'rust'] as const).filter(
-                      (_, i) => oldVersion >= 12 + i,
-                    );
+                    const languages = (
+                      ['java', 'cpp', 'rust', 'mysql', 'csharp', 'go'] as const
+                    ).filter((_, i) => oldVersion >= 12 + i);
                     const validateNext = (index: number) => {
                       if (index === languages.length) {
                         upgrade();

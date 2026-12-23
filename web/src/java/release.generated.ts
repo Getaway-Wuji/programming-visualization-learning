@@ -1,9 +1,9 @@
 export const javaCourseRelease = {
   packageRef: { id: 'content.java.runoob', version: '1.0.0' },
-  editorialRef: { id: 'editorial.java.runoob', version: '1.9.0' },
-  manifestFile: 'manifest-1.0.0-editorial-1.9.0.json',
+  editorialRef: { id: 'editorial.java.runoob', version: '1.9.1' },
+  manifestFile: 'manifest-1.0.0-editorial-1.9.1.json',
   manifestBytes: 27593,
-  manifestSha256: '6fe8a5717c9ec32d8d9a1b99cc1b640bb6cd0f419515cc9b1b0bf78afdd887fd',
+  manifestSha256: '19e7db92f0534a255de9791d796fa12c6e0d86232a7fd6fc5a5ce2ed3ca85ae3',
 } as const;
 export const javaLessonIds = [
   'java.lesson.fdcafb4be8b3f3d73d65',

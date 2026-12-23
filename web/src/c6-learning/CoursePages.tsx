@@ -1,135 +1,31 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router';
 import { BugCatalogLink } from '../bugs/BugCatalogLink';
 import { Breadcrumbs, PageHeading, StatePanel } from '../components/Ui';
 import { PageLoading } from '../components/PageLoading';
 import { C6TeachingReading } from '../components/C6TeachingReading';
 import { bookTeachingBody } from '../content/book-teaching';
-import { CourseOpenLink, CourseProgress, CourseReturn, CourseSearch } from '../course-ui/CourseUi';
+import { CourseNext, CourseOpenLink, CourseProgress, CourseReturn } from '../course-ui/CourseUi';
 import { CourseReader } from '../course-ui/CourseReader';
 import { requestCardExpansion, useCardExpansion } from '../course-ui/card-expansion';
 import { LearningSaveStatus, useLearning } from '../learning/react';
 import { DailyGoalSummary } from '../learning/goal-components';
+import { homeOptions, selectedHomeLanguage, type Destination } from '../learning/home-next';
+import { useReviews } from '../review-scheduler/react';
+import { reviewGroups } from '../review-scheduler/model';
 import { HomePanel, homePanels } from '../learning/HomePanel';
-import type { C6NavigationNode } from '../content/c6-course-types';
+import { CourseCatalog } from '../course-ui/CourseCatalog';
 import type { C6TeachingChunk, C6TeachingNode } from '../content/c6-teaching-types';
 import type { C6LearningIndex } from './index';
 import './course.css';
 import { C6KnowledgeOverview } from './Knowledge';
 import { ReadingEnd } from './ReadingEnd';
-import { languages, recentLearningLanguage, type LearningLanguage } from '../learning/languages';
-import { LanguageStudyCard } from '../learning/LanguageStudyCard';
+import { languages, readingPosition } from '../learning/languages';
+import { LanguageStudyCard, ReadingProgress } from '../learning/LanguageStudyCard';
 import { Icon } from '../components/Icon';
 import { paths } from '../navigation';
+import { HomeExample, homeExamples } from './HomeExample';
 import './home.css';
-
-const languageTiles = {
-  c: { mark: 'C', detail: '变量、指针与内存' },
-  python: { mark: 'Py', detail: '从语法到数据处理' },
-  java: { mark: 'Ja', detail: '类、对象与集合' },
-  cpp: { mark: 'C++', detail: '泛型与数据结构' },
-  rust: { mark: 'Rs', detail: '所有权与借用' },
-  mysql: { mark: 'SQL', detail: '查询、表与事务' },
-} as const;
-
-const traceExamples: Record<LearningLanguage, { file: string; lines: readonly string[] }> = {
-  c: {
-    file: 'bubble-sort.c',
-    lines: ['int a[] = {3, 1, 2};', 'if (a[0] > a[1])', '    swap(&a[0], &a[1]);'],
-  },
-  python: {
-    file: 'bubble_sort.py',
-    lines: ['a = [3, 1, 2]', 'if a[0] > a[1]:', '    a[0], a[1] = a[1], a[0]'],
-  },
-  java: {
-    file: 'BubbleSort.java',
-    lines: ['int[] a = {3, 1, 2};', 'int first = a[0];', 'a[0] = a[1]; a[1] = first;'],
-  },
-  cpp: {
-    file: 'bubble-sort.cpp',
-    lines: ['int a[] = {3, 1, 2};', 'if (a[0] > a[1])', '    std::swap(a[0], a[1]);'],
-  },
-  rust: {
-    file: 'bubble_sort.rs',
-    lines: ['let mut a = [3, 1, 2];', 'let i = 0;', 'a.swap(i, i + 1);'],
-  },
-  mysql: {
-    file: 'students.sql',
-    lines: ['SELECT name, score', 'FROM students', 'ORDER BY score DESC;'],
-  },
-};
-
-const studentScores = [
-  ['林安', 88],
-  ['陈禾', 72],
-  ['苏宁', 59],
-  ['周岚', 'NULL'],
-] as const;
-
-function TraceIllustration({ language }: { language: LearningLanguage }) {
-  const { file, lines } = traceExamples[language];
-  return (
-    <figure className="home-trace">
-      <figcaption className="home-trace-heading">
-        <span className="home-trace-file">
-          <Icon name="code" /> {file}
-        </span>
-        <span className="home-trace-tag">执行示意</span>
-      </figcaption>
-      <div className="home-trace-source">
-        {lines.map((line, index) => (
-          <Fragment key={line}>
-            <span aria-hidden="true">0{index + 1}</span>
-            <code className={index === lines.length - 1 ? 'home-trace-active' : undefined}>
-              {line}
-            </code>
-          </Fragment>
-        ))}
-      </div>
-      {language === 'mysql' ? (
-        <div className="home-trace-result">
-          <table>
-            <caption>查询结果</caption>
-            <thead>
-              <tr>
-                <th scope="col">name</th>
-                <th scope="col">score</th>
-              </tr>
-            </thead>
-            <tbody>
-              {studentScores.map(([name, score]) => (
-                <tr key={name}>
-                  <td>{name}</td>
-                  <td>{score}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="home-trace-arrays">
-          <div>
-            <span>交换前</span>
-            <div className="home-trace-cells">
-              <b>3</b>
-              <b>1</b>
-              <b>2</b>
-            </div>
-          </div>
-          <Icon name="arrow" />
-          <div>
-            <span>交换后</span>
-            <div className="home-trace-cells">
-              <b>1</b>
-              <b>3</b>
-              <b>2</b>
-            </div>
-          </div>
-        </div>
-      )}
-    </figure>
-  );
-}
 
 export function C6Boundary({ children }: { children: ReactNode }) {
   const { state, service } = useLearning();
@@ -175,38 +71,6 @@ export function C6LegacyLink({ id }: { id: string }) {
     </StatePanel>
   );
 }
-function NodeRows({ nodes }: { nodes: readonly C6NavigationNode[] }) {
-  const { state } = useLearning();
-  const index = state.c6!.index!;
-  return (
-    <ul className="c6-node-list">
-      {nodes.map((node) => {
-        const lesson = index.lessons.find((l) => l[1] === `node.${node.id}`);
-        const progress = state.projection?.lessons.find((l) => l.id === lesson?.[0]);
-        return (
-          <li key={node.id}>
-            <CourseOpenLink to={c6NodePath(index, node.id)}>
-              <span>{node.titleDisplay}</span>
-              <span className="c6-node-detail">
-                {node.chunkId === 'chA' || node.chunkId === 'chB'
-                  ? '参考资料'
-                  : progress?.completed
-                    ? '已完成'
-                    : progress?.studyConfirmed
-                      ? '已阅读 · 待练习'
-                      : progress?.started
-                        ? '阅读中'
-                        : lesson
-                          ? '小节'
-                          : '展开阅读'}
-              </span>
-            </CourseOpenLink>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
 export function C6HomePage() {
   return (
     <C6Boundary>
@@ -214,8 +78,45 @@ export function C6HomePage() {
     </C6Boundary>
   );
 }
-function Home() {
+function useC6ReadingPosition() {
   const { state } = useLearning();
+  const index = state.c6!.index!;
+  const completed = new Set(
+    state.projection?.lessons.filter((lesson) => lesson.completed).map((lesson) => lesson.id),
+  );
+  const position = readingPosition(
+    index.lessons,
+    ([id]) => id,
+    completed,
+    state.snapshot?.progress ?? [],
+  );
+  const target = position.next ?? index.lessons[0];
+  const title = state.c6!.manifest!.nodes.find(
+    (node) => `node.${node.id}` === target?.[1],
+  )?.titleDisplay;
+  return { ...position, target, title, completed: completed.size, total: index.lessons.length };
+}
+
+function Home() {
+  const { state, service } = useLearning();
+  const epoch = state.sessionEpoch;
+  const [custom, setCustom] = useState<{ epoch: number; at: string }>();
+  useEffect(() => {
+    const context = service.editorHistoryContext();
+    if (!context) return;
+    let active = true;
+    void service.customDraft(context).then(
+      (draft) => {
+        if (active && draft) setCustom({ epoch, at: draft.updatedAt });
+      },
+      () => {
+        /* The workbench handles unreadable custom drafts. */
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [epoch, service, state.snapshot?.meta.generation]);
   const location = useLocation();
   const [search, setSearch] = useSearchParams();
   const studyPanel = useCardExpansion<HTMLElement>();
@@ -224,50 +125,117 @@ function Home() {
     requested && Object.hasOwn(homePanels, requested)
       ? (requested as keyof typeof homePanels)
       : null;
-  const index = state.c6!.index!,
-    manifest = state.c6!.manifest!;
-  const selectedLanguage =
-    languages.find((item) => item.id === search.get('language')) ??
-    languages.find((item) => item.id === recentLearningLanguage(state.snapshot))!;
-  const completed = state.projection?.lessons.filter((l) => l.completed).length ?? 0;
-  const started = state.projection?.lessons
-    .filter((l) => l.started && !l.completed)
-    .sort((a, b) =>
-      (b.history.at(-1)?.lastAt ?? '').localeCompare(a.history.at(-1)?.lastAt ?? ''),
-    )[0];
-  const next =
-    index.lessons.find((l) => l[0] === started?.id) ??
-    index.lessons.find((l) => !state.projection?.lessons.find((p) => p.id === l[0])?.completed);
-  const title = manifest.nodes.find((n) => `node.${n.id}` === next?.[1])?.titleDisplay;
+  const recent = homeOptions(state, custom?.epoch === epoch ? custom.at : undefined);
+  const key = 'study.home.language.' + state.snapshot?.meta.generation;
+  let stored = null;
+  try {
+    stored = sessionStorage.getItem(key);
+  } catch {
+    /* URL selection still works */
+  }
+  const selectedLanguage = selectedHomeLanguage(search.get('language'), stored, recent);
+  const { completed, total, started, next, firstUnread, title } = useC6ReadingPosition();
+  const isC = selectedLanguage.id === 'c';
+  const { state: plan } = useReviews();
+  const due =
+    plan.today &&
+    plan.status === 'ready' &&
+    reviewGroups(plan.rows, plan.today).due.some((c) => c.packageRef.id === 'content.c.primer6');
+  const saved = recent.options.find((o) => o.language === selectedLanguage.id);
+  const unavailable = state.temporary || state.status === 'readonly' || state.status === 'conflict';
+  const lastRead = state.snapshot?.progress
+    .filter((p) => p.eventType.startsWith('lesson.') && p.subjectRef.id.startsWith('lesson.c6.'))
+    .map((p) => p.lastAt)
+    .sort()
+    .at(-1);
+  let choice: Destination | undefined = saved;
+  if (
+    isC &&
+    started &&
+    (!saved || (!saved.to.startsWith('/c6/projects/') && lastRead && lastRead > saved.at))
+  ) {
+    choice = next
+      ? {
+          to: '/lessons/' + next[0],
+          action: '接着读',
+          reason: '按教材顺序，下一处未读内容是「' + title + '」。',
+        }
+      : { to: '/courses', action: '回看目录', reason: '全书小节已读完，可以按章节回顾。' };
+  }
+  if (isC && due && !saved)
+    choice = { to: '/notebook', action: '打开复习', reason: '今天有到期的复习卡。' };
+  if (unavailable)
+    choice = {
+      to: selectedLanguage.directory,
+      action: '浏览课程',
+      reason: '本机档案暂时不能写入。可以先浏览课程，请另存正在修改的代码。',
+    };
+  const intro = isC && !choice;
+  const panelSearch = (value?: string) => {
+    const params = new URLSearchParams(search);
+    if (value) params.set('panel', value);
+    else params.delete('panel');
+    return params;
+  };
   return (
     <div className="c6-course-page study-home">
       <section className="home-hero">
         <div className="home-hero-copy">
-          <PageHeading kicker="一步一懂 / 编程可视化" title={`学习 ${selectedLanguage.label}`} />
+          <h1 tabIndex={-1}>学习 {selectedLanguage.label}</h1>
+          <p className="page-description" data-testid={choice ? 'home-reason' : undefined}>
+            {choice?.reason ?? homeExamples[selectedLanguage.id].intro}
+          </p>
           <div className="home-hero-actions">
-            <Link className="button button-primary" to={selectedLanguage.directory}>
-              浏览课程
-              <Icon name="arrow" />
-            </Link>
-            {selectedLanguage.id === 'c' ? (
-              <Link className="button home-demo-action" to={paths.algorithmLab('bubble')}>
+            {choice && (
+              <Link className="button button-primary" data-testid="home-resume" to={choice.to}>
                 <Icon name="play" />
-                试试冒泡排序（C++）
+                {choice.action}
               </Link>
-            ) : (
+            )}
+            {intro && (
+              <Link className="button button-primary" to="/c6/start">
+                <Icon name="play" />
+                试算两笔开销
+              </Link>
+            )}
+            {choice?.to !== selectedLanguage.directory && (
+              <Link
+                className={isC || choice ? 'button home-demo-action' : 'button button-primary'}
+                to={selectedLanguage.directory}
+              >
+                浏览课程
+                <Icon name="arrow" />
+              </Link>
+            )}
+            {!isC && choice?.to !== selectedLanguage.workbench && (
               <Link className="button home-demo-action" to={selectedLanguage.workbench}>
                 <Icon name="code" />
                 打开工作台
               </Link>
             )}
           </div>
+          {selectedLanguage.id === 'c' && (
+            <div className="home-start-paths">
+              {choice && choice.to !== '/c6/start' && (
+                <Link className="text-link" to="/c6/start">
+                  试算两笔开销
+                </Link>
+              )}
+              <Link className="text-link" to="/lessons/lesson.c6.s1.1">
+                <Icon name="book" />
+                跟着教材学
+              </Link>
+              <Link className="text-link" to="/c6/conditions">
+                <Icon name="target" />
+                我想看懂一道题
+              </Link>
+            </div>
+          )}
         </div>
-        <TraceIllustration language={selectedLanguage.id} />
+        <HomeExample language={selectedLanguage.id} />
       </section>
       <section className="home-languages" aria-label="选择学习语言">
-        <div className="home-section-heading">
-          <h2>选择学习语言</h2>
-        </div>
+        <h2>选择学习语言</h2>
         <ul>
           {languages.map((language) => (
             <li key={language.id}>
@@ -280,6 +248,11 @@ function Home() {
                 onClick={(event) => {
                   const next = new URLSearchParams(search);
                   next.set('language', language.id);
+                  try {
+                    if (state.snapshot) sessionStorage.setItem(key, language.id + '|' + recent.at);
+                  } catch {
+                    /* optional preference */
+                  }
                   if (selectedLanguage.id !== language.id)
                     requestCardExpansion(
                       event.currentTarget,
@@ -292,15 +265,12 @@ function Home() {
                   setSearch(next, { replace: true });
                 }}
               >
-                <span className="home-language-mark" aria-hidden="true">
-                  {languageTiles[language.id].mark}
-                </span>
                 <span className="home-language-name">
                   {language.label}
-                  <Icon name={selectedLanguage.id === language.id ? 'check' : 'chevron'} />
+                  {selectedLanguage.id === language.id && <Icon name="check" />}
                 </span>
                 <span className="home-language-detail" id={`home-language-${language.id}`}>
-                  {languageTiles[language.id].detail}
+                  {homeExamples[language.id].topic}
                 </span>
               </button>
             </li>
@@ -317,13 +287,12 @@ function Home() {
             data-card-expansion-source
             ref={studyPanel}
           >
-            <p className="muted">
-              {state.projection ? `${completed} / 404 个小节已完成` : '正在确认学习进度'}
-            </p>
-            {state.projection && (
-              <progress value={completed} max={404} aria-label="C 课程完成进度" />
-            )}
-            <h2 id="c6-next-title">{title ?? '全书小节已完成'}</h2>
+            <ReadingProgress
+              label="C"
+              count={state.projection ? completed : undefined}
+              total={total}
+            />
+            <h2 id="c6-next-title">{next ? title : '全书小节已完成'}</h2>
             {next ? (
               <CourseOpenLink className="button button-primary" to={`/lessons/${next[0]}`}>
                 {started ? '继续阅读' : '开始阅读'}
@@ -336,11 +305,22 @@ function Home() {
             <Link className="text-link" to="/courses">
               查看课程目录
             </Link>
+            {firstUnread && firstUnread !== next && (
+              <Link className="text-link" to={'/lessons/' + firstUnread[0]}>
+                从最早未读处补齐
+              </Link>
+            )}
             <div className="c6-home-practice-shortcuts">
               <h3>动手练习</h3>
               <div className="inline-actions">
                 <Link className="text-link" to="/practice">
                   进入练习 →
+                </Link>
+                <Link className="text-link" to={paths.algorithmLab('bubble')}>
+                  试试冒泡排序（C++）
+                </Link>
+                <Link className="text-link" to="/custom-code">
+                  打开工作台
                 </Link>
                 <Link className="text-link" to="/bugs">
                   Bug 修复闯关 →
@@ -352,10 +332,10 @@ function Home() {
         <div className="card c6-goal-section">
           <DailyGoalSummary language={selectedLanguage.id} />
           <p className="inline-actions">
-            <Link className="text-link" to="/?panel=goals">
+            <Link className="text-link" to={{ search: panelSearch('goals').toString() }}>
               设置每日目标
             </Link>
-            <Link className="text-link" to="/?panel=history">
+            <Link className="text-link" to={{ search: panelSearch('history').toString() }}>
               查看打卡历史
             </Link>
           </p>
@@ -365,15 +345,19 @@ function Home() {
         <h2>课程与复盘</h2>
         <div className="inline-actions">
           <Link className="text-link" to={selectedLanguage.directory}>
+            <Icon name="book" />
             {selectedLanguage.label} 课程目录
           </Link>
           <Link className="text-link" to={selectedLanguage.workbench}>
+            <Icon name="terminal" />
             {selectedLanguage.label} 工作台
           </Link>
           <Link className="text-link" to={selectedLanguage.review}>
+            <Icon name="refresh" />
             {selectedLanguage.label} 学习复盘
           </Link>
           <Link className="text-link" to="/notebook">
+            <Icon name="layers" />
             全部语言复盘入口
           </Link>
         </div>
@@ -381,7 +365,11 @@ function Home() {
       {selectedLanguage.id === 'c' && <C6KnowledgeOverview />}
       <LearningSaveStatus />
       {panel && (
-        <HomePanel key={panel} panel={panel} dismiss={() => setSearch({}, { replace: true })} />
+        <HomePanel
+          key={panel}
+          panel={panel}
+          dismiss={() => setSearch(panelSearch(), { replace: true })}
+        />
       )}
     </div>
   );
@@ -413,52 +401,108 @@ function C6CourseNav({ directory = false }: { directory?: boolean }) {
   );
 }
 
+const learningPaths = [
+  { group: '首次实验', items: [['/c6/start', '试算两笔开销']] },
+  {
+    group: '动手课',
+    items: [
+      ['/c6/basics/C01', '输出与换行'],
+      ['/c6/basics/C02', '变量与值复制'],
+      ['/c6/basics/C03', '读入一个整数'],
+      ['/c6/basics/C04', '整数运算'],
+      ['/c6/conditions', '60 分算及格吗？'],
+      ['/c6/basics/C06', 'for 循环'],
+      ['/c6/basics/C07', 'while 倒计时'],
+      ['/c6/basics/C08', '数组与下标'],
+      ['/c6/basics/C09', '函数与返回'],
+      ['/c6/basics/C10', '指针与写回'],
+    ],
+  },
+  {
+    group: '作品',
+    items: [
+      ['/c6/projects/P01.1', '匿名成绩管理'],
+      ['/c6/projects/P02.1', '校园收银单'],
+      ['/c6/projects/P03.1', '有限次猜数'],
+    ],
+  },
+] as const;
+
 function Directory() {
   const { state } = useLearning();
-  const [query, setQuery] = useState('');
   const { nodes, counts } = state.c6!.manifest!;
-  const roots = nodes.filter((n) => n.parentId === null);
-  const keyword = query.trim().toLocaleLowerCase();
-  const filtered = nodes.filter((n) => n.titleDisplay.toLocaleLowerCase().includes(keyword));
+  const lessons = new Map(state.c6!.index!.lessons.map((lesson) => [lesson[1], lesson]));
+  const progress = new Map(state.projection?.lessons.map((lesson) => [lesson.id, lesson]));
+  const { next, firstUnread, target, title, started, completed } = useC6ReadingPosition();
   return (
     <div className="python-screen c6-course-page">
       <C6CourseNav directory />
       <header className="course-header">
-        <div>
-          <h1 tabIndex={-1}>课程目录</h1>
-        </div>
+        <h1 tabIndex={-1}>课程目录</h1>
         <Link className="button button-secondary" to="/practice">
           进入练习
         </Link>
       </header>
       <CourseProgress
-        count={state.projection?.lessons.filter((lesson) => lesson.completed).length}
+        count={state.projection ? completed : undefined}
         total={counts.lessons}
         label="C 课程完成进度"
       />
-      <section className="course-catalog-panel" aria-label="教材目录">
-        <h2>教材目录</h2>
-        <CourseSearch query={query} change={setQuery} />
-        {keyword ? (
-          <section aria-label="章节搜索结果">
-            <p className="muted">找到 {filtered.length} 个目录项</p>
-            <NodeRows nodes={filtered} />
-            {!filtered.length && <p role="status">没有匹配章节，请换一个关键词。</p>}
-          </section>
-        ) : (
-          <>
-            <section aria-labelledby="c6-chapters-title">
-              <h2 id="c6-chapters-title">正文章节</h2>
-              <NodeRows nodes={roots.filter((n) => n.chunkId !== 'chA' && n.chunkId !== 'chB')} />
-            </section>
-            <section aria-labelledby="c6-reference-title">
-              <h2 id="c6-reference-title">参考资料</h2>
-              <NodeRows nodes={roots.filter((n) => n.chunkId === 'chA' || n.chunkId === 'chB')} />
-            </section>
-          </>
-        )}
-      </section>
-      {!keyword && <BugCatalogLink />}
+      {target && title && (
+        <CourseNext
+          title={title}
+          to={`/lessons/${target[0]}`}
+          started={started}
+          complete={!next}
+          fillFrom={firstUnread && firstUnread !== next ? `/lessons/${firstUnread[0]}` : undefined}
+        />
+      )}
+      <nav className="course-paths" aria-label="C 语言动手实践">
+        {learningPaths.map(({ group, items }) => (
+          <div key={group}>
+            <strong>{group}</strong>
+            <div>
+              {items.map(([to, title]) => (
+                <Link key={to} to={to} aria-label={`${group} · ${title}`}>
+                  {title}
+                </Link>
+              ))}
+            </div>
+          </div>
+        ))}
+      </nav>
+      <CourseCatalog
+        rootClassName="c6-node-list"
+        sections={[
+          { id: 'chapters', title: '正文章节' },
+          { id: 'reference', title: '参考资料' },
+        ]}
+        entries={nodes.map((node) => {
+          const reference = node.chunkId === 'chA' || node.chunkId === 'chB';
+          const lesson = lessons.get('node.' + node.id);
+          const current = lesson && progress.get(lesson[0]);
+          const practice = !!lesson?.[5].length;
+          return {
+            id: node.id,
+            parent: node.parentId ?? (reference ? 'reference' : 'chapters'),
+            title: node.titleDisplay,
+            to: lesson ? '/lessons/' + lesson[0] : '/courses/' + node.id,
+            reference,
+            runnable: practice,
+            practice,
+            completed: current?.completed,
+            progress: current?.completed
+              ? '已完成'
+              : current?.studyConfirmed
+                ? '已阅读 · 待练习'
+                : current?.started
+                  ? '阅读中'
+                  : undefined,
+          };
+        })}
+        emptyMessage="没有匹配章节，请换一个关键词。"
+        afterTree={<BugCatalogLink />}
+      />
     </div>
   );
 }

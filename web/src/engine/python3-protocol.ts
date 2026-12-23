@@ -1,7 +1,7 @@
 import { validateRequest, validateResponse } from '../generated/python3/protocol.mjs';
 import registry from '../../../content/python3/judges-1.0.0.json?raw';
 import { c6Assert as assert, c6Equal as equal } from './c6-player';
-import { canonicalC6Json } from './c6-protocol';
+import { canonicalC6Json } from './c6-json';
 import { precheckJson } from './execution-json';
 import { yieldTask } from './protocol';
 import { verifyPythonTrace } from './python3-player';
@@ -169,10 +169,19 @@ export async function decodePythonResponse(
       range(result.diagnostic.byteRange);
       assert(result.status === 'incomplete' && !result.cases.length);
     }
+    const paired = result.profileRef.id === 'py3.practice.nested-if';
+    let interrupted = false;
     for (const [index, group] of result.cases.entries()) {
       const [input, expected] = cases[index];
       assert(group.caseKey === index + 1);
       const output = await inspect(group.packet, input);
+      if (group.boundary) {
+        assert(paired && index === 2 && result.cases.length === 4 && group.stdoutMatches);
+        const actual = await inspect(group.boundary, '2\n1\n');
+        const status = group.boundary.terminal.status;
+        interrupted = status === 'limited' || status === 'cancelled';
+        if (group.observationMatches) assert(status === 'completed' && actual === 'reserved\n');
+      }
       assert(group.stdoutMatches === (output === expected));
       if (group.observationMatches)
         assert(group.packet.terminal.status === 'completed' && group.observations.length);
@@ -189,7 +198,9 @@ export async function decodePythonResponse(
         last = fact.seq;
       }
     }
+    if (paired && result.status === 'passed') assert(result.cases[2]?.boundary);
     const incomplete =
+      interrupted ||
       result.diagnostic ||
       result.cases.length < 4 ||
       result.cases.some(

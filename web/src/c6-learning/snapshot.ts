@@ -6,9 +6,12 @@ import type { C6Response, C6Result, C6State, C6Step, C6Type } from '../engine/c6
 import type { Ref } from '../storage/model';
 import { isSafeUint, isUtcTime, isUuid } from '../storage/validation';
 import { createSourceIndex, type SourceRange } from '../player/source-location';
-import { SNAPSHOT_LIMITS, SnapshotError } from '../snapshot-export/types';
+import { encodeC6Snapshot } from '../snapshot-export/encode';
+import { SnapshotError } from '../snapshot-export/types';
 import { engineBuild } from '../generated/c6-teaching/engine-build';
 import { isC6SourceNode, type C6LearningIndex } from './index';
+
+export { encodeC6Snapshot };
 
 export interface C6SnapshotDocument {
   formatId: 'urn:c-viz:current-snapshot:2.0.0';
@@ -212,14 +215,4 @@ export async function captureC6Snapshot(
   encodeC6Snapshot(document);
   check();
   return structuredClone(document);
-}
-export function encodeC6Snapshot(document: C6SnapshotDocument): Uint8Array<ArrayBuffer> {
-  if (
-    document.formatId !== 'urn:c-viz:current-snapshot:2.0.0' ||
-    document.formatVersion !== '2.0.0'
-  )
-    throw new SnapshotError('SNAPSHOT_UNAVAILABLE');
-  const bytes = new TextEncoder().encode(`${JSON.stringify(document, null, 2)}\n`);
-  if (bytes.length > SNAPSHOT_LIMITS.jsonBytes) throw new SnapshotError('SNAPSHOT_TOO_LARGE');
-  return bytes;
 }

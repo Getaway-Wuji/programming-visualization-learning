@@ -1,7 +1,7 @@
 import { rust2018Protocol } from '../../../shared/contracts/rust2018-execution.mjs';
 import profilesText from '../../../shared/contracts/rust2018-profiles-1.0.0.json?raw';
 import { validateRequest, validateResponse } from '../generated/rust2018/protocol.mjs';
-import { canonicalC6Json } from './c6-protocol';
+import { canonicalC6Json } from './c6-json';
 import { precheckJson } from './execution-json';
 import { yieldTask } from './protocol';
 import { rustAssert, rustEqual, verifyRustTrace } from './rust2018-player';

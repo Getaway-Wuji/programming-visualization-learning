@@ -1,3 +1,4 @@
+import { studioStep, type Experiment } from '../short-course/catalog';
 import type { MysqlResponse } from '../engine/mysql-types';
 import { applyMysqlLearningEvent } from './domain';
 import {
@@ -261,12 +262,20 @@ export class MysqlLearningSession {
     });
   }
 
-  async saveDraft(id: string, input: MysqlDraftInput, expectedDraft: number | null, epoch: number) {
-    if (!isMysqlDocument(id)) throw new StorageError('S_CONTENT_INCOMPATIBLE');
+  async saveDraft(
+    id: string,
+    input: MysqlDraftInput,
+    expectedDraft: number | null,
+    epoch: number,
+    experiment?: Experiment,
+  ) {
+    if (experiment ? !studioStep('mysql', id) : !isMysqlDocument(id))
+      throw new StorageError('S_CONTENT_INCOMPATIBLE');
     if (expectedDraft !== null && (!isSafeUint(expectedDraft) || expectedDraft === 0))
       throw new StorageError('S_RECORD_INVALID');
     // Capture both inputs synchronously before the queue can yield to another edit.
     assertMysqlDraftInput(input);
+    const experimentCopy = structuredClone(experiment);
     const captured = structuredClone(input);
     const capturedJson = canonicalMysqlJson(captured);
     const { generation } = this.meta(epoch);
@@ -284,7 +293,10 @@ export class MysqlLearningSession {
           const prior = state.rows.drafts.find((row) => row.documentId === id);
           if ((prior?.revision ?? null) !== expectedDraft)
             throw new StorageError('S_REVISION_CONFLICT');
+          if ((prior?.experiment?.help ?? 0) > (experimentCopy?.help ?? 0))
+            throw new StorageError('S_REVISION_CONFLICT');
           if (
+            !experimentCopy &&
             prior &&
             canonicalMysqlJson({ source: prior.source, session: prior.session }) === capturedJson
           )
@@ -296,6 +308,7 @@ export class MysqlLearningSession {
               generation,
               documentId: id,
               ...captured,
+              ...(experimentCopy ? { experiment: experimentCopy } : {}),
               revision: state.snapshot.meta.revision + 1,
               updatedAt: this.hooks.clock(),
             },
@@ -307,6 +320,7 @@ export class MysqlLearningSession {
       const savedDraft = current.drafts.find((row) => row.documentId === id);
       if (
         !savedDraft ||
+        JSON.stringify(savedDraft.experiment) !== JSON.stringify(experimentCopy) ||
         canonicalMysqlJson({ source: savedDraft.source, session: savedDraft.session }) !==
           capturedJson
       )

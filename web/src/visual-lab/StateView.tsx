@@ -19,9 +19,9 @@ function cell(o: AdvancedObject | undefined, index: number): number | null {
   const value = o?.cells.find((c) => c.byteOffset === index * 4)?.value;
   return typeof value === 'number' ? value : o?.zeroInitialized ? 0 : null;
 }
-const scalar = (state: AdvancedState, name: string, fallback = 0) =>
+export const scalar = (state: AdvancedState, name: string, fallback = 0) =>
   cell(object(state, name), 0) ?? fallback;
-const array = (state: AdvancedState, name: string, count?: number) => {
+export const array = (state: AdvancedState, name: string, count?: number) => {
   const o = object(state, name);
   return o
     ? Array.from({ length: Math.min(o.length, Math.max(0, count ?? o.length)) }, (_, i) =>
@@ -505,6 +505,7 @@ export function LabState({
     'answer',
     'total',
     'capacity',
+    'candidate',
     'found',
   ];
   const barValues = array(state, 'a', n);

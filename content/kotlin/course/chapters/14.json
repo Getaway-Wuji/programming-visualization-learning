@@ -1,0 +1,854 @@
+[
+  {
+    "id": "kotlin-lesson-234",
+    "order": 234,
+    "parent": null,
+    "chapter": 14,
+    "kind": "explain",
+    "title": "第 14 章　函数式编程基石——高阶函数和Lambda表达式",
+    "original": "第 14 章　函数式编程基石——高阶函数和Lambda表达式",
+    "translation": null,
+    "number": "14",
+    "navigation": "14",
+    "aliases": [
+      "函数式编程基石——高阶函数和Lambda表达式",
+      "第14章函数式编程基石——高阶函数和Lambda表达式"
+    ],
+    "page": 269,
+    "source": "kt-src-234",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-235",
+      "kotlin-lesson-236",
+      "kotlin-lesson-241",
+      "kotlin-lesson-246",
+      "kotlin-lesson-247",
+      "kotlin-lesson-251"
+    ],
+    "goal": "比较两种转换规则",
+    "prerequisites": [
+      "kotlin-lesson-233"
+    ],
+    "explanation": "函数也能作为数据传递。把遍历顺序固定，筛选或计算规则交给调用者。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把加一的函数作用于 2、3，得到 3、4。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "同样遍历 1、2、3，传入翻倍规则和加一规则，第二项各得到什么？",
+      "kind": "课堂讨论",
+      "hints": [
+        "函数也能作为数据传递。",
+        "把加一的函数作用于 2、3，得到 3、4。"
+      ],
+      "answer": "翻倍得 4，加一得 3。变化在函数参数里。",
+      "pitfall": "变化在函数参数里。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。",
+    "transfer": {
+      "prompt": "捕获外部偏移量的转换函数接收整数 5，偏移先为 1 后为 3。两次输出是什么？",
+      "criteria": "若捕获的是同一个可变绑定，每次调用都读取当时的偏移量，所以分别为 6 和 8。固定副本则不会跟着变化。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-235",
+        "focus": "识别隐含的外部输入"
+      },
+      {
+        "target": "kotlin-lesson-236",
+        "focus": "追踪函数的二次应用"
+      },
+      {
+        "target": "kotlin-lesson-241",
+        "focus": "对照转换结果和原表"
+      },
+      {
+        "target": "kotlin-lesson-246",
+        "focus": "推演捕获变量的变化"
+      },
+      {
+        "target": "kotlin-lesson-247",
+        "focus": "权衡内联的体积成本"
+      },
+      {
+        "target": "kotlin-lesson-251",
+        "focus": "选择传递转换值的函数"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-235",
+    "order": 235,
+    "parent": "kotlin-lesson-234",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.1　函数式编程简介",
+    "original": "14.1　函数式编程简介",
+    "translation": null,
+    "number": "14.1",
+    "navigation": "14.1",
+    "aliases": [
+      "函数式编程简介",
+      "14.1函数式编程简介"
+    ],
+    "page": 270,
+    "source": "kt-src-235",
+    "printParent": "kt-src-234",
+    "children": [],
+    "goal": "识别隐含的外部输入",
+    "prerequisites": [
+      "kotlin-lesson-234"
+    ],
+    "explanation": "尽量用输入产生新结果，减少隐藏写入，便于独立复算。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "无隐藏状态的 f(x)=2*x 两次接收 5 都返回 10。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-235.check",
+      "prompt": "求和函数先把全局旧总数 5 读进来，再加 1、2，两次都一定得 3 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "尽量用输入产生新结果，减少隐藏写入，便于独立复算。",
+        "无隐藏状态的 f(x)=2*x 两次接收 5 都返回 10。"
+      ],
+      "answer": "第一次就得到 8。隐藏状态使结果无法只靠实参推断。",
+      "pitfall": "隐藏状态使结果无法只靠实参推断。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-236",
+    "order": 236,
+    "parent": "kotlin-lesson-234",
+    "chapter": 14,
+    "kind": "explain",
+    "title": "14.2　高阶函数",
+    "original": "14.2　高阶函数",
+    "translation": null,
+    "number": "14.2",
+    "navigation": "14.2",
+    "aliases": [
+      "高阶函数",
+      "14.2高阶函数"
+    ],
+    "page": 271,
+    "source": "kt-src-236",
+    "printParent": "kt-src-234",
+    "children": [
+      "kotlin-lesson-237",
+      "kotlin-lesson-238",
+      "kotlin-lesson-239",
+      "kotlin-lesson-240"
+    ],
+    "goal": "追踪函数的二次应用",
+    "prerequisites": [
+      "kotlin-lesson-234",
+      "kotlin-lesson-235"
+    ],
+    "explanation": "高阶函数接收函数或返回函数。要区分何时传入行为、何时真正调用。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "排序函数接收比较规则，按长度排列时 A 在 BBB 前。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "把加一函数传给 applyTwice 并从 4 连用两次，结果是多少？",
+      "kind": "课堂讨论",
+      "hints": [
+        "高阶函数接收函数或返回函数。",
+        "排序函数接收比较规则，按长度排列时 A 在 BBB 前。"
+      ],
+      "answer": "得到 6。两次调用之间要把第一次结果传给第二次。",
+      "pitfall": "两次调用之间要把第一次结果传给第二次。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-237",
+        "focus": "配对输入与输出类型"
+      },
+      {
+        "target": "kotlin-lesson-238",
+        "focus": "辨认函数值与调用结果"
+      },
+      {
+        "target": "kotlin-lesson-239",
+        "focus": "追踪分别捕获的配置"
+      },
+      {
+        "target": "kotlin-lesson-240",
+        "focus": "传递尚未执行的动作"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-237",
+    "order": 237,
+    "parent": "kotlin-lesson-236",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.2.1　函数类型",
+    "original": "14.2.1　函数类型",
+    "translation": null,
+    "number": "14.2.1",
+    "navigation": "14.2.1",
+    "aliases": [
+      "函数类型",
+      "14.2.1函数类型"
+    ],
+    "page": 271,
+    "source": "kt-src-237",
+    "printParent": "kt-src-236",
+    "children": [],
+    "goal": "配对输入与输出类型",
+    "prerequisites": [
+      "kotlin-lesson-236"
+    ],
+    "explanation": "函数类型的箭头左边列参数，右边列结果。相同参数可以对应不同返回约定。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "(String) -> Int 可用来表示文本长度计算。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-237.check",
+      "prompt": "筛选整数需要 (Int) -> Boolean，能交给它平方函数吗？",
+      "kind": "解释判断",
+      "hints": [
+        "函数类型的箭头左边列参数，右边列结果。",
+        "(String) -> Int 可用来表示文本长度计算。"
+      ],
+      "answer": "不能。平方返回整数，筛选需要明确的真假判断。",
+      "pitfall": "平方返回整数，筛选需要明确的真假判断。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-238",
+    "order": 238,
+    "parent": "kotlin-lesson-236",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.2.2　函数字面量",
+    "original": "14.2.2　函数字面量",
+    "translation": null,
+    "number": "14.2.2",
+    "navigation": "14.2.2",
+    "aliases": [
+      "函数字面量",
+      "14.2.2函数字面量"
+    ],
+    "page": 271,
+    "source": "kt-src-238",
+    "printParent": "kt-src-236",
+    "children": [],
+    "goal": "辨认函数值与调用结果",
+    "prerequisites": [
+      "kotlin-lesson-236",
+      "kotlin-lesson-237"
+    ],
+    "explanation": "函数字面量只构造可调用的值。赋给变量后仍需提供参数才能得到计算结果。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把 { n: Int -> n-1 } 赋给 f，f(9) 得 8。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-238.check",
+      "prompt": "把 { x: Int -> x * 3 } 存为 f，创建时已算出 9 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "函数字面量只构造可调用的值。",
+        "把 { n: Int -> n-1 } 赋给 f，f(9) 得 8。"
+      ],
+      "answer": "尚未计算。调用 f(3) 才会得到 9。",
+      "pitfall": "调用 f(3) 才会得到 9。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-239",
+    "order": 239,
+    "parent": "kotlin-lesson-236",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.2.3　函数作为另一个函数返回值使用",
+    "original": "14.2.3　函数作为另一个函数返回值使用",
+    "translation": null,
+    "number": "14.2.3",
+    "navigation": "14.2.3",
+    "aliases": [
+      "函数作为另一个函数返回值使用",
+      "14.2.3函数作为另一个函数返回值使用"
+    ],
+    "page": 272,
+    "source": "kt-src-239",
+    "printParent": "kt-src-236",
+    "children": [],
+    "goal": "追踪分别捕获的配置",
+    "prerequisites": [
+      "kotlin-lesson-236",
+      "kotlin-lesson-238"
+    ],
+    "explanation": "函数可先接收配置，再返回记住配置的新函数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先固定前缀 K，返回的编号函数再接收 7，生成 K7。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-239.check",
+      "prompt": "按税率 2 和 3 分别生成乘法函数，同传 10 得什么？",
+      "kind": "解释判断",
+      "hints": [
+        "函数可先接收配置，再返回记住配置的新函数。",
+        "先固定前缀 K，返回的编号函数再接收 7，生成 K7。"
+      ],
+      "answer": "分别是 20、30。两个返回值保留各自创建时的参数。",
+      "pitfall": "两个返回值保留各自创建时的参数。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-240",
+    "order": 240,
+    "parent": "kotlin-lesson-236",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.2.4　函数作为参数使用",
+    "original": "14.2.4　函数作为参数使用",
+    "translation": null,
+    "number": "14.2.4",
+    "navigation": "14.2.4",
+    "aliases": [
+      "函数作为参数使用",
+      "14.2.4函数作为参数使用"
+    ],
+    "page": 273,
+    "source": "kt-src-240",
+    "printParent": "kt-src-236",
+    "children": [],
+    "goal": "传递尚未执行的动作",
+    "prerequisites": [
+      "kotlin-lesson-236",
+      "kotlin-lesson-239"
+    ],
+    "explanation": "传入函数时通常要传行为本身。若提前调用，传过去的就是计算后的值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把判断正数的函数交给筛选操作，-1 被排除。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-240.check",
+      "prompt": "某接口需要无参取号函数，传 next() 与 ::next 哪个合适？",
+      "kind": "解释判断",
+      "hints": [
+        "传入函数时通常要传行为本身。",
+        "把判断正数的函数交给筛选操作，-1 被排除。"
+      ],
+      "answer": "传 ::next。前者已取走一个号，类型也变成号码。",
+      "pitfall": "前者已取走一个号，类型也变成号码。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-241",
+    "order": 241,
+    "parent": "kotlin-lesson-234",
+    "chapter": 14,
+    "kind": "explain",
+    "title": "14.3　Lambda表达式",
+    "original": "14.3　Lambda表达式",
+    "translation": null,
+    "number": "14.3",
+    "navigation": "14.3",
+    "aliases": [
+      "Lambda表达式",
+      "14.3Lambda表达式"
+    ],
+    "page": 275,
+    "source": "kt-src-241",
+    "printParent": "kt-src-234",
+    "children": [
+      "kotlin-lesson-242",
+      "kotlin-lesson-243",
+      "kotlin-lesson-244",
+      "kotlin-lesson-245"
+    ],
+    "goal": "对照转换结果和原表",
+    "prerequisites": [
+      "kotlin-lesson-234",
+      "kotlin-lesson-240"
+    ],
+    "explanation": "Lambda 用花括号围住一段可传递的计算，末尾表达式通常给出结果。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "{ it * it } 作为整数变换，输入 4 得 16。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "给列表 1、3 做 map { it + 2 }，原表被改写吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "Lambda 用花括号围住一段可传递的计算，末尾表达式通常给出结果。",
+        "{ it * it } 作为整数变换，输入 4 得 16。"
+      ],
+      "answer": "新结果为 3、5。转换过程本身不重写原表。",
+      "pitfall": "转换过程本身不重写原表。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-242",
+        "focus": "判断参数方向"
+      },
+      {
+        "target": "kotlin-lesson-243",
+        "focus": "查明集合调用返回值"
+      },
+      {
+        "target": "kotlin-lesson-244",
+        "focus": "识别嵌套参数遮蔽"
+      },
+      {
+        "target": "kotlin-lesson-245",
+        "focus": "确认局部返回范围"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-242",
+    "order": 242,
+    "parent": "kotlin-lesson-241",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.3.1　Lambda表达式标准语法格式",
+    "original": "14.3.1　Lambda表达式标准语法格式",
+    "translation": null,
+    "number": "14.3.1",
+    "navigation": "14.3.1",
+    "aliases": [
+      "Lambda表达式标准语法格式",
+      "14.3.1Lambda表达式标准语法格式"
+    ],
+    "page": 275,
+    "source": "kt-src-242",
+    "printParent": "kt-src-241",
+    "children": [],
+    "goal": "判断参数方向",
+    "prerequisites": [
+      "kotlin-lesson-241"
+    ],
+    "explanation": "箭头前写形参，后面写函数体。结果看最后一个表达式，早先的计算可能只用于准备。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "以左减右的相反写法 b-a 处理 2、5，得 3。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-242.check",
+      "prompt": "{ a: Int, b: Int -> a - b } 传入 2、5 得到什么？",
+      "kind": "解释判断",
+      "hints": [
+        "箭头前写形参，后面写函数体。",
+        "以左减右的相反写法 b-a 处理 2、5，得 3。"
+      ],
+      "answer": "得到 -3。形参顺序决定减法方向。",
+      "pitfall": "形参顺序决定减法方向。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-243",
+    "order": 243,
+    "parent": "kotlin-lesson-241",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.3.2　使用Lambda表达式",
+    "original": "14.3.2　使用Lambda表达式",
+    "translation": null,
+    "number": "14.3.2",
+    "navigation": "14.3.2",
+    "aliases": [
+      "使用Lambda表达式",
+      "14.3.2使用Lambda表达式"
+    ],
+    "page": 276,
+    "source": "kt-src-243",
+    "printParent": "kt-src-241",
+    "children": [],
+    "goal": "查明集合调用返回值",
+    "prerequisites": [
+      "kotlin-lesson-241",
+      "kotlin-lesson-242"
+    ],
+    "explanation": "调用的最后一个参数若为函数，Lambda 可以移到括号外。它仍是调用的一部分。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "只要有一项等于零就返回真，输入 1、0 能命中。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-243.check",
+      "prompt": "listOf(2,4).any { it > 3 } 返回哪个元素？",
+      "kind": "解释判断",
+      "hints": [
+        "调用的最后一个参数若为函数，Lambda 可以移到括号外。",
+        "只要有一项等于零就返回真，输入 1、0 能命中。"
+      ],
+      "answer": "返回 true。any 只回答是否存在，并不返回命中的 4。",
+      "pitfall": "any 只回答是否存在，并不返回命中的 4。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-244",
+    "order": 244,
+    "parent": "kotlin-lesson-241",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.3.3　Lambda表达式简化写法",
+    "original": "14.3.3　Lambda表达式简化写法",
+    "translation": null,
+    "number": "14.3.3",
+    "navigation": "14.3.3",
+    "aliases": [
+      "Lambda表达式简化写法",
+      "14.3.3Lambda表达式简化写法"
+    ],
+    "page": 276,
+    "source": "kt-src-244",
+    "printParent": "kt-src-241",
+    "children": [],
+    "goal": "识别嵌套参数遮蔽",
+    "prerequisites": [
+      "kotlin-lesson-241",
+      "kotlin-lesson-243"
+    ],
+    "explanation": "仅有一个参数且类型可推断时可用 it。两层单参数 Lambda 容易遮蔽名字。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "已知文本参数类型时，{ it.length } 对 \"AB\" 给出 2。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-244.check",
+      "prompt": "外层处理订单，内层处理明细，内层裸写 it 指谁？",
+      "kind": "解释判断",
+      "hints": [
+        "仅有一个参数且类型可推断时可用 it。",
+        "已知文本参数类型时，{ it.length } 对 \"AB\" 给出 2。"
+      ],
+      "answer": "指最近的明细参数。给外层取名 order 能避免引用错位。",
+      "pitfall": "给外层取名 order 能避免引用错位。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-245",
+    "order": 245,
+    "parent": "kotlin-lesson-241",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.3.4　Lambda表达式与return语句",
+    "original": "14.3.4　Lambda表达式与return语句",
+    "translation": null,
+    "number": "14.3.4",
+    "navigation": "14.3.4",
+    "aliases": [
+      "Lambda表达式与return语句",
+      "14.3.4Lambda表达式与return语句"
+    ],
+    "page": 278,
+    "source": "kt-src-245",
+    "printParent": "kt-src-241",
+    "children": [],
+    "goal": "确认局部返回范围",
+    "prerequisites": [
+      "kotlin-lesson-241",
+      "kotlin-lesson-244"
+    ],
+    "explanation": "带标签的 return 可限制退出范围。部分内联调用里的非局部返回则会离开外层函数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "带标签返回跳过一个空名字后，后面的有效名字仍被处理。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-245.check",
+      "prompt": "遍历 1、2、3 时遇 2 用 return@forEach，其他值打印，3 会出现吗？",
+      "kind": "解释判断",
+      "hints": [
+        "带标签的 return 可限制退出范围。",
+        "带标签返回跳过一个空名字后，后面的有效名字仍被处理。"
+      ],
+      "answer": "会。只跳过本次回调剩余部分，不会结束整个外围函数。",
+      "pitfall": "只跳过本次回调剩余部分，不会结束整个外围函数。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-246",
+    "order": 246,
+    "parent": "kotlin-lesson-234",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.4　闭包与捕获变量",
+    "original": "14.4　闭包与捕获变量",
+    "translation": null,
+    "number": "14.4",
+    "navigation": "14.4",
+    "aliases": [
+      "闭包与捕获变量",
+      "14.4闭包与捕获变量"
+    ],
+    "page": 280,
+    "source": "kt-src-246",
+    "printParent": "kt-src-234",
+    "children": [],
+    "goal": "推演捕获变量的变化",
+    "prerequisites": [
+      "kotlin-lesson-234",
+      "kotlin-lesson-245"
+    ],
+    "explanation": "闭包能访问定义位置的外部变量。捕获可变局部量时，后续调用能看到更新。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "函数外部的倍率改为 3 后，捕获该变量的计算把 4 变为 12。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-246.check",
+      "prompt": "计数从 0 开始，闭包每次加一并返回，连续两次得到什么？",
+      "kind": "解释判断",
+      "hints": [
+        "闭包能访问定义位置的外部变量。",
+        "函数外部的倍率改为 3 后，捕获该变量的计算把 4 变为 12。"
+      ],
+      "answer": "依次是 1 和 2。调用时没有重新创建捕获的计数。",
+      "pitfall": "调用时没有重新创建捕获的计数。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-247",
+    "order": 247,
+    "parent": "kotlin-lesson-234",
+    "chapter": 14,
+    "kind": "explain",
+    "title": "14.5　内联函数",
+    "original": "14.5　内联函数",
+    "translation": null,
+    "number": "14.5",
+    "navigation": "14.5",
+    "aliases": [
+      "内联函数",
+      "14.5内联函数"
+    ],
+    "page": 282,
+    "source": "kt-src-247",
+    "printParent": "kt-src-234",
+    "children": [
+      "kotlin-lesson-248",
+      "kotlin-lesson-249",
+      "kotlin-lesson-250"
+    ],
+    "goal": "权衡内联的体积成本",
+    "prerequisites": [
+      "kotlin-lesson-234",
+      "kotlin-lesson-246"
+    ],
+    "explanation": "内联把适合的函数体和参数行为放到调用处，可以减少部分调用成本，也会扩大生成代码。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一个很短的计时包装函数可在使用点展开，内部仍只执行一次动作。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "一个很长的工具函数有数百个调用点，标 inline 一定更好吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "内联把适合的函数体和参数行为放到调用处，可以减少部分调用成本，也会扩大生成代码。",
+        "一个很短的计时包装函数可在使用点展开，内部仍只执行一次动作。"
+      ],
+      "answer": "未必。重复展开可能增加体积，应结合具体调用和测量。",
+      "pitfall": "重复展开可能增加体积，应结合具体调用和测量。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-248",
+        "focus": "区分立即调用和存储"
+      },
+      {
+        "target": "kotlin-lesson-249",
+        "focus": "判断空串是否进入代码块"
+      },
+      {
+        "target": "kotlin-lesson-250",
+        "focus": "区分返回对象与返回长度"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-248",
+    "order": 248,
+    "parent": "kotlin-lesson-247",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.5.1　自定义内联函数",
+    "original": "14.5.1　自定义内联函数",
+    "translation": null,
+    "number": "14.5.1",
+    "navigation": "14.5.1",
+    "aliases": [
+      "自定义内联函数",
+      "14.5.1自定义内联函数"
+    ],
+    "page": 282,
+    "source": "kt-src-248",
+    "printParent": "kt-src-247",
+    "children": [],
+    "goal": "区分立即调用和存储",
+    "prerequisites": [
+      "kotlin-lesson-247"
+    ],
+    "explanation": "内联函数若要把传入的函数留到以后调用，常需为相应参数声明 noinline。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "保留回调供下一次点击时执行，注册阶段不会提前显示通知。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-248.check",
+      "prompt": "收到回调后直接放进任务队列，下周再执行，能当场把结果算好代替回调吗？",
+      "kind": "解释判断",
+      "hints": [
+        "内联函数若要把传入的函数留到以后调用，常需为相应参数声明 noinline。",
+        "保留回调供下一次点击时执行，注册阶段不会提前显示通知。"
+      ],
+      "answer": "不能。执行时机已改变，队列需要可保存的函数值。",
+      "pitfall": "执行时机已改变，队列需要可保存的函数值。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-249",
+    "order": 249,
+    "parent": "kotlin-lesson-247",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.5.2　使用let函数",
+    "original": "14.5.2　使用let函数",
+    "translation": null,
+    "number": "14.5.2",
+    "navigation": "14.5.2",
+    "aliases": [
+      "使用let函数",
+      "14.5.2使用let函数"
+    ],
+    "page": 282,
+    "source": "kt-src-249",
+    "printParent": "kt-src-247",
+    "children": [],
+    "goal": "判断空串是否进入代码块",
+    "prerequisites": [
+      "kotlin-lesson-247",
+      "kotlin-lesson-248"
+    ],
+    "explanation": "let 把接收者作为参数交给代码块，返回块的结果。配合 ?. 可以让缺失值跳过转换。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "输入 null 时安全调用 let，代码块不执行，结果仍为空。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-249.check",
+      "prompt": "s 为空字符串，s?.let { it.length } 会跳过吗？",
+      "kind": "解释判断",
+      "hints": [
+        "let 把接收者作为参数交给代码块，返回块的结果。",
+        "输入 null 时安全调用 let，代码块不执行，结果仍为空。"
+      ],
+      "answer": "不会，得到 0。只有 null 才跳过。",
+      "pitfall": "只有 null 才跳过。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-250",
+    "order": 250,
+    "parent": "kotlin-lesson-247",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "14.5.3　使用with和apply函数",
+    "original": "14.5.3　使用with和apply函数",
+    "translation": null,
+    "number": "14.5.3",
+    "navigation": "14.5.3",
+    "aliases": [
+      "使用with和apply函数",
+      "14.5.3使用with和apply函数"
+    ],
+    "page": 283,
+    "source": "kt-src-250",
+    "printParent": "kt-src-247",
+    "children": [],
+    "goal": "区分返回对象与返回长度",
+    "prerequisites": [
+      "kotlin-lesson-247",
+      "kotlin-lesson-249"
+    ],
+    "explanation": "with 用接收者组织操作并返回块结果，apply 完成配置后交回原对象。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "apply 为窗口设置标题，返回值仍指向这个窗口。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-250.check",
+      "prompt": "给缓冲区追加 A，块末尾写 length，哪一种能直接得到整数？",
+      "kind": "解释判断",
+      "hints": [
+        "with 用接收者组织操作并返回块结果，apply 完成配置后交回原对象。",
+        "apply 为窗口设置标题，返回值仍指向这个窗口。"
+      ],
+      "answer": "with 得到长度 1，apply 给出缓冲区本身。",
+      "pitfall": "with 得到长度 1，apply 给出缓冲区本身。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  },
+  {
+    "id": "kotlin-lesson-251",
+    "order": 251,
+    "parent": "kotlin-lesson-234",
+    "chapter": 14,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 285,
+    "source": "kt-src-251",
+    "printParent": "kt-src-234",
+    "children": [],
+    "goal": "选择传递转换值的函数",
+    "prerequisites": [
+      "kotlin-lesson-234",
+      "kotlin-lesson-250"
+    ],
+    "explanation": "选作用域函数时核对两件事，块内如何称呼对象、块外得到的是什么。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "\"海\".let { it.length } 返回 1，后面可以继续加 2。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-251.check",
+      "prompt": "想把名字转成长度再加 1，用 apply 包住取长可行吗？",
+      "kind": "解释判断",
+      "hints": [
+        "选作用域函数时核对两件事，块内如何称呼对象、块外得到的是什么。",
+        "\"海\".let { it.length } 返回 1，后面可以继续加 2。"
+      ],
+      "answer": "不行。apply 仍返回名字，应用 let 把长度传出。",
+      "pitfall": "apply 仍返回名字，应用 let 把长度传出。"
+    },
+    "limit": "高阶函数和 Lambda 只作阅读。"
+  }
+]

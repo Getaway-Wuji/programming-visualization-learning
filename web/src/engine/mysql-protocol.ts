@@ -4,6 +4,7 @@ import {
   canonicalMysqlJson,
   initialMysqlState,
   mysqlAssert,
+  mysqlBoundary,
   mysqlBytes,
   mysqlCaseReason,
   mysqlEqual,
@@ -22,8 +23,10 @@ import type {
   MysqlNode,
   MysqlOperation,
   MysqlRange,
+  MysqlReplay,
   MysqlRequest,
   MysqlResponse,
+  MysqlSession,
   MysqlStatus,
 } from './mysql-types';
 export { mysqlProtocol, canonicalMysqlJson };
@@ -186,10 +189,52 @@ export async function decodeMysqlResponse(
       selected = judgement.cases[request.reviewCase];
       mysqlAssert((selected !== undefined) === (response.replay !== null));
     } else mysqlAssert(response.status !== 'completed' && response.replay === null);
+    let inspectedSteps = 0;
+    const inspect = async (replay: MysqlReplay, initial: MysqlSession) => {
+      mysqlAssert(mysqlJsonBytes(replay.trace) <= mysqlProtocol.traceBytes);
+      diagnostic(replay.terminal.status, replay.terminal.diagnostic);
+      mysqlAssert(
+        replay.terminal.cursor === replay.trace.steps.length &&
+          (replay.trace.completeness === 'complete') === (replay.terminal.status === 'completed'),
+      );
+      mysqlAssert(mysqlEqual(replay.trace.initialState, initialMysqlState(initial)));
+      const counted = await consume(
+        verifyMysqlTrace(replay.trace, nodes, initial, replay.features),
+        guard,
+      );
+      inspectedSteps += counted.steps;
+      mysqlAssert(
+        response.usage.steps >= inspectedSteps &&
+          response.usage.databaseBytes >= counted.databaseBytes,
+      );
+      return counted;
+    };
+    if (response.boundary) {
+      mysqlAssert(request.operation === 'judge' && response.judgement?.complete);
+      const expected = mysqlBoundary(request.profile);
+      const extra = response.boundary;
+      mysqlAssert(expected && extra.terminal.status !== 'limited');
+      const counted = await inspect(extra, expected.session);
+      const valid =
+        extra.terminal.status === 'completed' &&
+        mysqlCaseReason(
+          counted.state,
+          extra.features,
+          expected,
+          counted.evidence,
+          extra.trace,
+          mysqlBoundary('mysql.exercise.update'),
+        ) === 'passed';
+      mysqlAssert(
+        response.judgement.cases[0].reason === (valid ? 'passed' : 'goal-unmet') &&
+          response.judgement.cases.slice(1).every((group) => group.passed),
+      );
+    } else if (request.operation === 'judge' && response.judgement?.passed) {
+      mysqlAssert(!mysqlBoundary(request.profile));
+    }
     if (response.replay) {
       mysqlAssert(session);
       const replay = response.replay;
-      mysqlAssert(mysqlJsonBytes(replay.trace) <= mysqlProtocol.traceBytes);
       mysqlAssert(
         replay.terminal.status === (selected?.status ?? response.status) &&
           mysqlEqual(
@@ -197,25 +242,24 @@ export async function decodeMysqlResponse(
             selected ? selected.diagnostic : response.diagnostic,
           ),
       );
-      diagnostic(replay.terminal.status, replay.terminal.diagnostic);
-      mysqlAssert(
-        replay.terminal.cursor === replay.trace.steps.length &&
-          (replay.trace.completeness === 'complete') === (replay.terminal.status === 'completed'),
-      );
-      mysqlAssert(mysqlEqual(replay.trace.initialState, initialMysqlState(session)));
-      const counted = await consume(
-        verifyMysqlTrace(replay.trace, nodes, session, replay.features),
-        guard,
-      );
-      mysqlAssert(
-        response.usage.steps >= counted.steps &&
-          response.usage.databaseBytes >= counted.databaseBytes,
-      );
+      const counted = await inspect(replay, session);
       if (request.operation === 'execute') mysqlAssert(response.usage.steps === counted.steps);
       else if (selected?.status === 'completed') {
         const expected = mysqlProfile(request.profile)!.cases[request.reviewCase];
-        const reason = mysqlCaseReason(counted.state, replay.features, expected, counted.evidence);
-        mysqlAssert(selected.reason === reason && selected.passed === (reason === 'passed'));
+        const update =
+          request.profile === 'mysql.exercise.transaction'
+            ? mysqlProfile('mysql.exercise.update')!.cases[request.reviewCase]
+            : undefined;
+        const reason = mysqlCaseReason(
+          counted.state,
+          replay.features,
+          expected,
+          counted.evidence,
+          replay.trace,
+          update,
+        );
+        if (response.boundary && request.reviewCase === 0) mysqlAssert(reason === 'passed');
+        else mysqlAssert(selected.reason === reason && selected.passed === (reason === 'passed'));
       }
     } else if (!response.judgement)
       mysqlAssert(response.usage.steps === 0 && response.usage.rowsExamined === 0);

@@ -123,6 +123,14 @@ export function CppTrace({
               />
             </label>
           </div>
+          {packet.trace?.steps[cursor - 1]?.changes.map((change, i) =>
+            change.op === 'cell' ? (
+              <p key={i}>
+                写入 {change.objectId} · {change.byteOffset} B {show(change.before)} →{' '}
+                {show(change.after)}
+              </p>
+            ) : null,
+          )}
           {line && (
             <p className="cpp-active-line">
               第 {line} 行 <code>{lines[line - 1]?.trim()}</code>
@@ -172,7 +180,7 @@ export function CppTrace({
                   {objects.slice(0, 24).map((object) => (
                     <tr key={object.id}>
                       <td>
-                        {object.name || object.id}
+                        {object.name ? object.name + ' · ' + object.id : object.id}
                         {object.alive ? '' : '（已结束）'}
                       </td>
                       <td>

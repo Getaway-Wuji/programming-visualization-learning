@@ -1,6 +1,5 @@
-import { acceptedC6Proof, acceptedC6Request, c6RunRequest } from '../engine/c6-client';
 import type { C6JudgeRequest, C6Response } from '../engine/c6-types';
-import { canonicalC6Json } from '../engine/c6-protocol';
+import { canonicalC6Json } from '../engine/c6-json';
 import { engineBuild } from '../generated/c6-teaching/engine-build';
 import { StorageError } from '../storage/errors';
 import type { C6LearningIndex } from './index';
@@ -23,6 +22,7 @@ export function createC6CourseAuthority(index: C6LearningIndex, current: () => C
       session: C6Session;
       exerciseId: string;
       request: C6JudgeRequest;
+      client: typeof import('../engine/c6-client');
       valid: boolean;
       accepted: boolean;
     }
@@ -45,7 +45,8 @@ export function createC6CourseAuthority(index: C6LearningIndex, current: () => C
       const session = current();
       const exercise = index.exercises.find((e) => e[0] === exerciseId);
       if (!session || !exercise) throw new StorageError('S_CONTENT_INCOMPATIBLE');
-      const { input, ...base } = await c6RunRequest(source, '', sourceRevision);
+      const client = await import('../engine/c6-client');
+      const { input, ...base } = await client.c6RunRequest(source, '', sourceRevision);
       void input;
       check(session);
       const request: C6JudgeRequest = {
@@ -55,7 +56,7 @@ export function createC6CourseAuthority(index: C6LearningIndex, current: () => C
         profileRef: { id: exercise[3], version: '1.0.0' },
       };
       const lease = Object.freeze({}) as C6RunLease;
-      leases.set(lease, { session, exerciseId, request, valid: true, accepted: false });
+      leases.set(lease, { session, exerciseId, request, client, valid: true, accepted: false });
       return { lease, request: structuredClone(request) };
     },
     invalidate(lease: C6RunLease) {
@@ -66,8 +67,8 @@ export function createC6CourseAuthority(index: C6LearningIndex, current: () => C
       const data = leases.get(lease);
       if (!data?.valid || data.accepted) throw new StorageError('S_GENERATION_STALE');
       check(data.session);
-      const request = acceptedC6Request(result),
-        proof = acceptedC6Proof(result);
+      const request = data.client.acceptedC6Request(result),
+        proof = data.client.acceptedC6Proof(result);
       if (
         !request ||
         canonicalC6Json(request) !== canonicalC6Json(data.request) ||

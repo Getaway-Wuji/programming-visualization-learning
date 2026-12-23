@@ -772,7 +772,7 @@ function projectStep(
   // Copy only touched records. Earlier states and checkpoint records remain
   // immutable; a deep copy of the whole live stack per delta is unnecessary.
   const next: AdvancedState = { ...state };
-  // During course packet validation, the parsed records are private to the
+  // During private packet validation, the parsed records are private to the
   // validator. Reuse them across projections, which only mutate copied tables.
   const detach = detachChanges ? structuredClone : <T>(value: T) => value;
   const writable = (table: 'frames' | 'scopes' | 'objects'): RecordValue[] => {
@@ -938,11 +938,13 @@ export async function decodeAdvancedResult(
       }
     }
     guard();
-    return await validateAdvancedPacket(
+    return await validatePacket(
       JSON.parse(text) as AdvancedResult,
       request,
       buildId,
       guard,
+      false,
+      false,
     );
   } catch (error) {
     if (error instanceof Error && /^E_[A-Z_]+$/.test(error.message)) throw error;
@@ -957,6 +959,19 @@ export async function validateAdvancedPacket(
   buildId: string,
   guard: () => void,
   course = false,
+): Promise<AdvancedResult> {
+  return validatePacket(result, request, buildId, guard, course, !course);
+}
+
+// Only the decoder owns its freshly parsed JSON. Keep public projections detached
+// and the course grammar independent of the validator's copy-on-write strategy.
+async function validatePacket(
+  result: AdvancedResult,
+  request: AdvancedRequest,
+  buildId: string,
+  guard: () => void,
+  course: boolean,
+  detachChanges: boolean,
 ): Promise<AdvancedResult> {
   let sinceYield = performance.now();
   // Parsed records are private until this decode finishes. Projection uses
@@ -1138,7 +1153,7 @@ export async function validateAdvancedPacket(
         singletons.add(change.op);
       }
     }
-    const next = projectStep(state, step, types, false, !course);
+    const next = projectStep(state, step, types, false, detachChanges);
     validateState(next, nodes, request.input.values.length, types, cache);
     const count = next.frames.length - state.frames.length;
     advancedAssert(
@@ -1157,7 +1172,7 @@ export async function validateAdvancedPacket(
     for (const key of ['comparisons', 'scalarWrites', 'arrayWrites', 'swaps'] as const)
       advancedAssert(next.counters[key] >= state.counters[key]);
     advancedAssert(next.control.inputCursor >= state.control.inputCursor);
-    advancedAssert(equal(projectStep(next, step, types, true, !course), state));
+    advancedAssert(equal(projectStep(next, step, types, true, detachChanges), state));
     state = next;
   }
   if (result.terminal.status === 'completed')

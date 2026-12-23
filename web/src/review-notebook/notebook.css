@@ -119,3 +119,57 @@
 .learning-notebook .c6-knowledge-list li {
   border-color: var(--p05-border);
 }
+
+.learning-notebook .activity-evidence {
+  margin-block: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.activity-evidence .c6-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin-block: 0.75rem;
+}
+.activity-evidence .c6-action-row span {
+  color: var(--p05-muted);
+}
+.activity-evidence :is(select, button) {
+  min-block-size: 42px;
+  max-inline-size: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--p05-border);
+  background: var(--p05-raised);
+  color: inherit;
+  font: inherit;
+  padding: 0.4rem 0.75rem;
+}
+.activity-evidence button:enabled:hover {
+  color: var(--p05-accent);
+  cursor: pointer;
+}
+.activity-evidence .c6-action-row label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.activity-evidence > details,
+.activity-evidence .evidence-record {
+  border-block-start: 1px solid var(--p05-border);
+  padding-block: 0.5rem;
+}
+.activity-evidence summary {
+  cursor: pointer;
+  padding-block: 0.5rem;
+}
+.activity-evidence .evidence-record summary {
+  font-size: 0.9rem;
+  color: var(--p05-muted);
+}
+.activity-evidence details p {
+  margin-block: 0.5rem;
+}
+.activity-evidence .c6-action-row a {
+  color: var(--p05-accent);
+}

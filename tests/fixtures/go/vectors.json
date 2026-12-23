@@ -1,0 +1,1858 @@
+[
+  {
+    "id": "G001",
+    "group": "entry",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(0)\n}\n",
+    "input": "",
+    "check": "入口一次",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0\n"
+  },
+  {
+    "id": "G002",
+    "group": "entry",
+    "source": "package main\nfunc main() {}\n",
+    "input": "",
+    "check": "空入口零输出",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": ""
+  },
+  {
+    "id": "G003",
+    "group": "entry",
+    "source": "package lib\nfunc main() {}\n",
+    "input": "",
+    "check": "单入口",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_ENTRY",
+    "highlight": "lib",
+    "bytes": [
+      8,
+      11
+    ],
+    "line": 1,
+    "column": 9,
+    "stdout": ""
+  },
+  {
+    "id": "G004",
+    "group": "entry",
+    "source": "package main\nimport \"fmt\"\nfunc main() {}\n",
+    "input": "",
+    "check": "未用包",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNUSED",
+    "highlight": "fmt",
+    "bytes": [
+      21,
+      24
+    ],
+    "line": 2,
+    "column": 9,
+    "stdout": ""
+  },
+  {
+    "id": "G005",
+    "group": "entry",
+    "source": "package main\nfunc main() { fmt.Println(3) }\n",
+    "input": "",
+    "check": "缺导入",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_NAME",
+    "highlight": "fmt",
+    "bytes": [
+      27,
+      30
+    ],
+    "line": 2,
+    "column": 15,
+    "stdout": ""
+  },
+  {
+    "id": "G006",
+    "group": "entry",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(1\n}\n",
+    "input": "",
+    "check": "右括号缺失，指向右花括号",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_SYNTAX",
+    "highlight": "}",
+    "bytes": [
+      58,
+      59
+    ],
+    "line": 5,
+    "column": 1,
+    "stdout": ""
+  },
+  {
+    "id": "G007",
+    "group": "entry",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(§)\n}\n",
+    "input": "",
+    "check": "非法词元",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_LEX",
+    "highlight": "§",
+    "bytes": [
+      56,
+      58
+    ],
+    "line": 4,
+    "column": 17,
+    "stdout": ""
+  },
+  {
+    "id": "G008",
+    "group": "int",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    const v = 2147483648; fmt.Println(v - 1)\n}\n",
+    "input": "",
+    "check": "常量先精确求值",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "2147483647\n"
+  },
+  {
+    "id": "G009",
+    "group": "int",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    n := 2147483648; fmt.Println(n)\n}\n",
+    "input": "",
+    "check": "默认 int 不可表示",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_CONST_RANGE",
+    "highlight": "2147483648",
+    "bytes": [
+      49,
+      59
+    ],
+    "line": 4,
+    "column": 10,
+    "stdout": ""
+  },
+  {
+    "id": "G010",
+    "group": "int",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    n := 2147483647; n++; fmt.Println(n)\n}\n",
+    "input": "",
+    "check": "变量溢出二补数",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "-2147483648\n"
+  },
+  {
+    "id": "G011",
+    "group": "int",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    n := -2147483648; fmt.Println(n / -1, n % -1)\n}\n",
+    "input": "",
+    "check": "最小值特例",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "-2147483648 0\n"
+  },
+  {
+    "id": "G012",
+    "group": "int",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    n := -7; fmt.Println(n/3,n%3)\n}\n",
+    "input": "",
+    "check": "向零截断",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "-2 -1\n"
+  },
+  {
+    "id": "G013",
+    "group": "int",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(4/0)\n}\n",
+    "input": "",
+    "check": "编译期零",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_DIV_CONST",
+    "highlight": "0",
+    "bytes": [
+      58,
+      59
+    ],
+    "line": 4,
+    "column": 19,
+    "stdout": ""
+  },
+  {
+    "id": "G014",
+    "group": "int",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    n := 0; fmt.Println(7/n)\n}\n",
+    "input": "",
+    "check": "运行错误无打印",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_DIV_ZERO",
+    "highlight": "/",
+    "bytes": [
+      65,
+      66
+    ],
+    "line": 4,
+    "column": 26,
+    "stdout": ""
+  },
+  {
+    "id": "G015",
+    "group": "int",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(true + 1)\n}\n",
+    "input": "",
+    "check": "布尔不转整数",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_TYPE",
+    "highlight": "+",
+    "bytes": [
+      61,
+      62
+    ],
+    "line": 4,
+    "column": 22,
+    "stdout": ""
+  },
+  {
+    "id": "G016",
+    "group": "int",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(2 * 3 + 1, 9 - 6)\n}\n",
+    "input": "",
+    "check": "优先级",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "7 3\n"
+  },
+  {
+    "id": "G017",
+    "group": "int",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    const x = 1; x = 2; fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "不可赋值",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_CONST_WRITE",
+    "highlight": "x",
+    "bytes": [
+      57,
+      58
+    ],
+    "line": 4,
+    "column": 18,
+    "stdout": ""
+  },
+  {
+    "id": "G018",
+    "group": "scope",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var x int; var ok bool; var s string; fmt.Println(x,ok,len(s))\n}\n",
+    "input": "",
+    "check": "零值",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0 false 0\n"
+  },
+  {
+    "id": "G019",
+    "group": "scope",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    x := 9\n    x = 12\n    fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "更新已有绑定",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "12\n"
+  },
+  {
+    "id": "G020",
+    "group": "scope",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    x := 9\n    x := 12\n    fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "同层重复",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_NO_NEW",
+    "highlight": ":=",
+    "bytes": [
+      59,
+      61
+    ],
+    "line": 7,
+    "column": 7,
+    "stdout": ""
+  },
+  {
+    "id": "G021",
+    "group": "scope",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    x := 1; x,y := x+1,x; fmt.Println(x,y)\n}\n",
+    "input": "",
+    "check": "至少一个新名",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "2 1\n"
+  },
+  {
+    "id": "G022",
+    "group": "scope",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    x := 1; { x := x+1; fmt.Println(x) }; fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "内层声明右侧见外层",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "2\n1\n"
+  },
+  {
+    "id": "G023",
+    "group": "scope",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    { x := 2; fmt.Println(x) }; fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "越域 x 静态拒绝",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_NAME",
+    "highlight": "x",
+    "bytes": [
+      84,
+      85
+    ],
+    "line": 4,
+    "column": 45,
+    "stdout": ""
+  },
+  {
+    "id": "G024",
+    "group": "scope",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    bad := 3; fmt.Println(0)\n}\n",
+    "input": "",
+    "check": "未用局部",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNUSED",
+    "highlight": "bad",
+    "bytes": [
+      44,
+      47
+    ],
+    "line": 4,
+    "column": 5,
+    "stdout": ""
+  },
+  {
+    "id": "G025",
+    "group": "scope",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    x,x := 1,2; fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "同一短声明非空白重名",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_DUPLICATE",
+    "highlight": "x",
+    "bytes": [
+      46,
+      47
+    ],
+    "line": 4,
+    "column": 7,
+    "stdout": ""
+  },
+  {
+    "id": "G026",
+    "group": "assign",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    x,y := 2,5; x,y = y,x; fmt.Println(x,y)\n}\n",
+    "input": "",
+    "check": "同一步交换",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "5 2\n"
+  },
+  {
+    "id": "G027",
+    "group": "assign",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    x,y := 2,5; x = y; y = x; fmt.Println(x,y)\n}\n",
+    "input": "",
+    "check": "错误稿可运行",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "5 5\n"
+  },
+  {
+    "id": "G028",
+    "group": "assign",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    i := 0; a := [2]int{3,8}; i,a[i] = 1,9; fmt.Println(i,a[0],a[1])\n}\n",
+    "input": "",
+    "check": "旧下标",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "1 9 8\n"
+  },
+  {
+    "id": "G029",
+    "group": "assign",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    x := 1; x,x = 2,3; fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "重复目标左到右",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "3\n"
+  },
+  {
+    "id": "G030",
+    "group": "assign",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    x := 1; x = 2,3; fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "数量不等",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_ARITY",
+    "highlight": "=",
+    "bytes": [
+      54,
+      55
+    ],
+    "line": 4,
+    "column": 15,
+    "stdout": ""
+  },
+  {
+    "id": "G031",
+    "group": "array",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := [2]int{3, 8}\n    b := a\n    b[0] = 9\n    fmt.Println(a[0], b[0])\n}\n",
+    "input": "",
+    "check": "两份存储",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "3 9\n"
+  },
+  {
+    "id": "G032",
+    "group": "array",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var a [2]int; fmt.Println(a[0],a[1],len(a),cap(a))\n}\n",
+    "input": "",
+    "check": "零数组",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0 0 2 2\n"
+  },
+  {
+    "id": "G033",
+    "group": "array",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; fmt.Println(a[2])\n}\n",
+    "input": "",
+    "check": "静态越界，定位最后下标",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_INDEX_CONST",
+    "highlight": "2",
+    "bytes": [
+      76,
+      77
+    ],
+    "line": 4,
+    "column": 37,
+    "stdout": ""
+  },
+  {
+    "id": "G034",
+    "group": "array",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; i := 2; fmt.Println(a[i])\n}\n",
+    "input": "",
+    "check": "运行越界",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_BOUNDS",
+    "highlight": "a[i]",
+    "bytes": [
+      82,
+      86
+    ],
+    "line": 4,
+    "column": 43,
+    "stdout": ""
+  },
+  {
+    "id": "G035",
+    "group": "array",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{1,2,3}; fmt.Println(a[0])\n}\n",
+    "input": "",
+    "check": "字面量超长",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_INDEX_CONST",
+    "highlight": "3",
+    "bytes": [
+      60,
+      61
+    ],
+    "line": 4,
+    "column": 21,
+    "stdout": ""
+  },
+  {
+    "id": "G036",
+    "group": "array",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; b := a[:]; a = [2]int{7,1}; fmt.Println(b[0])\n}\n",
+    "input": "",
+    "check": "原数组整体赋值复用存储",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "7\n"
+  },
+  {
+    "id": "G037",
+    "group": "slice",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := [2]int{3, 8}\n    b := a[:]\n    c := b[:]\n    b[0] = 9\n    fmt.Println(a[0], c[0])\n}\n",
+    "input": "",
+    "check": "逆写前 a b c 均为3",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "9 9\n"
+  },
+  {
+    "id": "G038",
+    "group": "slice",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := [3]int{3, 8, 9}\n    b := a[:2]\n    i := 2\n    fmt.Println(b[i])\n}\n",
+    "input": "",
+    "check": "len 2 cap 3",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_BOUNDS",
+    "highlight": "b[i]",
+    "bytes": [
+      109,
+      113
+    ],
+    "line": 9,
+    "column": 17,
+    "stdout": ""
+  },
+  {
+    "id": "G039",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; b := a[:]; i := 2; fmt.Println(b[i])\n}\n",
+    "input": "",
+    "check": "len 2 cap 2",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_BOUNDS",
+    "highlight": "b[i]",
+    "bytes": [
+      93,
+      97
+    ],
+    "line": 4,
+    "column": 54,
+    "stdout": ""
+  },
+  {
+    "id": "G040",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; b := a[:]; fmt.Println(b[2])\n}\n",
+    "input": "",
+    "check": "切片常量非负下标仍需运行检查",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_BOUNDS",
+    "highlight": "b[2]",
+    "bytes": [
+      85,
+      89
+    ],
+    "line": 4,
+    "column": 46,
+    "stdout": ""
+  },
+  {
+    "id": "G041",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; fmt.Println(a[-1])\n}\n",
+    "input": "",
+    "check": "负常量",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_INDEX_CONST",
+    "highlight": "-1",
+    "bytes": [
+      76,
+      78
+    ],
+    "line": 4,
+    "column": 37,
+    "stdout": ""
+  },
+  {
+    "id": "G042",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; b := a[:1]; c := b[1:2]; fmt.Println(c[0])\n}\n",
+    "input": "",
+    "check": "可重新切至容量",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "8\n"
+  },
+  {
+    "id": "G043",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; b := a[:]; c := b[1:1]; fmt.Println(len(c),cap(c))\n}\n",
+    "input": "",
+    "check": "空窗",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0 1\n"
+  },
+  {
+    "id": "G044",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; b := a[:]; i := 3; c := b[:i]; fmt.Println(len(c))\n}\n",
+    "input": "",
+    "check": "越容量",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_SLICE",
+    "highlight": "b[:i]",
+    "bytes": [
+      86,
+      91
+    ],
+    "line": 4,
+    "column": 47,
+    "stdout": ""
+  },
+  {
+    "id": "G045",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; fmt.Println(len(a[2:1]))\n}\n",
+    "input": "",
+    "check": "逆常量区间",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_INDEX_CONST",
+    "highlight": "2:1",
+    "bytes": [
+      80,
+      83
+    ],
+    "line": 4,
+    "column": 41,
+    "stdout": ""
+  },
+  {
+    "id": "G046",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; b := a[:1]; b = append(b,7); fmt.Println(a[1],len(b))\n}\n",
+    "input": "",
+    "check": "容量刚好",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "7 2\n"
+  },
+  {
+    "id": "G047",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; b := a[:]; b = append(b,7); b[0] = 4; fmt.Println(a[0],b[0],len(b))\n}\n",
+    "input": "",
+    "check": "新存储且不检验倍数",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "3 4 3\n"
+  },
+  {
+    "id": "G048",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var b []int; fmt.Println(len(b),cap(b)); b = append(b,9); fmt.Println(b[0])\n}\n",
+    "input": "",
+    "check": "零切片及追加",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0 0\n9\n"
+  },
+  {
+    "id": "G049",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [1]int{3}; b := a[:]; b = append(b,true); fmt.Println(b[0])\n}\n",
+    "input": "",
+    "check": "元素错误",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_TYPE",
+    "highlight": "true",
+    "bytes": [
+      84,
+      88
+    ],
+    "line": 4,
+    "column": 45,
+    "stdout": ""
+  },
+  {
+    "id": "G050",
+    "group": "flow",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    x := 0; fmt.Println(x != 0 && 9/x > 1)\n}\n",
+    "input": "",
+    "check": "右侧跳过",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "false\n"
+  },
+  {
+    "id": "G051",
+    "group": "flow",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    x := 0; fmt.Println(x == 0 || 9/x > 1)\n}\n",
+    "input": "",
+    "check": "或短路",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "true\n"
+  },
+  {
+    "id": "G052",
+    "group": "flow",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    if false { fmt.Println(missing) }; fmt.Println(1)\n}\n",
+    "input": "",
+    "check": "死支也检查",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_NAME",
+    "highlight": "missing",
+    "bytes": [
+      67,
+      74
+    ],
+    "line": 4,
+    "column": 28,
+    "stdout": ""
+  },
+  {
+    "id": "G053",
+    "group": "flow",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    if 1 { fmt.Println(1) }\n}\n",
+    "input": "",
+    "check": "非布尔条件",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_TYPE",
+    "highlight": "1",
+    "bytes": [
+      47,
+      48
+    ],
+    "line": 4,
+    "column": 8,
+    "stdout": ""
+  },
+  {
+    "id": "G054",
+    "group": "flow",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    for i := 0; i < 2; i++ { fmt.Println(i) }\n}\n",
+    "input": "",
+    "check": "逐轮新绑定含 post 之前",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0\n1\n"
+  },
+  {
+    "id": "G055",
+    "group": "flow",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    i := 0; for i = 0; i < 2; i++ { fmt.Println(i) }; fmt.Println(i)\n}\n",
+    "input": "",
+    "check": "已有变量复用",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0\n1\n2\n"
+  },
+  {
+    "id": "G056",
+    "group": "flow",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    for i := 0; i < 0; i++ { fmt.Println(i) }\n}\n",
+    "input": "",
+    "check": "零轮",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": ""
+  },
+  {
+    "id": "G057",
+    "group": "range",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{1,2}; for i,v := range a { a[1] = 9; fmt.Println(i,v) }\n}\n",
+    "input": "",
+    "check": "数组快照，新 i v",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0 1\n1 2\n"
+  },
+  {
+    "id": "G058",
+    "group": "range",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{1,2}; b := a[:]; for i,v := range b { a[1] = 9; fmt.Println(i,v) }\n}\n",
+    "input": "",
+    "check": "视图固定长度读取共享数据",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0 1\n1 9\n"
+  },
+  {
+    "id": "G059",
+    "group": "range",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{1,2}; var i int; var v int; for i,v = range a { fmt.Println(v) }; fmt.Println(i)\n}\n",
+    "input": "",
+    "check": "复用已有槽位",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "1\n2\n1\n"
+  },
+  {
+    "id": "G060",
+    "group": "range",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var b []int; for i := range b { fmt.Println(i) }\n}\n",
+    "input": "",
+    "check": "零切片",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": ""
+  },
+  {
+    "id": "G061",
+    "group": "range",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    for i := range true { fmt.Println(i) }\n}\n",
+    "input": "",
+    "check": "不可遍历",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_TYPE",
+    "highlight": "true",
+    "bytes": [
+      59,
+      63
+    ],
+    "line": 4,
+    "column": 20,
+    "stdout": ""
+  },
+  {
+    "id": "G062",
+    "group": "call",
+    "source": "package main\nimport \"fmt\"\nfunc f(b [2]int) { b[0] = 9; fmt.Println(b[0]) }\nfunc main() {\n    a := [2]int{3,8}; f(a); fmt.Println(a[0])\n}\n",
+    "input": "",
+    "check": "按值入栈",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "9\n3\n"
+  },
+  {
+    "id": "G063",
+    "group": "call",
+    "source": "package main\nimport \"fmt\"\nfunc f(b []int) { b[0] = 9 }\nfunc main() {\n    a := [2]int{3,8}; f(a[:]); fmt.Println(a[0])\n}\n",
+    "input": "",
+    "check": "描述符复制",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "9\n"
+  },
+  {
+    "id": "G064",
+    "group": "call",
+    "source": "package main\nimport \"fmt\"\nfunc f() (int,int) { return 1,2 }\nfunc main() {\n    x := f(); fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "多返误接",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_ARITY",
+    "highlight": "f()",
+    "bytes": [
+      83,
+      86
+    ],
+    "line": 5,
+    "column": 10,
+    "stdout": ""
+  },
+  {
+    "id": "G065",
+    "group": "call",
+    "source": "package main\nimport \"fmt\"\nfunc f(x int) int { if x > 0 { return 1 } }\nfunc main() {\n    fmt.Println(f(1))\n}\n",
+    "input": "",
+    "check": "可能落空",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_RETURN",
+    "highlight": "}",
+    "bytes": [
+      68,
+      69
+    ],
+    "line": 3,
+    "column": 43,
+    "stdout": ""
+  },
+  {
+    "id": "G066",
+    "group": "call",
+    "source": "package main\nimport \"fmt\"\nfunc f(x int) int { return false }\nfunc main() {\n    fmt.Println(f(1))\n}\n",
+    "input": "",
+    "check": "返回类型",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_TYPE",
+    "highlight": "false",
+    "bytes": [
+      53,
+      58
+    ],
+    "line": 3,
+    "column": 28,
+    "stdout": ""
+  },
+  {
+    "id": "G067",
+    "group": "call",
+    "source": "package main\nimport \"fmt\"\nfunc f(x int) int { return x }\nfunc main() {\n    fmt.Println(f())\n}\n",
+    "input": "",
+    "check": "缺实参",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_ARITY",
+    "highlight": "f()",
+    "bytes": [
+      87,
+      90
+    ],
+    "line": 5,
+    "column": 17,
+    "stdout": ""
+  },
+  {
+    "id": "G068",
+    "group": "call",
+    "source": "package main\nimport \"fmt\"\nfunc f(x int) int { if x == 0 { return 0 }; return f(x-1) }\nfunc main() {\n    fmt.Println(f(30))\n}\n",
+    "input": "",
+    "check": "含main共32帧",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0\n"
+  },
+  {
+    "id": "G069",
+    "group": "call",
+    "source": "package main\nimport \"fmt\"\nfunc f(x int) int { if x == 0 { return 0 }; return f(x-1) }\nfunc main() {\n    fmt.Println(f(31))\n}\n",
+    "input": "",
+    "check": "第33帧未建",
+    "status": "limited",
+    "phase": "budget",
+    "diagnostic": "E_STACK_LIMIT",
+    "highlight": "f(x-1)",
+    "bytes": [
+      77,
+      83
+    ],
+    "line": 3,
+    "column": 52,
+    "stdout": ""
+  },
+  {
+    "id": "G070",
+    "group": "text",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    s := \"中\"; fmt.Println(len(s),int(s[0]),int('中'))\n}\n",
+    "input": "",
+    "check": "字节与码点",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "3 228 20013\n"
+  },
+  {
+    "id": "G071",
+    "group": "text",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    s := \"A\"; i := 1; fmt.Println(s[i])\n}\n",
+    "input": "",
+    "check": "末尾之外",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_BOUNDS",
+    "highlight": "s[i]",
+    "bytes": [
+      74,
+      78
+    ],
+    "line": 4,
+    "column": 35,
+    "stdout": ""
+  },
+  {
+    "id": "G072",
+    "group": "text",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    s := \"A\"; s[0] = 66; fmt.Println(s)\n}\n",
+    "input": "",
+    "check": "不可写",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_STRING_WRITE",
+    "highlight": "s[0]",
+    "bytes": [
+      54,
+      58
+    ],
+    "line": 4,
+    "column": 15,
+    "stdout": ""
+  },
+  {
+    "id": "G073",
+    "group": "text",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    s := \"甲A\"; fmt.Println(s[3:4],len(s[:1]))\n}\n",
+    "input": "",
+    "check": "半个字符也按字节计",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "A 1\n"
+  },
+  {
+    "id": "G074",
+    "group": "text",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    x := 65; fmt.Println(rune(x) == x)\n}\n",
+    "input": "",
+    "check": "具名类型不混算",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_TYPE",
+    "highlight": "==",
+    "bytes": [
+      73,
+      75
+    ],
+    "line": 4,
+    "column": 34,
+    "stdout": ""
+  },
+  {
+    "id": "G075",
+    "group": "text",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Printf(\"%c\\n\",rune(-1))\n}\n",
+    "input": "",
+    "check": "非法码点格式替代",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "�\n"
+  },
+  {
+    "id": "G076",
+    "group": "text",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(\"a\" + \"b\", \"A\" < \"B\")\n}\n",
+    "input": "",
+    "check": "拼接和字节序",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "ab true\n"
+  },
+  {
+    "id": "G077",
+    "group": "text",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println('AB')\n}\n",
+    "input": "",
+    "check": "字符非单码点",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_LEX",
+    "highlight": "'AB'",
+    "bytes": [
+      56,
+      60
+    ],
+    "line": 4,
+    "column": 17,
+    "stdout": ""
+  },
+  {
+    "id": "G078",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var n int; fmt.Scan(&n); fmt.Println(n)\n}\n",
+    "input": "-2147483648",
+    "check": "最低输入",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "-2147483648\n"
+  },
+  {
+    "id": "G079",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var n int; fmt.Scan(&n); fmt.Println(n)\n}\n",
+    "input": "",
+    "check": "缺输入",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_INPUT_EOF",
+    "highlight": "fmt.Scan",
+    "bytes": [
+      55,
+      63
+    ],
+    "line": 4,
+    "column": 16,
+    "stdout": ""
+  },
+  {
+    "id": "G080",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var n int; fmt.Scan(&n); fmt.Println(n)\n}\n",
+    "input": "abc",
+    "check": "格式错误",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_INPUT_TOKEN",
+    "highlight": "fmt.Scan",
+    "bytes": [
+      55,
+      63
+    ],
+    "line": 4,
+    "column": 16,
+    "stdout": ""
+  },
+  {
+    "id": "G081",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var n int; fmt.Scan(&n); fmt.Println(n)\n}\n",
+    "input": "2147483648",
+    "check": "超范围",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_INPUT_RANGE",
+    "highlight": "fmt.Scan",
+    "bytes": [
+      55,
+      63
+    ],
+    "line": 4,
+    "column": 16,
+    "stdout": ""
+  },
+  {
+    "id": "G082",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var n int; fmt.Scan(&n); fmt.Println(n); fmt.Scan(&n)\n}\n",
+    "input": "8 x",
+    "check": "已读8，保留首行8，失败不改游标",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_INPUT_TOKEN",
+    "highlight": "fmt.Scan",
+    "bytes": [
+      85,
+      93
+    ],
+    "line": 4,
+    "column": 46,
+    "stdout": "8\n"
+  },
+  {
+    "id": "G083",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Printf(\"%d\\n\",true)\n}\n",
+    "input": "",
+    "check": "教学静态检查",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_FORMAT",
+    "highlight": "%d",
+    "bytes": [
+      56,
+      58
+    ],
+    "line": 4,
+    "column": 17,
+    "stdout": ""
+  },
+  {
+    "id": "G084",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Printf(\"%q\\n\",3)\n}\n",
+    "input": "",
+    "check": "合法Go动词超子集",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_FORMAT",
+    "highlight": "%q",
+    "bytes": [
+      56,
+      58
+    ],
+    "line": 4,
+    "column": 17,
+    "stdout": ""
+  },
+  {
+    "id": "G085",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Printf(\"%d\\n\")\n}\n",
+    "input": "",
+    "check": "缺值",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_FORMAT",
+    "highlight": "%d",
+    "bytes": [
+      56,
+      58
+    ],
+    "line": 4,
+    "column": 17,
+    "stdout": ""
+  },
+  {
+    "id": "G086",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var n int; fmt.Scan(n); fmt.Println(n)\n}\n",
+    "input": "3",
+    "check": "非地址",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_SCAN_TARGET",
+    "highlight": "n",
+    "bytes": [
+      64,
+      65
+    ],
+    "line": 4,
+    "column": 25,
+    "stdout": ""
+  },
+  {
+    "id": "G087",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(\"圈🙂\"); fmt.Println(1/0)\n}\n",
+    "input": "",
+    "check": "检查 UTF-8 字节和编辑列，无输出",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_DIV_CONST",
+    "highlight": "0",
+    "bytes": [
+      82,
+      83
+    ],
+    "line": 4,
+    "column": 38,
+    "stdout": ""
+  },
+  {
+    "id": "G088",
+    "group": "limit",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    for { fmt.Println(\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\") }\n}\n",
+    "input": "",
+    "check": "256 行各64字节后下一行拒绝",
+    "status": "limited",
+    "phase": "budget",
+    "diagnostic": "E_OUTPUT_LIMIT",
+    "highlight": "fmt.Println",
+    "bytes": [
+      50,
+      61
+    ],
+    "line": 4,
+    "column": 11,
+    "stdout": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n"
+  },
+  {
+    "id": "G089",
+    "group": "limit",
+    "source": "package main\nfunc main() {\n    for {}\n}\n",
+    "input": "",
+    "check": "空循环须计步",
+    "status": "limited",
+    "phase": "budget",
+    "diagnostic": "E_STEP_LIMIT",
+    "highlight": "for",
+    "bytes": [
+      31,
+      34
+    ],
+    "line": 3,
+    "column": 5,
+    "stdout": ""
+  },
+  {
+    "id": "G090",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    go fmt.Println(1)\n}\n",
+    "input": "",
+    "check": "不启动协程",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "go",
+    "bytes": [
+      44,
+      46
+    ],
+    "line": 4,
+    "column": 5,
+    "stdout": ""
+  },
+  {
+    "id": "G091",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var c chan int; fmt.Println(c)\n}\n",
+    "input": "",
+    "check": "无通道",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "chan",
+    "bytes": [
+      50,
+      54
+    ],
+    "line": 4,
+    "column": 11,
+    "stdout": ""
+  },
+  {
+    "id": "G092",
+    "group": "reject",
+    "source": "package main\nfunc main() {\n    select {}\n}\n",
+    "input": "",
+    "check": "无调度",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "select",
+    "bytes": [
+      31,
+      37
+    ],
+    "line": 3,
+    "column": 5,
+    "stdout": ""
+  },
+  {
+    "id": "G093",
+    "group": "reject",
+    "source": "package main\nimport \"os\"\nfunc main() {}\n",
+    "input": "",
+    "check": "系统",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_IMPORT",
+    "highlight": "\"os\"",
+    "bytes": [
+      20,
+      24
+    ],
+    "line": 2,
+    "column": 8,
+    "stdout": ""
+  },
+  {
+    "id": "G094",
+    "group": "reject",
+    "source": "package main\nimport \"net/http\"\nfunc main() {}\n",
+    "input": "",
+    "check": "网络",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_IMPORT",
+    "highlight": "\"net/http\"",
+    "bytes": [
+      20,
+      30
+    ],
+    "line": 2,
+    "column": 8,
+    "stdout": ""
+  },
+  {
+    "id": "G095",
+    "group": "reject",
+    "source": "package main\nimport \"unsafe\"\nfunc main() {}\n",
+    "input": "",
+    "check": "不安全包",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_IMPORT",
+    "highlight": "\"unsafe\"",
+    "bytes": [
+      20,
+      28
+    ],
+    "line": 2,
+    "column": 8,
+    "stdout": ""
+  },
+  {
+    "id": "G096",
+    "group": "reject",
+    "source": "package main\nimport \"reflect\"\nfunc main() {}\n",
+    "input": "",
+    "check": "反射",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_IMPORT",
+    "highlight": "\"reflect\"",
+    "bytes": [
+      20,
+      29
+    ],
+    "line": 2,
+    "column": 8,
+    "stdout": ""
+  },
+  {
+    "id": "G097",
+    "group": "reject",
+    "source": "package main\nimport \"example.org/p\"\nfunc main() {}\n",
+    "input": "",
+    "check": "外部包",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_IMPORT",
+    "highlight": "\"example.org/p\"",
+    "bytes": [
+      20,
+      35
+    ],
+    "line": 2,
+    "column": 8,
+    "stdout": ""
+  },
+  {
+    "id": "G098",
+    "group": "reject",
+    "source": "package main\nfunc id[T any](x T) T { return x }\nfunc main() {}\n",
+    "input": "",
+    "check": "类型参数",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "[",
+    "bytes": [
+      20,
+      21
+    ],
+    "line": 2,
+    "column": 8,
+    "stdout": ""
+  },
+  {
+    "id": "G099",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var x interface{}; fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "接口",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "interface",
+    "bytes": [
+      50,
+      59
+    ],
+    "line": 4,
+    "column": 11,
+    "stdout": ""
+  },
+  {
+    "id": "G100",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var x map[int]int; fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "映射",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "map",
+    "bytes": [
+      50,
+      53
+    ],
+    "line": 4,
+    "column": 11,
+    "stdout": ""
+  },
+  {
+    "id": "G101",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    defer fmt.Println(1)\n}\n",
+    "input": "",
+    "check": "延迟调用",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "defer",
+    "bytes": [
+      44,
+      49
+    ],
+    "line": 4,
+    "column": 5,
+    "stdout": ""
+  },
+  {
+    "id": "G102",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(1.5)\n}\n",
+    "input": "",
+    "check": "浮点",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "1.5",
+    "bytes": [
+      56,
+      59
+    ],
+    "line": 4,
+    "column": 17,
+    "stdout": ""
+  },
+  {
+    "id": "G103",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    x := func() int { return 1 }; fmt.Println(x())\n}\n",
+    "input": "",
+    "check": "闭包",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "func",
+    "bytes": [
+      49,
+      53
+    ],
+    "line": 4,
+    "column": 10,
+    "stdout": ""
+  },
+  {
+    "id": "G104",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    for i := range 3 { fmt.Println(i) }\n}\n",
+    "input": "",
+    "check": "1.22有效但本子集拒绝",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "range",
+    "bytes": [
+      53,
+      58
+    ],
+    "line": 4,
+    "column": 14,
+    "stdout": ""
+  },
+  {
+    "id": "G105",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var n int; fmt.Scan(&n); fmt.Println(n)\n}\n",
+    "input": "+2147483647",
+    "check": "正上界",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "2147483647\n"
+  },
+  {
+    "id": "G106",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var n int; fmt.Scan(&n); fmt.Println(n)\n}\n",
+    "input": "01",
+    "check": "拒绝非规范前导零",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_INPUT_TOKEN",
+    "highlight": "fmt.Scan",
+    "bytes": [
+      55,
+      63
+    ],
+    "line": 4,
+    "column": 16,
+    "stdout": ""
+  },
+  {
+    "id": "G107",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Printf(\"进度%% %d\\n\",9)\n}\n",
+    "input": "",
+    "check": "转义百分号",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "进度% 9\n"
+  },
+  {
+    "id": "G108",
+    "group": "io",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(\"A\\nB\")\n}\n",
+    "input": "",
+    "check": "转义换行",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "A\nB\n"
+  },
+  {
+    "id": "G109",
+    "group": "text",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(byte(255),int(rune(65)))\n}\n",
+    "input": "",
+    "check": "整数转换上界",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "255 65\n"
+  },
+  {
+    "id": "G110",
+    "group": "text",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(byte(256))\n}\n",
+    "input": "",
+    "check": "超 byte 常量",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_CONST_RANGE",
+    "highlight": "256",
+    "bytes": [
+      61,
+      64
+    ],
+    "line": 4,
+    "column": 22,
+    "stdout": ""
+  },
+  {
+    "id": "G111",
+    "group": "text",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    n := 256; fmt.Println(byte(n))\n}\n",
+    "input": "",
+    "check": "运行截取低位",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0\n"
+  },
+  {
+    "id": "G112",
+    "group": "array",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{4}; fmt.Println(a[1])\n}\n",
+    "input": "",
+    "check": "未写项补零",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "0\n"
+  },
+  {
+    "id": "G113",
+    "group": "array",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [1]int{3}; b := [2]int{3,4}; a = b; fmt.Println(a[0])\n}\n",
+    "input": "",
+    "check": "长度不同",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_TYPE",
+    "highlight": "b",
+    "bytes": [
+      82,
+      83
+    ],
+    "line": 4,
+    "column": 43,
+    "stdout": ""
+  },
+  {
+    "id": "G114",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; b := a[:]; c := b; c[1] = 6; fmt.Println(a[1],b[1])\n}\n",
+    "input": "",
+    "check": "描述符复制",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "6 6\n"
+  },
+  {
+    "id": "G115",
+    "group": "slice",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{1,2}; b := a[:1]; b = append(b,2); fmt.Println(len(b),cap(b))\n}\n",
+    "input": "",
+    "check": "刚好用满",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "2 2\n"
+  },
+  {
+    "id": "G116",
+    "group": "scope",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var x int; var x int; fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "重复 var",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_DUPLICATE",
+    "highlight": "x",
+    "bytes": [
+      59,
+      60
+    ],
+    "line": 4,
+    "column": 20,
+    "stdout": ""
+  },
+  {
+    "id": "G117",
+    "group": "scope",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    // 秒数\n圈 := 9; fmt.Println(圈)\n}\n",
+    "input": "",
+    "check": "中文标识符注释",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "9\n"
+  },
+  {
+    "id": "G118",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    var x *int; fmt.Println(x)\n}\n",
+    "input": "",
+    "check": "一般指针",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "*",
+    "bytes": [
+      50,
+      51
+    ],
+    "line": 4,
+    "column": 11,
+    "stdout": ""
+  },
+  {
+    "id": "G119",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    switch 1 { default: fmt.Println(1) }\n}\n",
+    "input": "",
+    "check": "多分支",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "switch",
+    "bytes": [
+      44,
+      50
+    ],
+    "line": 4,
+    "column": 5,
+    "stdout": ""
+  },
+  {
+    "id": "G120",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(1 << 2)\n}\n",
+    "input": "",
+    "check": "按位移位",
+    "status": "error",
+    "phase": "static",
+    "diagnostic": "E_UNSUPPORTED",
+    "highlight": "<<",
+    "bytes": [
+      58,
+      60
+    ],
+    "line": 4,
+    "column": 19,
+    "stdout": ""
+  },
+  {
+    "id": "G121",
+    "group": "reject",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    fmt.Println(\"甲\"[0:1])\n}\n",
+    "input": "",
+    "check": "禁止无效文本输出",
+    "status": "error",
+    "phase": "runtime",
+    "diagnostic": "E_OUTPUT_UTF8",
+    "highlight": "fmt.Println",
+    "bytes": [
+      44,
+      55
+    ],
+    "line": 4,
+    "column": 5,
+    "stdout": ""
+  },
+  {
+    "id": "G122",
+    "group": "limit",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [65]int{}; fmt.Println(len(a))\n}\n",
+    "input": "",
+    "check": "数组65拒绝",
+    "status": "limited",
+    "phase": "budget",
+    "diagnostic": "E_ARRAY_LIMIT",
+    "highlight": "65",
+    "bytes": [
+      50,
+      52
+    ],
+    "line": 4,
+    "column": 11,
+    "stdout": ""
+  },
+  {
+    "id": "G123",
+    "group": "array",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [64]int{}; fmt.Println(len(a),a[63])\n}\n",
+    "input": "",
+    "check": "数组64合法",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "64 0\n"
+  },
+  {
+    "id": "G124",
+    "group": "flow",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := 2; if a > 1 { a-- }; fmt.Println(a)\n}\n",
+    "input": "",
+    "check": "自减",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "1\n"
+  },
+  {
+    "id": "G125",
+    "group": "flow",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    n := 0; for i := 1; i <= 3; i++ { n = n+i }; fmt.Println(n)\n}\n",
+    "input": "",
+    "check": "多轮",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "6\n"
+  },
+  {
+    "id": "G126",
+    "group": "range",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := [3]int{59, 60, 61}\n    n := 0\n    for _, v := range a {\n        if v <= 60 {\n            n++\n        }\n    }\n    fmt.Println(n)\n}\n",
+    "input": "",
+    "check": "含到期迁移",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "2\n"
+  },
+  {
+    "id": "G127",
+    "group": "slice",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := [3]int{59, 60, 61}\n    view := a[1:]\n    view[0] = 58\n    fmt.Println(a[0], a[1], a[2])\n}\n",
+    "input": "",
+    "check": "复查视图",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "59 58 61\n"
+  },
+  {
+    "id": "G128",
+    "group": "assign",
+    "source": "package main\nimport \"fmt\"\nfunc main() {\n    a := [2]int{3,8}; b := a; b[0] = 9; fmt.Println(a[0],b[0]); c := a[:]; c[0] = 9; fmt.Println(a[0],b[0])\n}\n",
+    "input": "",
+    "check": "先复制再改视图",
+    "status": "completed",
+    "diagnostic": null,
+    "stdout": "3 9\n9 9\n"
+  }
+]

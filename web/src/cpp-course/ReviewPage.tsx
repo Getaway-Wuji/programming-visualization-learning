@@ -1,3 +1,4 @@
+import { StudioLinks } from '../short-course/Studio';
 import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { useLearning } from '../learning/react';
@@ -10,11 +11,11 @@ export default function CppReviewPage() {
   const enabled = (state.snapshot?.meta.dbVersion ?? 0) >= 13 && state.recovery?.writable !== false;
   const epoch = state.sessionEpoch;
   const load = useCallback(
-    async () => (enabled ? (await service.readCppCourse(epoch)).activities : []),
+    async () => (enabled ? await service.readCppCourse(epoch) : null),
     [service, enabled, epoch],
   );
   const result = useJavaResource(`${epoch}:${state.snapshot?.meta.revision}`, load);
-  const rows = (result.value ?? [])
+  const rows = (result.value?.activities ?? [])
     .filter((row) => row.kind === 'exercise')
     .sort((a, b) => b.latestAttempt.at.localeCompare(a.latestAttempt.at));
   return (
@@ -28,6 +29,7 @@ export default function CppReviewPage() {
           返回课程
         </Link>
       </header>
+      <StudioLinks language="cpp" drafts={result.value?.drafts} />{' '}
       <section className="cpp-sheet" aria-label="本地判题记录">
         <h2>最近提交</h2>
         {!enabled ? (

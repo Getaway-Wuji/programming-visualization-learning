@@ -1,0 +1,202 @@
+{
+  "steps": [
+    {
+      "id": "KT11",
+      "path": "没有姓名怎么办",
+      "level": "预测",
+      "ref": "KEX04",
+      "action": "先写出无行、空行、Ada 的输出和未执行节点",
+      "evidence": "解释后单步核对",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT12",
+      "path": "没有姓名怎么办",
+      "level": "修改",
+      "ref": "KEX04",
+      "action": "仅将备用值改为 -9，再试空行和 EOF",
+      "evidence": "编辑运行与回退",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT13",
+      "path": "没有姓名怎么办",
+      "level": "补全",
+      "ref": "KJ04",
+      "action": "补齐门牌格式，空串与未知不能共用标记",
+      "evidence": "四组判题",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT14",
+      "path": "没有姓名怎么办",
+      "level": "调错",
+      "ref": "KV035",
+      "action": "去掉不安全取长，保留区分空行的能力",
+      "evidence": "定位诊断再运行 KV030",
+      "origin": "平台扩展",
+      "source": "fun main() {\n    val s: String? = readlnOrNull()\n    println(s.length)\n}\n"
+    },
+    {
+      "id": "KT15",
+      "path": "没有姓名怎么办",
+      "level": "独立迁移",
+      "ref": "KJ05",
+      "action": "改成读备用值，保留未消费的行",
+      "evidence": "独立判题并说明为何游标不同",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT21",
+      "path": "哪一天需要提醒",
+      "level": "预测",
+      "ref": "KEX08",
+      "action": "手推三种边界日期",
+      "evidence": "先解释再回放首次命中",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT22",
+      "path": "哪一天需要提醒",
+      "level": "修改",
+      "ref": "KEX07",
+      "action": "把 <= 改成 < 并比较 0",
+      "evidence": "编辑运行与分支回退",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT23",
+      "path": "哪一天需要提醒",
+      "level": "补全",
+      "ref": "KJ08",
+      "action": "补出临近窗口条件",
+      "evidence": "六组判题并解释范围",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT24",
+      "path": "哪一天需要提醒",
+      "level": "调错",
+      "ref": "KEX09",
+      "action": "将闭区间误写成半开后定位少掉的迭代",
+      "evidence": "运行及逐步反走",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT25",
+      "path": "哪一天需要提醒",
+      "level": "独立迁移",
+      "ref": "KJ07",
+      "action": "独立设计超期收费",
+      "evidence": "四组判题和解释",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT31",
+      "path": "名单到底能不能改",
+      "level": "预测",
+      "ref": "KV072",
+      "action": "先在纸面画 a、b 与对象箭头",
+      "evidence": "解释与对象图核对",
+      "origin": "平台扩展",
+      "source": "fun main() {\n    val a = mutableListOf(3, 8)\n    val b: List<Int> = a\n    a[0] = 9\n    println(b[0])\n}\n"
+    },
+    {
+      "id": "KT32",
+      "path": "名单到底能不能改",
+      "level": "修改",
+      "ref": "KEX12",
+      "action": "把索引改成 1，再换成 2",
+      "evidence": "编辑运行并回退",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT33",
+      "path": "名单到底能不能改",
+      "level": "补全",
+      "ref": "KJ11",
+      "action": "只读三项表取两端",
+      "evidence": "独立判题及观察读索引",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT34",
+      "path": "名单到底能不能改",
+      "level": "调错",
+      "ref": "KV075",
+      "action": "选择实际有写权限的一端，再试给 a 换表",
+      "evidence": "对照 KV072 和 KV076",
+      "origin": "平台扩展",
+      "source": "fun main() {\n    val a = mutableListOf(3, 8)\n    val b: List<Int> = a\n    b[0] = 9\n}\n"
+    },
+    {
+      "id": "KT35",
+      "path": "名单到底能不能改",
+      "level": "独立迁移",
+      "ref": "KJ12",
+      "action": "独立把每条提醒状态放入标记表再计数",
+      "evidence": "判题及退回写入，说明视图与绑定",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT41",
+      "path": "图书借阅提醒器",
+      "level": "预测",
+      "ref": "KEX10",
+      "action": "先写出四条书名和天数对应的提示",
+      "evidence": "解释并核函数入栈出栈",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT42",
+      "path": "图书借阅提醒器",
+      "level": "修改",
+      "ref": "KEX10",
+      "action": "把缺天数改为空行、x、0 三次",
+      "evidence": "编辑运行和输入回放",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT43",
+      "path": "图书借阅提醒器",
+      "level": "补全",
+      "ref": "KJ12",
+      "action": "补循环、状态列表与末尾计数",
+      "evidence": "先跑公开例，四组判题",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT44",
+      "path": "图书借阅提醒器",
+      "level": "调错",
+      "ref": "KJ12",
+      "action": "排查 d < 0 漏报和默认取零误报",
+      "evidence": "错稿失败、修复判题、额外保留输入复测",
+      "origin": "平台扩展"
+    },
+    {
+      "id": "KT45",
+      "path": "图书借阅提醒器",
+      "level": "独立迁移",
+      "ref": "KJ10",
+      "action": "迁移到预约取件，区分无行、空、零和非法",
+      "evidence": "独立判题加 KV112–115，解释与借书规则的区别",
+      "origin": "平台扩展"
+    }
+  ],
+  "help": "help/paths.json",
+  "policy": "先作答，再按需查看提示或答案。程序通过与独立解释分开记录，复用同一题不重复计进度。",
+  "project": {
+    "title": "图书借阅提醒器",
+    "order": [
+      "KEX10",
+      "KJ12",
+      "KJ10"
+    ],
+    "stages": [
+      "先判断单条借阅状态。",
+      "合并多条并统计真正需要提醒的记录。",
+      "换成预约取件，区分未录入、未填、重填和现在。"
+    ]
+  }
+}

@@ -164,12 +164,15 @@ export function ReviewProvider({ children }: { children: ReactNode }) {
     state.capabilities.learning,
   ]);
   useEffect(() => {
-    const refresh = () => {
-      void controller.reload();
-    };
     const tick = () => {
-      const s = controller.getSnapshot();
-      if (s.zone && localDateAt(new Date().toISOString(), s.zone) !== s.today) refresh();
+      const { zone, today } = controller.getSnapshot();
+      if (zone && localDateAt(new Date().toISOString(), zone) !== today) void controller.reload();
+    };
+    const refresh = () => {
+      if (document.hidden) return;
+      const { status } = controller.getSnapshot();
+      if (status === 'failed' || status === 'unsaved') void controller.reload();
+      else tick();
     };
     const timer = window.setInterval(tick, 30000);
     window.addEventListener('focus', refresh);

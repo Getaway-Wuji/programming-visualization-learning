@@ -24,6 +24,7 @@ export class MemoryWorkspaceController {
   private rate = 1;
   private runs = 0;
   private observation: ReturnType<typeof createObservationWatch> = null;
+  private awaitingPresentation = false;
   private current: ReturnType<MemoryWorkspaceController['snapshot']>;
   constructor(private readonly client = new MemoryExecutionClient()) {
     this.current = this.snapshot();
@@ -56,6 +57,7 @@ export class MemoryWorkspaceController {
   }
   private clearTimer() {
     this.schedule++;
+    this.awaitingPresentation = false;
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
   }
@@ -110,9 +112,12 @@ export class MemoryWorkspaceController {
     this.client.cancel();
   }
   presentObservation(view: ReturnType<MemoryPlayer['snapshot']>) {
-    if (view === this.current.view && this.observation?.present(view)) this.publish();
+    if (view !== this.current.view) return;
+    this.awaitingPresentation = false;
+    if (this.observation?.present(view)) this.publish();
   }
   interruptObservation() {
+    this.awaitingPresentation = false;
     this.observation?.interrupt();
   }
   observationFact() {
@@ -149,11 +154,21 @@ export class MemoryWorkspaceController {
     this.clearTimer();
     this.hit = null;
     this.player.play();
-    this.publish();
+    const render = () => {
+      // The stack panel acknowledges a visible frame after two paints, or interrupts
+      // coverage if hidden. A fast timer must not skip a frame before that decision.
+      this.awaitingPresentation = this.observation !== null;
+      this.publish();
+    };
+    render();
     const generation = this.generation;
     const schedule = this.schedule;
     const tick = () => {
       if (generation !== this.generation || schedule !== this.schedule) return;
+      if (this.awaitingPresentation) {
+        this.timer = setTimeout(tick, 500 / this.rate);
+        return;
+      }
       const cursor = this.current.view.cursor + 1;
       this.player.tick();
       const visit = this.visits[cursor - 1];
@@ -164,7 +179,7 @@ export class MemoryWorkspaceController {
         this.player.pause();
         this.hit = { line: visit.line, cursor };
       }
-      this.publish();
+      render();
       if (generation === this.generation && schedule === this.schedule && this.current.view.playing)
         this.timer = setTimeout(tick, 500 / this.rate);
     };

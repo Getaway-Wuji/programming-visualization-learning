@@ -1,0 +1,523 @@
+[
+  {
+    "id": "kotlin-lesson-223",
+    "order": 223,
+    "parent": null,
+    "chapter": 13,
+    "kind": "explain",
+    "title": "第 13 章　抽象类与接口",
+    "original": "第 13 章　抽象类与接口",
+    "translation": null,
+    "number": "13",
+    "navigation": "13",
+    "aliases": [
+      "抽象类与接口",
+      "第13章抽象类与接口"
+    ],
+    "page": 257,
+    "source": "kt-src-223",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-224",
+      "kotlin-lesson-227",
+      "kotlin-lesson-233"
+    ],
+    "goal": "从共同能力设计接口",
+    "prerequisites": [
+      "kotlin-lesson-222"
+    ],
+    "explanation": "抽象类适合保存共用状态，接口描述调用方需要的能力。一个类可以同时提供多种能力。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "导出器共用保存流程，不同类型通过格式接口分别生成文本和表格。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "两类互不相关的报表都想支持打印，必须共用同一个父类吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "抽象类适合保存共用状态，接口描述调用方需要的能力。",
+        "导出器共用保存流程，不同类型通过格式接口分别生成文本和表格。"
+      ],
+      "answer": "不必。实现统一打印接口就能交给同一调用方。",
+      "pitfall": "实现统一打印接口就能交给同一调用方。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "transfer": {
+      "prompt": "接口要求 val id: Int 与 save()，只给出一个字符串编号和带参数的 save，哪里不够？",
+      "criteria": "编号类型不符，带参数方法也没有实现无参约定。具体类需要同时提供整数读取入口和无参保存行为。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-224",
+        "focus": "区分抽象与具体实例"
+      },
+      {
+        "target": "kotlin-lesson-227",
+        "focus": "分离查询契约和存储方式"
+      },
+      {
+        "target": "kotlin-lesson-233",
+        "focus": "组合多个独立能力"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-224",
+    "order": 224,
+    "parent": "kotlin-lesson-223",
+    "chapter": 13,
+    "kind": "explain",
+    "title": "13.1　抽象类",
+    "original": "13.1　抽象类",
+    "translation": null,
+    "number": "13.1",
+    "navigation": "13.1",
+    "aliases": [
+      "抽象类",
+      "13.1抽象类"
+    ],
+    "page": 258,
+    "source": "kt-src-224",
+    "printParent": "kt-src-223",
+    "children": [
+      "kotlin-lesson-225",
+      "kotlin-lesson-226"
+    ],
+    "goal": "区分抽象与具体实例",
+    "prerequisites": [
+      "kotlin-lesson-223"
+    ],
+    "explanation": "抽象类允许已完成的逻辑和待实现的操作共存。它的构造过程由具体子类触发。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "抽象设备定义启动次序，实际创建的是实现了读数操作的温度计。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "抽象票据已写好打印函数，能直接创建一张抽象票据吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "抽象类允许已完成的逻辑和待实现的操作共存。",
+        "抽象设备定义启动次序，实际创建的是实现了读数操作的温度计。"
+      ],
+      "answer": "不能。还要选一个具体票种来补齐规则。",
+      "pitfall": "还要选一个具体票种来补齐规则。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-225",
+        "focus": "查找缺失的实现"
+      },
+      {
+        "target": "kotlin-lesson-226",
+        "focus": "计算模板方法的返回值"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-225",
+    "order": 225,
+    "parent": "kotlin-lesson-224",
+    "chapter": 13,
+    "kind": "read-check",
+    "title": "13.1.1　抽象类概念",
+    "original": "13.1.1　抽象类概念",
+    "translation": null,
+    "number": "13.1.1",
+    "navigation": "13.1.1",
+    "aliases": [
+      "抽象类概念",
+      "13.1.1抽象类概念"
+    ],
+    "page": 258,
+    "source": "kt-src-225",
+    "printParent": "kt-src-224",
+    "children": [],
+    "goal": "查找缺失的实现",
+    "prerequisites": [
+      "kotlin-lesson-224"
+    ],
+    "explanation": "抽象成员只规定必须满足的签名，具体子类负责行为。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "抽象读数方法要求给出数值，模拟传感器可以固定返回 22。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-225.check",
+      "prompt": "图形基类要求提供面积，圆只声明半径就够吗？",
+      "kind": "解释判断",
+      "hints": [
+        "抽象成员只规定必须满足的签名，具体子类负责行为。",
+        "抽象读数方法要求给出数值，模拟传感器可以固定返回 22。"
+      ],
+      "answer": "还缺面积实现。若不提供，圆本身也得保持抽象。",
+      "pitfall": "若不提供，圆本身也得保持抽象。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-226",
+    "order": 226,
+    "parent": "kotlin-lesson-224",
+    "chapter": 13,
+    "kind": "read-check",
+    "title": "13.1.2　抽象类声明和实现",
+    "original": "13.1.2　抽象类声明和实现",
+    "translation": null,
+    "number": "13.1.2",
+    "navigation": "13.1.2",
+    "aliases": [
+      "抽象类声明和实现",
+      "13.1.2抽象类声明和实现"
+    ],
+    "page": 258,
+    "source": "kt-src-226",
+    "printParent": "kt-src-224",
+    "children": [],
+    "goal": "计算模板方法的返回值",
+    "prerequisites": [
+      "kotlin-lesson-224",
+      "kotlin-lesson-225"
+    ],
+    "explanation": "用模板方法把共用步骤固定下来，把差异交给抽象函数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "子类实现面积公式后，长宽 2、6 的矩形报告 12。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-226.check",
+      "prompt": "基类计算原价减优惠，原价 20，子类优惠返回 3，实付多少？",
+      "kind": "解释判断",
+      "hints": [
+        "用模板方法把共用步骤固定下来，把差异交给抽象函数。",
+        "子类实现面积公式后，长宽 2、6 的矩形报告 12。"
+      ],
+      "answer": "17。子类应返回优惠金额，返回实付值会重复扣减。",
+      "pitfall": "子类应返回优惠金额，返回实付值会重复扣减。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-227",
+    "order": 227,
+    "parent": "kotlin-lesson-223",
+    "chapter": 13,
+    "kind": "explain",
+    "title": "13.2　使用接口",
+    "original": "13.2　使用接口",
+    "translation": null,
+    "number": "13.2",
+    "navigation": "13.2",
+    "aliases": [
+      "使用接口",
+      "13.2使用接口"
+    ],
+    "page": 261,
+    "source": "kt-src-227",
+    "printParent": "kt-src-223",
+    "children": [
+      "kotlin-lesson-228",
+      "kotlin-lesson-229",
+      "kotlin-lesson-230",
+      "kotlin-lesson-231",
+      "kotlin-lesson-232"
+    ],
+    "goal": "分离查询契约和存储方式",
+    "prerequisites": [
+      "kotlin-lesson-223",
+      "kotlin-lesson-226"
+    ],
+    "explanation": "接口约定调用方式，调用方无需知道实现如何保存数据。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "内存仓库与数据库仓库查询相同编号，可返回同样的书名。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "仓库接口提供 find，内存实现换成文件实现，查询代码一定要改吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "接口约定调用方式，调用方无需知道实现如何保存数据。",
+        "内存仓库与数据库仓库查询相同编号，可返回同样的书名。"
+      ],
+      "answer": "若签名和缺失约定保持一致，查询调用可以不变。存储细节不应泄漏到调用者。",
+      "pitfall": "存储细节不应泄漏到调用者。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-228",
+        "focus": "明确接口属性的来源"
+      },
+      {
+        "target": "kotlin-lesson-229",
+        "focus": "检查接口实现签名"
+      },
+      {
+        "target": "kotlin-lesson-230",
+        "focus": "解决默认实现冲突"
+      },
+      {
+        "target": "kotlin-lesson-231",
+        "focus": "列出继承来的义务"
+      },
+      {
+        "target": "kotlin-lesson-232",
+        "focus": "计算接口派生属性"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-228",
+    "order": 228,
+    "parent": "kotlin-lesson-227",
+    "chapter": 13,
+    "kind": "read-check",
+    "title": "13.2.1　接口概念",
+    "original": "13.2.1　接口概念",
+    "translation": null,
+    "number": "13.2.1",
+    "navigation": "13.2.1",
+    "aliases": [
+      "接口概念",
+      "13.2.1接口概念"
+    ],
+    "page": 261,
+    "source": "kt-src-228",
+    "printParent": "kt-src-227",
+    "children": [],
+    "goal": "明确接口属性的来源",
+    "prerequisites": [
+      "kotlin-lesson-227"
+    ],
+    "explanation": "接口可以要求属性，但自身不能用支撑字段保存每个实现对象的值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两个实现分别把编号保存在字段和计算属性中，调用方都可读取。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-228.check",
+      "prompt": "接口声明 val code，各实现必须共用一个编号吗？",
+      "kind": "解释判断",
+      "hints": [
+        "接口可以要求属性，但自身不能用支撑字段保存每个实现对象的值。",
+        "两个实现分别把编号保存在字段和计算属性中，调用方都可读取。"
+      ],
+      "answer": "不用。每个实现分别提供读取逻辑或自己的字段。",
+      "pitfall": "每个实现分别提供读取逻辑或自己的字段。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-229",
+    "order": 229,
+    "parent": "kotlin-lesson-227",
+    "chapter": 13,
+    "kind": "read-check",
+    "title": "13.2.2　接口声明和实现",
+    "original": "13.2.2　接口声明和实现",
+    "translation": null,
+    "number": "13.2.2",
+    "navigation": "13.2.2",
+    "aliases": [
+      "接口声明和实现",
+      "13.2.2接口声明和实现"
+    ],
+    "page": 261,
+    "source": "kt-src-229",
+    "printParent": "kt-src-227",
+    "children": [],
+    "goal": "检查接口实现签名",
+    "prerequisites": [
+      "kotlin-lesson-227",
+      "kotlin-lesson-228"
+    ],
+    "explanation": "实现类用 override 补齐抽象接口成员。接收接口参数的函数只依赖这些可见能力。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "实现接口规定的 close() 后，调用方可在结束阶段统一清理。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-229.check",
+      "prompt": "接口要求 send(text: String)，实现只写无参 send，能创建实例吗？",
+      "kind": "解释判断",
+      "hints": [
+        "实现类用 override 补齐抽象接口成员。",
+        "实现接口规定的 close() 后，调用方可在结束阶段统一清理。"
+      ],
+      "answer": "不能。无参版本没有履行带文本参数的约定。",
+      "pitfall": "无参版本没有履行带文本参数的约定。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-230",
+    "order": 230,
+    "parent": "kotlin-lesson-227",
+    "chapter": 13,
+    "kind": "read-check",
+    "title": "13.2.3　接口与多继承",
+    "original": "13.2.3　接口与多继承",
+    "translation": null,
+    "number": "13.2.3",
+    "navigation": "13.2.3",
+    "aliases": [
+      "接口与多继承",
+      "13.2.3接口与多继承"
+    ],
+    "page": 263,
+    "source": "kt-src-230",
+    "printParent": "kt-src-227",
+    "children": [],
+    "goal": "解决默认实现冲突",
+    "prerequisites": [
+      "kotlin-lesson-227",
+      "kotlin-lesson-229"
+    ],
+    "explanation": "一个类可以实现多个接口。若多个父接口提供同签名默认实现，类必须明确选择或组合。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两个接口各提供不同名字的操作，一个实现可以同时满足读和写。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-230.check",
+      "prompt": "两个父接口的 reset 各有实现，按声明先后自动选第一个吗？",
+      "kind": "解释判断",
+      "hints": [
+        "一个类可以实现多个接口。",
+        "两个接口各提供不同名字的操作，一个实现可以同时满足读和写。"
+      ],
+      "answer": "不会。必须显式重写，必要时指定对应的 super 接口。",
+      "pitfall": "必须显式重写，必要时指定对应的 super 接口。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-231",
+    "order": 231,
+    "parent": "kotlin-lesson-227",
+    "chapter": 13,
+    "kind": "read-check",
+    "title": "13.2.4　接口继承",
+    "original": "13.2.4　接口继承",
+    "translation": null,
+    "number": "13.2.4",
+    "navigation": "13.2.4",
+    "aliases": [
+      "接口继承",
+      "13.2.4接口继承"
+    ],
+    "page": 264,
+    "source": "kt-src-231",
+    "printParent": "kt-src-227",
+    "children": [],
+    "goal": "列出继承来的义务",
+    "prerequisites": [
+      "kotlin-lesson-227",
+      "kotlin-lesson-230"
+    ],
+    "explanation": "子接口可在继承原能力的基础上追加契约。实现子接口也要满足继承来的要求。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "彩色打印接口继承普通打印能力后，还可新增选择颜色的操作。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-231.check",
+      "prompt": "读写接口继承只读接口，新类只写 save 而没有 load，够吗？",
+      "kind": "解释判断",
+      "hints": [
+        "子接口可在继承原能力的基础上追加契约。",
+        "彩色打印接口继承普通打印能力后，还可新增选择颜色的操作。"
+      ],
+      "answer": "若 load 无默认实现就不够。新增写入能力没有取消读取责任。",
+      "pitfall": "新增写入能力没有取消读取责任。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-232",
+    "order": 232,
+    "parent": "kotlin-lesson-227",
+    "chapter": 13,
+    "kind": "read-check",
+    "title": "13.2.5　接口中具体函数和属性",
+    "original": "13.2.5　接口中具体函数和属性",
+    "translation": null,
+    "number": "13.2.5",
+    "navigation": "13.2.5",
+    "aliases": [
+      "接口中具体函数和属性",
+      "13.2.5接口中具体函数和属性"
+    ],
+    "page": 266,
+    "source": "kt-src-232",
+    "printParent": "kt-src-227",
+    "children": [],
+    "goal": "计算接口派生属性",
+    "prerequisites": [
+      "kotlin-lesson-227",
+      "kotlin-lesson-231"
+    ],
+    "explanation": "接口默认函数可以调用抽象属性，属性也可通过 getter 从其他成员计算。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "接口默认函数读取标题并加方括号，标题甲变为 [甲]。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-232.check",
+      "prompt": "接口定义双倍价为 price * 2，实现给出 price=9，读到多少？",
+      "kind": "解释判断",
+      "hints": [
+        "接口默认函数可以调用抽象属性，属性也可通过 getter 从其他成员计算。",
+        "接口默认函数读取标题并加方括号，标题甲变为 [甲]。"
+      ],
+      "answer": "为 18。计算发生在读取时，无需给接口另添价格字段。",
+      "pitfall": "计算发生在读取时，无需给接口另添价格字段。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-233",
+    "order": 233,
+    "parent": "kotlin-lesson-223",
+    "chapter": 13,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 268,
+    "source": "kt-src-233",
+    "printParent": "kt-src-223",
+    "children": [],
+    "goal": "组合多个独立能力",
+    "prerequisites": [
+      "kotlin-lesson-223",
+      "kotlin-lesson-232"
+    ],
+    "explanation": "判断选接口还是抽象类，先列出需要共享的状态和已有的父类约束。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "有共同父窗口的两个界面还可以分别实现搜索能力。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-233.check",
+      "prompt": "已有窗口父类，还要实现可搜索、可打印两种能力，能再继承两个类吗？",
+      "kind": "解释判断",
+      "hints": [
+        "判断选接口还是抽象类，先列出需要共享的状态和已有的父类约束。",
+        "有共同父窗口的两个界面还可以分别实现搜索能力。"
+      ],
+      "answer": "只能有一个直接类父类型。两种能力可分别由接口提供。",
+      "pitfall": "两种能力可分别由接口提供。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  }
+]

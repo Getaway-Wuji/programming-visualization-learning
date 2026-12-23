@@ -1,0 +1,6 @@
+{
+  "profile": "kotlin-lesson-272.exercise",
+  "why": "只有已转成数且不大于零才写 1。所有书逐条输出，最后读取三个标记求和。没有记录时不进入循环。",
+  "source": "fun main() {\n    val n = readlnOrNull()?.toIntOrNull() ?: 0\n    val flags = mutableListOf(0, 0, 0)\n    for (i in 0 until n) {\n        val tag = readlnOrNull() ?: \"?\"\n        val d = readlnOrNull()?.toIntOrNull()\n        val text = when {\n            d == null -> \"待确认\"\n            d < 0 -> \"逾期\"\n            d == 0 -> \"今日到期\"\n            else -> \"尚余${d}天\"\n        }\n        flags[i] = if (d != null && d <= 0) 1 else 0\n        println(\"$tag $text\")\n    }\n    val total = flags[0] + flags[1] + flags[2]\n    println(\"提醒$total\")\n}\n",
+  "assistance": "仅在主动查看后显示。求助与判题结果分开记录。"
+}

@@ -1,0 +1,711 @@
+[
+  {
+    "id": "kotlin-lesson-320",
+    "order": 320,
+    "parent": null,
+    "chapter": 20,
+    "kind": "explain",
+    "title": "第 20 章　协程",
+    "original": "第 20 章　协程",
+    "translation": null,
+    "number": "20",
+    "navigation": "20",
+    "aliases": [
+      "协程",
+      "第20章协程"
+    ],
+    "page": 360,
+    "source": "kt-src-320",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-321",
+      "kotlin-lesson-322",
+      "kotlin-lesson-329",
+      "kotlin-lesson-330",
+      "kotlin-lesson-334"
+    ],
+    "goal": "区分任务与专属线程",
+    "prerequisites": [
+      "kotlin-lesson-319"
+    ],
+    "explanation": "协程把可暂停的计算交给调度器管理。等待期间可以让出线程，恢复时继续余下计算。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "计时挂起期间，另一项任务可使用原线程处理输入。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "两项任务都在等待计时器，必须占两条专属线程吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "协程把可暂停的计算交给调度器管理。",
+        "计时挂起期间，另一项任务可使用原线程处理输入。"
+      ],
+      "answer": "不需要。挂起中的任务可以保存进度并释放调度资源。",
+      "pitfall": "挂起中的任务可以保存进度并释放调度资源。"
+    },
+    "limit": "不调度协程。",
+    "transfer": {
+      "prompt": "一个任务在 delay 中，另一个占住线程做长计算。两者收到取消请求后的反应为何不同？",
+      "criteria": "前者在可取消的挂起点响应，后者需要检查状态或进入挂起点。若调用者用 runBlocking 等待，当前线程仍被阻塞。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-321",
+        "focus": "追踪暂停前的局部值"
+      },
+      {
+        "target": "kotlin-lesson-322",
+        "focus": "确定任务归属"
+      },
+      {
+        "target": "kotlin-lesson-329",
+        "focus": "区分取消中和已结束"
+      },
+      {
+        "target": "kotlin-lesson-330",
+        "focus": "写明两个任务的依赖"
+      },
+      {
+        "target": "kotlin-lesson-334",
+        "focus": "排除旧请求的迟到结果"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-321",
+    "order": 321,
+    "parent": "kotlin-lesson-320",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "20.1　协程介绍",
+    "original": "20.1　协程介绍",
+    "translation": null,
+    "number": "20.1",
+    "navigation": "20.1",
+    "aliases": [
+      "协程介绍",
+      "20.1协程介绍"
+    ],
+    "page": 361,
+    "source": "kt-src-321",
+    "printParent": "kt-src-320",
+    "children": [],
+    "goal": "追踪暂停前的局部值",
+    "prerequisites": [
+      "kotlin-lesson-320"
+    ],
+    "explanation": "区分协程与线程时，分别追踪任务身份和执行它的线程。恢复后的任务可以保留原局部值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "读取第 4 页后挂起，恢复时能以第 5 页继续。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-321.check",
+      "prompt": "暂停前记录序号 7，恢复到另一线程后变量会重置吗？",
+      "kind": "解释判断",
+      "hints": [
+        "区分协程与线程时，分别追踪任务身份和执行它的线程。",
+        "读取第 4 页后挂起，恢复时能以第 5 页继续。"
+      ],
+      "answer": "不会因换线程而清零。序号属于尚未结束的那次计算。",
+      "pitfall": "序号属于尚未结束的那次计算。"
+    },
+    "limit": "不调度协程。"
+  },
+  {
+    "id": "kotlin-lesson-322",
+    "order": 322,
+    "parent": "kotlin-lesson-320",
+    "chapter": 20,
+    "kind": "explain",
+    "title": "20.2　创建协程",
+    "original": "20.2　创建协程",
+    "translation": null,
+    "number": "20.2",
+    "navigation": "20.2",
+    "aliases": [
+      "创建协程",
+      "20.2创建协程"
+    ],
+    "page": 362,
+    "source": "kt-src-322",
+    "printParent": "kt-src-320",
+    "children": [
+      "kotlin-lesson-323",
+      "kotlin-lesson-324",
+      "kotlin-lesson-325",
+      "kotlin-lesson-326",
+      "kotlin-lesson-327",
+      "kotlin-lesson-328"
+    ],
+    "goal": "确定任务归属",
+    "prerequisites": [
+      "kotlin-lesson-320",
+      "kotlin-lesson-321"
+    ],
+    "explanation": "协程通常由作用域中的构建器创建。作用域决定任务与父任务的关系。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "父任务为一次页面加载，子任务分别准备标题和缩略图。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "界面关闭时要统一取消三次加载，应把它们放在哪里？",
+      "kind": "课堂讨论",
+      "hints": [
+        "协程通常由作用域中的构建器创建。",
+        "父任务为一次页面加载，子任务分别准备标题和缩略图。"
+      ],
+      "answer": "放入由该界面管理的作用域。散落的独立任务不会自然跟着界面结束。",
+      "pitfall": "散落的独立任务不会自然跟着界面结束。"
+    },
+    "limit": "不调度协程。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-323",
+        "focus": "区分语言机制和库能力"
+      },
+      {
+        "target": "kotlin-lesson-324",
+        "focus": "核对协程依赖的源集"
+      },
+      {
+        "target": "kotlin-lesson-325",
+        "focus": "排列恢复与作用域结束"
+      },
+      {
+        "target": "kotlin-lesson-326",
+        "focus": "选择结果传递方式"
+      },
+      {
+        "target": "kotlin-lesson-327",
+        "focus": "找出阻塞调用点"
+      },
+      {
+        "target": "kotlin-lesson-328",
+        "focus": "验证挂起函数是否暂停"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-323",
+    "order": 323,
+    "parent": "kotlin-lesson-322",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "20.2.1　Kotlin协程API",
+    "original": "20.2.1　Kotlin协程API",
+    "translation": null,
+    "number": "20.2.1",
+    "navigation": "20.2.1",
+    "aliases": [
+      "Kotlin协程API",
+      "20.2.1Kotlin协程API"
+    ],
+    "page": 362,
+    "source": "kt-src-323",
+    "printParent": "kt-src-322",
+    "children": [],
+    "goal": "区分语言机制和库能力",
+    "prerequisites": [
+      "kotlin-lesson-322"
+    ],
+    "explanation": "语言提供挂起机制，kotlinx.coroutines 库提供常用构建器、调度与等待操作。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "声明挂起函数属于语言写法，delay 则来自协程库。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-323.check",
+      "prompt": "编译器能识别 suspend，为什么 launch 仍可能找不到？",
+      "kind": "解释判断",
+      "hints": [
+        "语言提供挂起机制，kotlinx.coroutines 库提供常用构建器、调度与等待操作。",
+        "声明挂起函数属于语言写法，delay 则来自协程库。"
+      ],
+      "answer": "还要有可用的库依赖、导入和作用域。关键字可用不保证库符号都可见。",
+      "pitfall": "关键字可用不保证库符号都可见。"
+    },
+    "limit": "不调度协程。"
+  },
+  {
+    "id": "kotlin-lesson-324",
+    "order": 324,
+    "parent": "kotlin-lesson-322",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "20.2.2　创建支持kotlinx.coroutines项目",
+    "original": "20.2.2　创建支持kotlinx.coroutines项目",
+    "translation": null,
+    "number": "20.2.2",
+    "navigation": "20.2.2",
+    "aliases": [
+      "创建支持kotlinx.coroutines项目",
+      "20.2.2创建支持kotlinx.coroutines项目"
+    ],
+    "page": 362,
+    "source": "kt-src-324",
+    "printParent": "kt-src-322",
+    "children": [],
+    "goal": "核对协程依赖的源集",
+    "prerequisites": [
+      "kotlin-lesson-322",
+      "kotlin-lesson-323"
+    ],
+    "explanation": "配置协程项目先核模块依赖和兼容版本，再确认构建工具已经同步。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "库只配在一个模块时，另一个独立模块的源文件可能无法导入它。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-324.check",
+      "prompt": "只给测试源集添加库，正式源码引用 delay 会怎样？",
+      "kind": "解释判断",
+      "hints": [
+        "配置协程项目先核模块依赖和兼容版本，再确认构建工具已经同步。",
+        "库只配在一个模块时，另一个独立模块的源文件可能无法导入它。"
+      ],
+      "answer": "正式编译可能找不到它。依赖要覆盖实际使用的源集。",
+      "pitfall": "依赖要覆盖实际使用的源集。"
+    },
+    "limit": "不调度协程。"
+  },
+  {
+    "id": "kotlin-lesson-325",
+    "order": 325,
+    "parent": "kotlin-lesson-322",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "20.2.3　第一个协程程序",
+    "original": "20.2.3　第一个协程程序",
+    "translation": null,
+    "number": "20.2.3",
+    "navigation": "20.2.3",
+    "aliases": [
+      "第一个协程程序",
+      "20.2.3第一个协程程序"
+    ],
+    "page": 363,
+    "source": "kt-src-325",
+    "printParent": "kt-src-322",
+    "children": [],
+    "goal": "排列恢复与作用域结束",
+    "prerequisites": [
+      "kotlin-lesson-322",
+      "kotlin-lesson-324"
+    ],
+    "explanation": "把首次实验拆成启动、挂起、恢复和结束，观察父作用域何时完成。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "子任务恢复后写入“已加载”，父作用域完成时这项工作已结束。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-325.check",
+      "prompt": "子任务先挂起再打印 B，父作用域外打印 C，若父正常等待所有子任务，顺序如何？",
+      "kind": "解释判断",
+      "hints": [
+        "把首次实验拆成启动、挂起、恢复和结束，观察父作用域何时完成。",
+        "子任务恢复后写入“已加载”，父作用域完成时这项工作已结束。"
+      ],
+      "answer": "B 在 C 前。父体代码写完还要等待子任务结束。",
+      "pitfall": "父体代码写完还要等待子任务结束。"
+    },
+    "limit": "不调度协程。"
+  },
+  {
+    "id": "kotlin-lesson-326",
+    "order": 326,
+    "parent": "kotlin-lesson-322",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "20.2.4　launch函数与Job对象",
+    "original": "20.2.4　launch函数与Job对象",
+    "translation": null,
+    "number": "20.2.4",
+    "navigation": "20.2.4",
+    "aliases": [
+      "launch函数与Job对象",
+      "20.2.4launch函数与Job对象"
+    ],
+    "page": 364,
+    "source": "kt-src-326",
+    "printParent": "kt-src-322",
+    "children": [],
+    "goal": "选择结果传递方式",
+    "prerequisites": [
+      "kotlin-lesson-322",
+      "kotlin-lesson-325"
+    ],
+    "explanation": "launch 返回 Job，提供生命周期控制，不直接携带业务结果。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "启动一次后台刷新拿到 Job，界面离开时可用它请求取消。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-326.check",
+      "prompt": "想取得后台计算的 36，调用 job.join() 本身能拿到数字吗？",
+      "kind": "解释判断",
+      "hints": [
+        "launch 返回 Job，提供生命周期控制，不直接携带业务结果。",
+        "启动一次后台刷新拿到 Job，界面离开时可用它请求取消。"
+      ],
+      "answer": "不能。join 表示等待，需用返回结果的任务或另定传值通道。",
+      "pitfall": "join 表示等待，需用返回结果的任务或另定传值通道。"
+    },
+    "limit": "不调度协程。"
+  },
+  {
+    "id": "kotlin-lesson-327",
+    "order": 327,
+    "parent": "kotlin-lesson-322",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "20.2.5　使用runBlocking函数",
+    "original": "20.2.5　使用runBlocking函数",
+    "translation": null,
+    "number": "20.2.5",
+    "navigation": "20.2.5",
+    "aliases": [
+      "使用runBlocking函数",
+      "20.2.5使用runBlocking函数"
+    ],
+    "page": 365,
+    "source": "kt-src-327",
+    "printParent": "kt-src-322",
+    "children": [],
+    "goal": "找出阻塞调用点",
+    "prerequisites": [
+      "kotlin-lesson-322",
+      "kotlin-lesson-326"
+    ],
+    "explanation": "runBlocking 用阻塞当前线程的方式连接普通入口和挂起代码。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "普通入口在 runBlocking 外的后续打印需要等待块结束。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-327.check",
+      "prompt": "在界面事件线程内用它等待两秒，界面还能及时处理点击吗？",
+      "kind": "解释判断",
+      "hints": [
+        "runBlocking 用阻塞当前线程的方式连接普通入口和挂起代码。",
+        "普通入口在 runBlocking 外的后续打印需要等待块结束。"
+      ],
+      "answer": "会影响响应。内部子任务能够挂起，不代表调用该入口的线程空闲。",
+      "pitfall": "内部子任务能够挂起，不代表调用该入口的线程空闲。"
+    },
+    "limit": "不调度协程。"
+  },
+  {
+    "id": "kotlin-lesson-328",
+    "order": 328,
+    "parent": "kotlin-lesson-322",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "20.2.6　挂起函数",
+    "original": "20.2.6　挂起函数",
+    "translation": null,
+    "number": "20.2.6",
+    "navigation": "20.2.6",
+    "aliases": [
+      "挂起函数",
+      "20.2.6挂起函数"
+    ],
+    "page": 365,
+    "source": "kt-src-328",
+    "printParent": "kt-src-322",
+    "children": [],
+    "goal": "验证挂起函数是否暂停",
+    "prerequisites": [
+      "kotlin-lesson-322",
+      "kotlin-lesson-327"
+    ],
+    "explanation": "suspend 表示函数可以在协程中暂停，并不保证一定暂停或自动切换后台线程。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "挂起函数直接返回常量 5，调用处可以立即拿到值。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-328.check",
+      "prompt": "挂起函数体只做一次 2+3，调用后一定出现线程切换吗？",
+      "kind": "解释判断",
+      "hints": [
+        "suspend 表示函数可以在协程中暂停，并不保证一定暂停或自动切换后台线程。",
+        "挂起函数直接返回常量 5，调用处可以立即拿到值。"
+      ],
+      "answer": "没有这种保证。这里甚至可能直接返回 5。",
+      "pitfall": "这里甚至可能直接返回 5。"
+    },
+    "limit": "不调度协程。"
+  },
+  {
+    "id": "kotlin-lesson-329",
+    "order": 329,
+    "parent": "kotlin-lesson-320",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "20.3协程生命周期",
+    "original": "20.3协程生命周期",
+    "translation": null,
+    "number": "20.3",
+    "navigation": "20.3",
+    "aliases": [
+      "协程生命周期",
+      "20.3协程生命周期"
+    ],
+    "page": 368,
+    "source": "kt-src-329",
+    "printParent": "kt-src-320",
+    "children": [],
+    "goal": "区分取消中和已结束",
+    "prerequisites": [
+      "kotlin-lesson-320",
+      "kotlin-lesson-328"
+    ],
+    "explanation": "Job 可经历活跃、正在完成、取消中和终态。发出请求到收尾完毕需要时间。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "任务已请求取消但仍在释放输入流，此时尚有收尾动作。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-329.check",
+      "prompt": "任务收到取消时还在执行 finally，能立刻当成全部资源已释放吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Job 可经历活跃、正在完成、取消中和终态。",
+        "任务已请求取消但仍在释放输入流，此时尚有收尾动作。"
+      ],
+      "answer": "不能。应等任务完成，取消中仍可能有清理动作。",
+      "pitfall": "应等任务完成，取消中仍可能有清理动作。"
+    },
+    "limit": "不调度协程。"
+  },
+  {
+    "id": "kotlin-lesson-330",
+    "order": 330,
+    "parent": "kotlin-lesson-320",
+    "chapter": 20,
+    "kind": "explain",
+    "title": "20.4　管理协程",
+    "original": "20.4　管理协程",
+    "translation": null,
+    "number": "20.4",
+    "navigation": "20.4",
+    "aliases": [
+      "管理协程",
+      "20.4管理协程"
+    ],
+    "page": 370,
+    "source": "kt-src-330",
+    "printParent": "kt-src-320",
+    "children": [
+      "kotlin-lesson-331",
+      "kotlin-lesson-332",
+      "kotlin-lesson-333"
+    ],
+    "goal": "写明两个任务的依赖",
+    "prerequisites": [
+      "kotlin-lesson-320",
+      "kotlin-lesson-329"
+    ],
+    "explanation": "管理并发任务先区分依赖和独立性。需要顺序的步骤要在结果就绪后再启动。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "查询商品后再查对应库存，第二次请求使用第一次得到的编号。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "第二步必须读第一步生成的文件，同时 launch 两步会保证先后吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "管理并发任务先区分依赖和独立性。",
+        "查询商品后再查对应库存，第二次请求使用第一次得到的编号。"
+      ],
+      "answer": "不会。要求依赖时必须等待第一步成功并确认文件可用。",
+      "pitfall": "要求依赖时必须等待第一步成功并确认文件可用。"
+    },
+    "limit": "不调度协程。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-331",
+        "focus": "区分任务结束与业务成功"
+      },
+      {
+        "target": "kotlin-lesson-332",
+        "focus": "预测超时后的返回值"
+      },
+      {
+        "target": "kotlin-lesson-333",
+        "focus": "寻找取消检查点"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-331",
+    "order": 331,
+    "parent": "kotlin-lesson-330",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "20.4.1　等待协程结束",
+    "original": "20.4.1　等待协程结束",
+    "translation": null,
+    "number": "20.4.1",
+    "navigation": "20.4.1",
+    "aliases": [
+      "等待协程结束",
+      "20.4.1等待协程结束"
+    ],
+    "page": 370,
+    "source": "kt-src-331",
+    "printParent": "kt-src-330",
+    "children": [],
+    "goal": "区分任务结束与业务成功",
+    "prerequisites": [
+      "kotlin-lesson-330"
+    ],
+    "explanation": "等待结束和等待结果有不同接口。失败或取消也可能让任务进入终态。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "等待两个任务都结束后再合并各自成功取得的数据。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-331.check",
+      "prompt": "下载任务 join 已返回，能仅凭这一点显示下载成功吗？",
+      "kind": "解释判断",
+      "hints": [
+        "等待结束和等待结果有不同接口。",
+        "等待两个任务都结束后再合并各自成功取得的数据。"
+      ],
+      "answer": "不能。还要检查实际结果，取消后的任务也能结束。",
+      "pitfall": "还要检查实际结果，取消后的任务也能结束。"
+    },
+    "limit": "不调度协程。"
+  },
+  {
+    "id": "kotlin-lesson-332",
+    "order": 332,
+    "parent": "kotlin-lesson-330",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "20.4.2　超时设置",
+    "original": "20.4.2　超时设置",
+    "translation": null,
+    "number": "20.4.2",
+    "navigation": "20.4.2",
+    "aliases": [
+      "超时设置",
+      "20.4.2超时设置"
+    ],
+    "page": 371,
+    "source": "kt-src-332",
+    "printParent": "kt-src-330",
+    "children": [],
+    "goal": "预测超时后的返回值",
+    "prerequisites": [
+      "kotlin-lesson-330",
+      "kotlin-lesson-331"
+    ],
+    "explanation": "超时给任务设定可等待的时间窗口。可取消的挂起点能及时响应超时。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "任务只需 10 毫秒且在时限内顺利结束，结果被完整保留。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-332.check",
+      "prompt": "withTimeoutOrNull 限 50 毫秒，内部先 delay 200 毫秒再返回 8，正常会得到什么？",
+      "kind": "解释判断",
+      "hints": [
+        "超时给任务设定可等待的时间窗口。",
+        "任务只需 10 毫秒且在时限内顺利结束，结果被完整保留。"
+      ],
+      "answer": "得到 null。若把延迟换成不协作的忙循环就不能推断同样的及时性。",
+      "pitfall": "若把延迟换成不协作的忙循环就不能推断同样的及时性。"
+    },
+    "limit": "不调度协程。"
+  },
+  {
+    "id": "kotlin-lesson-333",
+    "order": 333,
+    "parent": "kotlin-lesson-330",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "20.4.3　取消协程",
+    "original": "20.4.3　取消协程",
+    "translation": null,
+    "number": "20.4.3",
+    "navigation": "20.4.3",
+    "aliases": [
+      "取消协程",
+      "20.4.3取消协程"
+    ],
+    "page": 371,
+    "source": "kt-src-333",
+    "printParent": "kt-src-330",
+    "children": [],
+    "goal": "寻找取消检查点",
+    "prerequisites": [
+      "kotlin-lesson-330",
+      "kotlin-lesson-332"
+    ],
+    "explanation": "取消通常需要协作。长计算可分段检查活跃状态，给任务机会尽早停止。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "分批处理时每一批前检查任务状态，已取消就不开始下一批。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-333.check",
+      "prompt": "循环只做大量乘法，从不挂起或检查状态，发 cancel 后为何仍忙？",
+      "kind": "解释判断",
+      "hints": [
+        "取消通常需要协作。",
+        "分批处理时每一批前检查任务状态，已取消就不开始下一批。"
+      ],
+      "answer": "取消信号尚未被响应。应在分段边界检查并安排收尾。",
+      "pitfall": "应在分段边界检查并安排收尾。"
+    },
+    "limit": "不调度协程。"
+  },
+  {
+    "id": "kotlin-lesson-334",
+    "order": 334,
+    "parent": "kotlin-lesson-320",
+    "chapter": 20,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 373,
+    "source": "kt-src-334",
+    "printParent": "kt-src-320",
+    "children": [],
+    "goal": "排除旧请求的迟到结果",
+    "prerequisites": [
+      "kotlin-lesson-320",
+      "kotlin-lesson-333"
+    ],
+    "explanation": "核对协程程序要问谁创建、谁等待、谁取消、谁读取最终结果。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "旧页面任务取消后，新页面用自己的作用域加载下一本书。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-334.check",
+      "prompt": "连续搜索甲和乙，甲较慢后返回，应该覆盖乙的页面吗？",
+      "kind": "解释判断",
+      "hints": [
+        "核对协程程序要问谁创建、谁等待、谁取消、谁读取最终结果。",
+        "旧页面任务取消后，新页面用自己的作用域加载下一本书。"
+      ],
+      "answer": "不应。还要检查请求身份，不能仅按完成先后展示。",
+      "pitfall": "还要检查请求身份，不能仅按完成先后展示。"
+    },
+    "limit": "不调度协程。"
+  }
+]

@@ -1,0 +1,951 @@
+[
+  {
+    "id": "kotlin-lesson-132",
+    "order": 132,
+    "parent": null,
+    "chapter": 9,
+    "kind": "explain",
+    "title": "第 9 章　程序流程控制",
+    "original": "第 9 章　程序流程控制",
+    "translation": null,
+    "number": "9",
+    "navigation": "9",
+    "aliases": [
+      "程序流程控制",
+      "第9章程序流程控制"
+    ],
+    "page": 167,
+    "source": "kt-src-132",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-133",
+      "kotlin-lesson-136",
+      "kotlin-lesson-139",
+      "kotlin-lesson-143",
+      "kotlin-lesson-146",
+      "kotlin-lesson-149"
+    ],
+    "goal": "对照判断与输出次数",
+    "prerequisites": [
+      "kotlin-lesson-131"
+    ],
+    "explanation": "沿执行路径在每次选择和回边处记录条件，可以分清某行是没执行还是执行多次。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "遍历 1 到 3，只在偶数时输出，最终只显示 2。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "循环处理 2、0、3，只在正数时打印，判断几次、打印几次？",
+      "kind": "课堂讨论",
+      "hints": [
+        "沿执行路径在每次选择和回边处记录条件，可以分清某行是没执行还是执行多次。",
+        "遍历 1 到 3，只在偶数时输出，最终只显示 2。"
+      ],
+      "answer": "判断三次，打印两次。0 那轮到过判断处。",
+      "pitfall": "0 那轮到过判断处。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。",
+    "transfer": {
+      "prompt": "从 1 到 n 对奇数求和。n 取 0、1、3 时，每条路径在哪里结束？",
+      "criteria": "闭区间分别进入 0、1、3 次。只累计奇数，和为 0、1、4。改用 until 会漏掉末尾的奇数。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-133",
+        "focus": "找到未命中后的动作"
+      },
+      {
+        "target": "kotlin-lesson-136",
+        "focus": "调整重叠条件"
+      },
+      {
+        "target": "kotlin-lesson-139",
+        "focus": "构造零次进入样例"
+      },
+      {
+        "target": "kotlin-lesson-143",
+        "focus": "定位跳转后的汇总"
+      },
+      {
+        "target": "kotlin-lesson-146",
+        "focus": "推导合法下标"
+      },
+      {
+        "target": "kotlin-lesson-149",
+        "focus": "设计空循环测试"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-133",
+    "order": 133,
+    "parent": "kotlin-lesson-132",
+    "chapter": 9,
+    "kind": "explain",
+    "title": "9.1　if分支结构",
+    "original": "9.1　if分支结构",
+    "translation": null,
+    "number": "9.1",
+    "navigation": "9.1",
+    "aliases": [
+      "if分支结构",
+      "9.1if分支结构"
+    ],
+    "page": 168,
+    "source": "kt-src-133",
+    "printParent": "kt-src-132",
+    "children": [
+      "kotlin-lesson-134",
+      "kotlin-lesson-135"
+    ],
+    "goal": "找到未命中后的动作",
+    "prerequisites": [
+      "kotlin-lesson-132"
+    ],
+    "explanation": "if 根据 Boolean 决定进入哪一臂。条件为假时没有 else 就直接继续。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "条件为真时先输出“通过”，再继续执行后面的公共语句。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "余票为零，只有余票大于零才打印票号，后面还有一条结束提示，会看到什么？",
+      "kind": "课堂讨论",
+      "hints": [
+        "if 根据 Boolean 决定进入哪一臂。",
+        "条件为真时先输出“通过”，再继续执行后面的公共语句。"
+      ],
+      "answer": "只看到结束提示。没有进入分支并不会退出整个函数。",
+      "pitfall": "没有进入分支并不会退出整个函数。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-134",
+        "focus": "保持扣款条件一致"
+      },
+      {
+        "target": "kotlin-lesson-135",
+        "focus": "确保两臂都有结果"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-134",
+    "order": 134,
+    "parent": "kotlin-lesson-133",
+    "chapter": 9,
+    "kind": "read-check",
+    "title": "9.1.1　if结构当做语句使用",
+    "original": "9.1.1　if结构当做语句使用",
+    "translation": null,
+    "number": "9.1.1",
+    "navigation": "9.1.1",
+    "aliases": [
+      "if结构当做语句使用",
+      "9.1.1if结构当做语句使用"
+    ],
+    "page": 168,
+    "source": "kt-src-134",
+    "printParent": "kt-src-133",
+    "children": [],
+    "goal": "保持扣款条件一致",
+    "prerequisites": [
+      "kotlin-lesson-133"
+    ],
+    "explanation": "把 if 当语句时，重点观察被选中的副作用。大括号可以让多次更新共用同一条件。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "库存 3 大于零时进入块，扣一后剩 2。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-134.check",
+      "prompt": "库存为零，扣库存放在条件内，扣款却写在外面，会发生什么？",
+      "kind": "解释判断",
+      "hints": [
+        "把 if 当语句时，重点观察被选中的副作用。",
+        "库存 3 大于零时进入块，扣一后剩 2。"
+      ],
+      "answer": "库存不变仍然扣款。两次更新都应受成功条件控制。",
+      "pitfall": "两次更新都应受成功条件控制。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。"
+  },
+  {
+    "id": "kotlin-lesson-135",
+    "order": 135,
+    "parent": "kotlin-lesson-133",
+    "chapter": 9,
+    "kind": "run+judge",
+    "title": "9.1.2　if表达式",
+    "original": "9.1.2　if表达式",
+    "translation": null,
+    "number": "9.1.2",
+    "navigation": "9.1.2",
+    "aliases": [
+      "if表达式",
+      "9.1.2if表达式"
+    ],
+    "page": 169,
+    "source": "kt-src-135",
+    "printParent": "kt-src-133",
+    "children": [],
+    "goal": "确保两臂都有结果",
+    "prerequisites": [
+      "kotlin-lesson-133",
+      "kotlin-lesson-134"
+    ],
+    "explanation": "if 放在赋值或输出位置时必须给出完整结果。两臂只执行被选中的那一项。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "剩余 -1 天时条件成立，返回“提醒”。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "用 d <= 0 选择“提醒”或“等待”，d 恰为 0 时输出什么？",
+      "kind": "课堂讨论",
+      "hints": [
+        "if 放在赋值或输出位置时必须给出完整结果。",
+        "剩余 -1 天时条件成立，返回“提醒”。"
+      ],
+      "answer": "输出提醒。改成严格小于会漏掉当天，删掉 else 则不能产生完整的值。",
+      "pitfall": "改成严格小于会漏掉当天，删掉 else 则不能产生完整的值。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-135.example",
+      "key": "KEX07",
+      "title": "是否提醒",
+      "source": "fun main() {\n    val d = readlnOrNull()?.toIntOrNull() ?: 0\n    println(if (d <= 0) \"提醒\" else \"等待\")\n}\n",
+      "input": "-1",
+      "stdout": "提醒\n",
+      "observe": "零天只进入提醒分支",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-135.exercise",
+      "key": "KJ07",
+      "title": "超期费用",
+      "task": "输入 -50 到 50 的剩余天数，每逾期一天计 3 元，未逾期和当天均为 0，输出整数。 运行时须观察到条件分支。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "-2",
+      "stdout": "6\n",
+      "caseCount": 4,
+      "hints": [
+        "今天到期也需要提醒，但已经逾期几天？",
+        "只在天数为负时取相反数。比较一天与两天的收费。"
+      ],
+      "solution": "help/KJ07.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    }
+  },
+  {
+    "id": "kotlin-lesson-136",
+    "order": 136,
+    "parent": "kotlin-lesson-132",
+    "chapter": 9,
+    "kind": "explain",
+    "title": "9.2　when多分支结构",
+    "original": "9.2　when多分支结构",
+    "translation": null,
+    "number": "9.2",
+    "navigation": "9.2",
+    "aliases": [
+      "when多分支结构",
+      "9.2when多分支结构"
+    ],
+    "page": 172,
+    "source": "kt-src-136",
+    "printParent": "kt-src-132",
+    "children": [
+      "kotlin-lesson-137",
+      "kotlin-lesson-138"
+    ],
+    "goal": "调整重叠条件",
+    "prerequisites": [
+      "kotlin-lesson-132",
+      "kotlin-lesson-135"
+    ],
+    "explanation": "无主语 when 按书写顺序判断，第一条命中就结束。把特殊情形放在覆盖它的宽条件前面。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先检查负天数再看零，输入 0 会到第二个分支。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "先检查 d <= 0，再检查 d == 0，哪条接住今天？",
+      "kind": "课堂讨论",
+      "hints": [
+        "无主语 when 按书写顺序判断，第一条命中就结束。",
+        "先检查负天数再看零，输入 0 会到第二个分支。"
+      ],
+      "answer": "第一条。第二条永远接不到零，需缩小第一条范围或交换次序。",
+      "pitfall": "第二条永远接不到零，需缩小第一条范围或交换次序。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-137",
+        "focus": "区分首个命中与连续执行"
+      },
+      {
+        "target": "kotlin-lesson-138",
+        "focus": "画出日期窗口"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-137",
+    "order": 137,
+    "parent": "kotlin-lesson-136",
+    "chapter": 9,
+    "kind": "read-check",
+    "title": "9.2.1　when结构当做语句使用",
+    "original": "9.2.1　when结构当做语句使用",
+    "translation": null,
+    "number": "9.2.1",
+    "navigation": "9.2.1",
+    "aliases": [
+      "when结构当做语句使用",
+      "9.2.1when结构当做语句使用"
+    ],
+    "page": 172,
+    "source": "kt-src-137",
+    "printParent": "kt-src-136",
+    "children": [],
+    "goal": "区分首个命中与连续执行",
+    "prerequisites": [
+      "kotlin-lesson-136"
+    ],
+    "explanation": "把 when 用来执行动作时，一次匹配不会自动落入下一支。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一 when 内先命中“周日”时不会再执行兜底提示。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-137.check",
+      "prompt": "首支命中后打印“已借”，下一支也满足并打印“提醒”，最后能看到几条？",
+      "kind": "解释判断",
+      "hints": [
+        "把 when 用来执行动作时，一次匹配不会自动落入下一支。",
+        "同一 when 内先命中“周日”时不会再执行兜底提示。"
+      ],
+      "answer": "只见已借。两件独立的事需要分开判断。",
+      "pitfall": "两件独立的事需要分开判断。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。"
+  },
+  {
+    "id": "kotlin-lesson-138",
+    "order": 138,
+    "parent": "kotlin-lesson-136",
+    "chapter": 9,
+    "kind": "run+judge",
+    "title": "9.2.2　when表达式",
+    "original": "9.2.2　when表达式",
+    "translation": null,
+    "number": "9.2.2",
+    "navigation": "9.2.2",
+    "aliases": [
+      "when表达式",
+      "9.2.2when表达式"
+    ],
+    "page": 173,
+    "source": "kt-src-138",
+    "printParent": "kt-src-136",
+    "children": [],
+    "goal": "画出日期窗口",
+    "prerequisites": [
+      "kotlin-lesson-136",
+      "kotlin-lesson-137"
+    ],
+    "explanation": "用 when 生成状态文本，先按负、零、正划分，再细分临近窗口。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把到期日当天单列，d 为 0 时返回今日到期。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "剩余 1、2、3、4 天，临近指从第 1 天到第 3 天，分别如何分类？",
+      "kind": "课堂讨论",
+      "hints": [
+        "用 when 生成状态文本，先按负、零、正划分，再细分临近窗口。",
+        "把到期日当天单列，d 为 0 时返回今日到期。"
+      ],
+      "answer": "前三次临近，最后稍后。只比较 d == 3 会漏掉窗口内部和左端。",
+      "pitfall": "只比较 d == 3 会漏掉窗口内部和左端。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-138.example",
+      "key": "KEX08",
+      "title": "截止标签",
+      "source": "fun main() {\n    val d = readlnOrNull()?.toIntOrNull() ?: 0\n    println(when {\n        d < 0 -> \"逾期\"\n        d == 0 -> \"今日到期\"\n        else -> \"未到期\"\n    })\n}\n",
+      "input": "-1",
+      "stdout": "逾期\n",
+      "observe": "命中后不再求值后续条件",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-138.exercise",
+      "key": "KJ08",
+      "title": "提醒档位",
+      "task": "输入剩余天数，负数输出 过期，0 输出 今天，1 到 3 输出 临近，更大输出 稍后。 运行时须观察到条件分支。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "-1",
+      "stdout": "过期\n",
+      "caseCount": 6,
+      "hints": [
+        "在纸上画出临近窗口的左端、内部、右端和右侧第一个点。",
+        "先处理早于今天和等于今天的情况，再写区间。"
+      ],
+      "solution": "help/KJ08.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    }
+  },
+  {
+    "id": "kotlin-lesson-139",
+    "order": 139,
+    "parent": "kotlin-lesson-132",
+    "chapter": 9,
+    "kind": "explain",
+    "title": "9.3　循环结构",
+    "original": "9.3　循环结构",
+    "translation": null,
+    "number": "9.3",
+    "navigation": "9.3",
+    "aliases": [
+      "循环结构",
+      "9.3循环结构"
+    ],
+    "page": 175,
+    "source": "kt-src-139",
+    "printParent": "kt-src-132",
+    "children": [
+      "kotlin-lesson-140",
+      "kotlin-lesson-141",
+      "kotlin-lesson-142"
+    ],
+    "goal": "构造零次进入样例",
+    "prerequisites": [
+      "kotlin-lesson-132",
+      "kotlin-lesson-138"
+    ],
+    "explanation": "循环由初值、继续条件、循环体和向终点推进的动作构成。先用零次和一次验证。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "起点已越过终点，累加器保留原先的 0。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "从 i=1 开始，i<1 时打印，为什么一项也没有？",
+      "kind": "课堂讨论",
+      "hints": [
+        "循环由初值、继续条件、循环体和向终点推进的动作构成。",
+        "起点已越过终点，累加器保留原先的 0。"
+      ],
+      "answer": "首次检查已为假。若期望处理 1，需重新确认上界是否包含。",
+      "pitfall": "若期望处理 1，需重新确认上界是否包含。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-140",
+        "focus": "跟踪倒数终点"
+      },
+      {
+        "target": "kotlin-lesson-141",
+        "focus": "识别首次必做的动作"
+      },
+      {
+        "target": "kotlin-lesson-142",
+        "focus": "对照闭区间和半开区间累加"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-140",
+    "order": 140,
+    "parent": "kotlin-lesson-139",
+    "chapter": 9,
+    "kind": "read-check",
+    "title": "9.3.1　while语句",
+    "original": "9.3.1　while语句",
+    "translation": null,
+    "number": "9.3.1",
+    "navigation": "9.3.1",
+    "aliases": [
+      "while语句",
+      "9.3.1while语句"
+    ],
+    "page": 175,
+    "source": "kt-src-140",
+    "printParent": "kt-src-139",
+    "children": [],
+    "goal": "跟踪倒数终点",
+    "prerequisites": [
+      "kotlin-lesson-139"
+    ],
+    "explanation": "while 在进入循环体之前检查条件。每条会回到检查处的路径都应推进状态。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "倒计时从 1 开始，每轮减一，循环体只执行一次。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-140.check",
+      "prompt": "i 从 2 开始，正数时先打印再减一，0 会被打印吗？",
+      "kind": "解释判断",
+      "hints": [
+        "while 在进入循环体之前检查条件。",
+        "倒计时从 1 开始，每轮减一，循环体只执行一次。"
+      ],
+      "answer": "输出 2、1。降到 0 后在入口停止，忘记减一会一直输出 2。",
+      "pitfall": "降到 0 后在入口停止，忘记减一会一直输出 2。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。"
+  },
+  {
+    "id": "kotlin-lesson-141",
+    "order": 141,
+    "parent": "kotlin-lesson-139",
+    "chapter": 9,
+    "kind": "read-check",
+    "title": "9.3.2　do-while语句",
+    "original": "9.3.2　do-while语句",
+    "translation": null,
+    "number": "9.3.2",
+    "navigation": "9.3.2",
+    "aliases": [
+      "do-while语句",
+      "9.3.2do-while语句"
+    ],
+    "page": 175,
+    "source": "kt-src-141",
+    "printParent": "kt-src-139",
+    "children": [],
+    "goal": "识别首次必做的动作",
+    "prerequisites": [
+      "kotlin-lesson-139",
+      "kotlin-lesson-140"
+    ],
+    "explanation": "do-while 把检查放在循环体后，适合至少尝试一次的场景。此结构只作阅读。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先展示一次菜单再判断是否继续，选择退出也会看到一次菜单。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-141.check",
+      "prompt": "初始库存为 0，先扣一再判断是否还有库存安全吗？",
+      "kind": "解释判断",
+      "hints": [
+        "do-while 把检查放在循环体后，适合至少尝试一次的场景。",
+        "先展示一次菜单再判断是否继续，选择退出也会看到一次菜单。"
+      ],
+      "answer": "会先变为 -1。必须允许零次执行时应先判断。",
+      "pitfall": "必须允许零次执行时应先判断。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。"
+  },
+  {
+    "id": "kotlin-lesson-142",
+    "order": 142,
+    "parent": "kotlin-lesson-139",
+    "chapter": 9,
+    "kind": "run+judge",
+    "title": "9.3.3　for语句",
+    "original": "9.3.3　for语句",
+    "translation": null,
+    "number": "9.3.3",
+    "navigation": "9.3.3",
+    "aliases": [
+      "for语句",
+      "9.3.3for语句"
+    ],
+    "page": 176,
+    "source": "kt-src-142",
+    "printParent": "kt-src-139",
+    "children": [],
+    "goal": "对照闭区间和半开区间累加",
+    "prerequisites": [
+      "kotlin-lesson-139",
+      "kotlin-lesson-141"
+    ],
+    "explanation": "for 先确定遍历对象，逐轮绑定只读的迭代值。累加器要在循环外初始化。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "1 until 4 实际绑定 1、2、3，共三轮。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "1..3 和 1 until 3 各求和，撤销闭区间最后一次相加后两边相等吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "for 先确定遍历对象，逐轮绑定只读的迭代值。",
+        "1 until 4 实际绑定 1、2、3，共三轮。"
+      ],
+      "answer": "原和为 6 与 3，撤销加 3 后相等。每轮重置累加器会只剩末项。",
+      "pitfall": "每轮重置累加器会只剩末项。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-142.example",
+      "key": "KEX09",
+      "title": "闭区间和半开区间",
+      "source": "fun main() {\n    val n = readlnOrNull()?.toIntOrNull() ?: 0\n    var a = 0\n    var b = 0\n    for (i in 1..n) {\n        a = a + i\n    }\n    for (j in 1 until n) {\n        b = b + j\n    }\n    println(\"$a/$b\")\n}\n",
+      "input": "3",
+      "stdout": "6/3\n",
+      "observe": "n=3 时两次循环末次累加撤销分别得 3 和 1",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-142.exercise",
+      "key": "KJ09",
+      "title": "隔日开放",
+      "task": "输入 0 到 30 的天数 n，从第 1 天起只在奇数日开放，输出到第 n 天为止的开放次数。 运行时须观察到非空时循环迭代。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "5",
+      "stdout": "3\n",
+      "caseCount": 4,
+      "hints": [
+        "分别推演没有开放日和只有一天的情况。",
+        "访问每个有效日期，余数判断奇偶，计数器在外面。"
+      ],
+      "solution": "help/KJ09.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    }
+  },
+  {
+    "id": "kotlin-lesson-143",
+    "order": 143,
+    "parent": "kotlin-lesson-132",
+    "chapter": 9,
+    "kind": "explain",
+    "title": "9.4　跳转语句",
+    "original": "9.4　跳转语句",
+    "translation": null,
+    "number": "9.4",
+    "navigation": "9.4",
+    "aliases": [
+      "跳转语句",
+      "9.4跳转语句"
+    ],
+    "page": 178,
+    "source": "kt-src-143",
+    "printParent": "kt-src-132",
+    "children": [
+      "kotlin-lesson-144",
+      "kotlin-lesson-145"
+    ],
+    "goal": "定位跳转后的汇总",
+    "prerequisites": [
+      "kotlin-lesson-132",
+      "kotlin-lesson-142"
+    ],
+    "explanation": "跳转改变下一条执行位置。区分结束本轮、结束循环和离开函数才能判断最后一条输出。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "循环中跳过空行时，非空行仍可交给后续处理。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "循环外有一行汇总，循环内直接 return 后还能打印吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "跳转改变下一条执行位置。",
+        "循环中跳过空行时，非空行仍可交给后续处理。"
+      ],
+      "answer": "同一函数里的汇总不会执行。若只想结束扫描，要选择循环级出口。",
+      "pitfall": "若只想结束扫描，要选择循环级出口。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-144",
+        "focus": "计算嵌套退出层级"
+      },
+      {
+        "target": "kotlin-lesson-145",
+        "focus": "追踪被跳过的轮次"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-144",
+    "order": 144,
+    "parent": "kotlin-lesson-143",
+    "chapter": 9,
+    "kind": "read-check",
+    "title": "9.4.1　break语句",
+    "original": "9.4.1　break语句",
+    "translation": null,
+    "number": "9.4.1",
+    "navigation": "9.4.1",
+    "aliases": [
+      "break语句",
+      "9.4.1break语句"
+    ],
+    "page": 178,
+    "source": "kt-src-144",
+    "printParent": "kt-src-143",
+    "children": [],
+    "goal": "计算嵌套退出层级",
+    "prerequisites": [
+      "kotlin-lesson-143"
+    ],
+    "explanation": "break 默认结束最近的循环。用嵌套表格推演时分别标记行循环和列循环。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "查找 3、8、9 中的 8，命中后退出，不再查看 9。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-144.check",
+      "prompt": "两行数据，每行首列匹配后立刻 break，第二行会被查吗？",
+      "kind": "解释判断",
+      "hints": [
+        "break 默认结束最近的循环。",
+        "查找 3、8、9 中的 8，命中后退出，不再查看 9。"
+      ],
+      "answer": "会。内层退出把控制交回外层，不能当成退出全部查找。",
+      "pitfall": "内层退出把控制交回外层，不能当成退出全部查找。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。"
+  },
+  {
+    "id": "kotlin-lesson-145",
+    "order": 145,
+    "parent": "kotlin-lesson-143",
+    "chapter": 9,
+    "kind": "read-check",
+    "title": "9.4.2　continue语句",
+    "original": "9.4.2　continue语句",
+    "translation": null,
+    "number": "9.4.2",
+    "navigation": "9.4.2",
+    "aliases": [
+      "continue语句",
+      "9.4.2continue语句"
+    ],
+    "page": 179,
+    "source": "kt-src-145",
+    "printParent": "kt-src-143",
+    "children": [],
+    "goal": "追踪被跳过的轮次",
+    "prerequisites": [
+      "kotlin-lesson-143",
+      "kotlin-lesson-144"
+    ],
+    "explanation": "continue 跳过当前轮剩余动作。手写 while 尤其要防止跳过游标更新。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "跳过负项，-2、3、1 三项累计为 4。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-145.check",
+      "prompt": "处理 1 到 4，遇偶数直接 continue，否则累加，和是多少？",
+      "kind": "解释判断",
+      "hints": [
+        "continue 跳过当前轮剩余动作。",
+        "跳过负项，-2、3、1 三项累计为 4。"
+      ],
+      "answer": "为 4，只加了 1 和 3。遇到 2 并不会终止后续迭代。",
+      "pitfall": "遇到 2 并不会终止后续迭代。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。"
+  },
+  {
+    "id": "kotlin-lesson-146",
+    "order": 146,
+    "parent": "kotlin-lesson-132",
+    "chapter": 9,
+    "kind": "explain",
+    "title": "9.5　使用区间",
+    "original": "9.5　使用区间",
+    "translation": null,
+    "number": "9.5",
+    "navigation": "9.5",
+    "aliases": [
+      "使用区间",
+      "9.5使用区间"
+    ],
+    "page": 182,
+    "source": "kt-src-146",
+    "printParent": "kt-src-132",
+    "children": [
+      "kotlin-lesson-147",
+      "kotlin-lesson-148"
+    ],
+    "goal": "推导合法下标",
+    "prerequisites": [
+      "kotlin-lesson-132",
+      "kotlin-lesson-145"
+    ],
+    "explanation": "区间表示一段有边界的值。把业务编号和集合下标分开，能避免最后一次访问越界。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "长度为 2 的表按 0 until 2 访问，依次读取两个位置。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "容量 3 的列表能按 1..3 直接读下标吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "区间表示一段有边界的值。",
+        "长度为 2 的表按 0 until 2 访问，依次读取两个位置。"
+      ],
+      "answer": "下标 3 越界且漏掉 0。应遍历 0 until 3。",
+      "pitfall": "应遍历 0 until 3。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-147",
+        "focus": "判断空区间和单点"
+      },
+      {
+        "target": "kotlin-lesson-148",
+        "focus": "对成员测试取反"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-147",
+    "order": 147,
+    "parent": "kotlin-lesson-146",
+    "chapter": 9,
+    "kind": "read-check",
+    "title": "9.5.1　表示区间",
+    "original": "9.5.1　表示区间",
+    "translation": null,
+    "number": "9.5.1",
+    "navigation": "9.5.1",
+    "aliases": [
+      "表示区间",
+      "9.5.1表示区间"
+    ],
+    "page": 182,
+    "source": "kt-src-147",
+    "printParent": "kt-src-146",
+    "children": [],
+    "goal": "判断空区间和单点",
+    "prerequisites": [
+      "kotlin-lesson-146"
+    ],
+    "explanation": "递增闭区间的起点大于终点时为空。端点相等则恰好包含一项。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "-1..1 依次包含 -1、0、1。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-147.check",
+      "prompt": "3..2 与 3..3 分别迭代多少次？",
+      "kind": "解释判断",
+      "hints": [
+        "递增闭区间的起点大于终点时为空。",
+        "-1..1 依次包含 -1、0、1。"
+      ],
+      "answer": "依次零次、一次。前者不会自行改成倒序。",
+      "pitfall": "前者不会自行改成倒序。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。"
+  },
+  {
+    "id": "kotlin-lesson-148",
+    "order": 148,
+    "parent": "kotlin-lesson-146",
+    "chapter": 9,
+    "kind": "read-check",
+    "title": "9.5.2　使用in和!in关键字",
+    "original": "9.5.2　使用in和!in关键字",
+    "translation": null,
+    "number": "9.5.2",
+    "navigation": "9.5.2",
+    "aliases": [
+      "使用in和!in关键字",
+      "9.5.2使用in和!in关键字"
+    ],
+    "page": 183,
+    "source": "kt-src-148",
+    "printParent": "kt-src-146",
+    "children": [],
+    "goal": "对成员测试取反",
+    "prerequisites": [
+      "kotlin-lesson-146",
+      "kotlin-lesson-147"
+    ],
+    "explanation": "in 表示属于，!in 表示不属于。练习运行区可用括号外取反来表达后者。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "对 7 in 1..6 取反得到 true。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-148.check",
+      "prompt": "x=10，排除 1..10 后还能保留它吗？",
+      "kind": "解释判断",
+      "hints": [
+        "in 表示属于，!in 表示不属于。",
+        "对 7 in 1..6 取反得到 true。"
+      ],
+      "answer": "不能。10 已在闭区间中，取反后为假。",
+      "pitfall": "10 已在闭区间中，取反后为假。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。"
+  },
+  {
+    "id": "kotlin-lesson-149",
+    "order": 149,
+    "parent": "kotlin-lesson-132",
+    "chapter": 9,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 184,
+    "source": "kt-src-149",
+    "printParent": "kt-src-132",
+    "children": [],
+    "goal": "设计空循环测试",
+    "prerequisites": [
+      "kotlin-lesson-132",
+      "kotlin-lesson-148"
+    ],
+    "explanation": "给流程设计测试时，优先选刚好跨过判断边界的两项。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "在 0..0 中循环只执行一次，便于检查第一项。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-149.check",
+      "prompt": "若只测 1..n 在 n=3 时的结果，能确认 n=0 不进入循环吗？",
+      "kind": "解释判断",
+      "hints": [
+        "给流程设计测试时，优先选刚好跨过判断边界的两项。",
+        "在 0..0 中循环只执行一次，便于检查第一项。"
+      ],
+      "answer": "不能。另测 0，应保留初值且无迭代事件，特别能发现错误的预执行。",
+      "pitfall": "另测 0，应保留初值且无迭代事件，特别能发现错误的预执行。"
+    },
+    "limit": "按给定路径推演。运行区不支持 do-while 和跳转。"
+  }
+]

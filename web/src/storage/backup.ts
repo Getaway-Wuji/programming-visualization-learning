@@ -1,4 +1,10 @@
-import type { C6LearningIndex } from '../c6-learning';
+import { assertGoMeta, GO_STORES, GO_DB_VERSION, toGoMeta } from './go-meta';
+import { assertGoCourseState, type GoCourseState } from './go-course';
+import { assertKotlinMeta, KOTLIN_STORES, KOTLIN_DB_VERSION, toKotlinMeta } from './kotlin-meta';
+import { assertKotlinCourseState, type KotlinCourseState } from './kotlin-course';
+import { assertCsharpMeta, CSHARP_STORES, CSHARP_DB_VERSION, toCsharpMeta } from './csharp-meta';
+import { assertCsharpCourseState, type CsharpCourseState } from './csharp-course';
+import type { C6LearningIndex, C6RecordIdentities } from '../c6-learning';
 import { assertC6CourseState, type C6CourseState } from './c6-course';
 import { C6_RESET_STORES } from './c6-reset';
 import { PYTHON_STORES } from './python3-meta';
@@ -22,7 +28,7 @@ import { usableBackground } from './appearance-assets';
 import { StorageError } from './errors';
 
 export const BACKUP_LIMITS = Object.freeze({ bytes: 48 * 1024 * 1024, rows: 100_000 });
-export const BACKUP_STORES = Object.freeze([
+export const DB15_STORES = Object.freeze([
   ...C6_RESET_STORES,
   ...PYTHON_STORES,
   ...JAVA_STORES,
@@ -30,6 +36,20 @@ export const BACKUP_STORES = Object.freeze([
   ...RUST_STORES,
   ...MYSQL_STORES,
 ] as const);
+const DB16_STORES = Object.freeze([...DB15_STORES, ...CSHARP_STORES] as const);
+const DB17_STORES = Object.freeze([...DB16_STORES, ...GO_STORES] as const);
+export const BACKUP_STORES = Object.freeze([...DB17_STORES, ...KOTLIN_STORES] as const);
+const formats = [
+  { db: 15, version: '1.0.0', schema: '15.0.0', stores: DB15_STORES },
+  { db: CSHARP_DB_VERSION, version: '1.1.0', schema: '16.0.0', stores: DB16_STORES },
+  { db: GO_DB_VERSION, version: '1.2.0', schema: '17.0.0', stores: DB17_STORES },
+  { db: KOTLIN_DB_VERSION, version: '1.3.0', schema: '18.0.0', stores: BACKUP_STORES },
+] as const;
+export function backupFormat(version: number) {
+  const format = formats.find((x) => x.db === version);
+  if (!format) throw new StorageError('S_VERSION_UNKNOWN');
+  return format;
+}
 export type BackupStore = (typeof BACKUP_STORES)[number];
 export interface BackupRow {
   key: IDBValidKey;
@@ -39,6 +59,8 @@ export type BackupRows = Record<BackupStore, BackupRow[]>;
 export interface BackupSummary {
   readonly createdAt: string;
   readonly records: number;
+  readonly sourceDb: number;
+  readonly partitions: number;
   readonly storeCounts: Readonly<Record<BackupStore, number>>;
   readonly lessons: number;
   readonly passedExercises: number;
@@ -106,12 +128,15 @@ function courseRows<T>(rows: BackupRows, stores: readonly [BackupStore, BackupSt
 /** Validate all saved partitions and their real cross-record relations before granting a restore. */
 export function validateBackupRows(
   rows: BackupRows,
-  index: C6LearningIndex,
+  index: C6LearningIndex | C6RecordIdentities,
   compare: (a: IDBValidKey, b: IDBValidKey) => number,
+  version: number = KOTLIN_DB_VERSION,
 ): StorageSnapshot {
-  row(rows, [...BACKUP_STORES]);
+  const { stores: partitions, schema } = backupFormat(version);
+  const legacy = version === 15;
+  row(rows, [...partitions]);
   let total = 0;
-  for (const name of BACKUP_STORES) {
+  for (const name of partitions) {
     check(Array.isArray(rows[name]));
     total += rows[name].length;
     check(total <= BACKUP_LIMITS.rows);
@@ -126,10 +151,13 @@ export function validateBackupRows(
       }
     }
   }
-  const recovery = inspectRecoveryRows(rawCore(rows), compare, '15.0.0');
+  const recovery = inspectRecoveryRows(rawCore(rows), compare, schema);
   check(recovery.writable && !recovery.issues.length && recovery.snapshot);
   const snapshot = recovery.snapshot;
-  assertMysqlMeta(snapshot.meta);
+  if (legacy) assertMysqlMeta(snapshot.meta);
+  else if (version === CSHARP_DB_VERSION) assertCsharpMeta(snapshot.meta);
+  else if (version === GO_DB_VERSION) assertGoMeta(snapshot.meta);
+  else assertKotlinMeta(snapshot.meta);
   const generation = snapshot.meta.generation;
   for (const stores of [
     ['courseActivities', 'courseDrafts'],
@@ -138,6 +166,9 @@ export function validateBackupRows(
     CPP_STORES,
     RUST_STORES,
     MYSQL_STORES,
+    ...(legacy ? [] : [CSHARP_STORES]),
+    ...(version >= GO_DB_VERSION ? [GO_STORES] : []),
+    ...(version >= KOTLIN_DB_VERSION ? [KOTLIN_STORES] : []),
   ] as const) {
     for (const name of stores)
       for (const r of rows[name]) {
@@ -180,6 +211,18 @@ export function validateBackupRows(
     snapshot,
     rows: courseRows<MysqlCourseState['rows']>(rows, MYSQL_STORES),
   });
+  if (version >= GO_DB_VERSION)
+    assertGoCourseState({ snapshot, rows: courseRows<GoCourseState['rows']>(rows, GO_STORES) });
+  if (version >= KOTLIN_DB_VERSION)
+    assertKotlinCourseState({
+      snapshot,
+      rows: courseRows<KotlinCourseState['rows']>(rows, KOTLIN_STORES),
+    });
+  if (!legacy)
+    assertCsharpCourseState({
+      snapshot,
+      rows: courseRows<CsharpCourseState['rows']>(rows, CSHARP_STORES),
+    });
   const limits = {
     editHistory: 100,
     knowledgeMarks: 1000,
@@ -268,15 +311,24 @@ async function encodedStores(rows: BackupRows) {
 }
 export async function createBackupFile(
   rows: BackupRows,
-  index: C6LearningIndex,
+  index: C6LearningIndex | C6RecordIdentities,
   compare: (a: IDBValidKey, b: IDBValidKey) => number,
 ): Promise<Blob> {
-  validateBackupRows(rows, index, compare);
+  const format = backupFormat(
+    Object.hasOwn(rows, KOTLIN_STORES[0])
+      ? KOTLIN_DB_VERSION
+      : Object.hasOwn(rows, GO_STORES[0])
+        ? GO_DB_VERSION
+        : Object.hasOwn(rows, CSHARP_STORES[0])
+          ? CSHARP_DB_VERSION
+          : 15,
+  );
+  validateBackupRows(rows, index, compare, format.db);
   const stores = await encodedStores(rows);
   const archive = {
     format: 'c-viz.local-backup',
-    version: '1.0.0',
-    dbVersion: 15,
+    version: format.version,
+    dbVersion: format.db,
     createdAt: new Date().toISOString(),
     sha256: await digest(stores),
     stores,
@@ -302,11 +354,8 @@ export async function prepareBackupFile(
   }
   jsonTree(packet);
   const archive = row(packet, ['format', 'version', 'dbVersion', 'createdAt', 'sha256', 'stores']);
-  if (
-    archive.format !== 'c-viz.local-backup' ||
-    archive.version !== '1.0.0' ||
-    archive.dbVersion !== 15
-  )
+  const format = backupFormat(archive.dbVersion as number);
+  if (archive.format !== 'c-viz.local-backup' || archive.version !== format.version)
     throw new StorageError('S_VERSION_UNKNOWN');
   check(
     isUtcTime(archive.createdAt) &&
@@ -315,7 +364,7 @@ export async function prepareBackupFile(
   );
   check((await digest(archive.stores)) === archive.sha256);
   const rows = archive.stores as BackupRows;
-  row(rows, [...BACKUP_STORES]);
+  row(rows, [...format.stores]);
   check(Array.isArray(rows.appearanceAssets) && rows.appearanceAssets.length <= 1);
   for (const r of rows.appearanceAssets) {
     const asset = row(r.value, ['assetId', 'mimeType', 'byteLength', 'width', 'height', 'blob']);
@@ -335,10 +384,30 @@ export async function prepareBackupFile(
     asset.blob = new Blob([data], { type: String(asset.mimeType) });
     r.value = asset;
   }
+  if (format.db < KOTLIN_DB_VERSION) {
+    const prior = validateBackupRows(rows, index, compare, format.db);
+    let meta = prior.meta;
+    for (const asset of prior.appearanceAssets) check(await usableBackground(asset));
+    if (format.db === 15) {
+      assertMysqlMeta(prior.meta);
+      meta = toCsharpMeta(prior.meta);
+      for (const name of CSHARP_STORES) rows[name] = [];
+    }
+    if (format.db < GO_DB_VERSION) {
+      assertCsharpMeta(meta);
+      meta = toGoMeta(meta);
+      for (const name of GO_STORES) rows[name] = [];
+    }
+    assertGoMeta(meta);
+    rows.meta[0].value = toKotlinMeta(meta);
+    for (const name of KOTLIN_STORES) rows[name] = [];
+  }
   const snapshot = validateBackupRows(rows, index, compare);
   for (const asset of snapshot.appearanceAssets) check(await usableBackground(asset));
   const summary: BackupSummary = Object.freeze({
     createdAt: archive.createdAt,
+    sourceDb: format.db,
+    partitions: format.stores.length,
     records: BACKUP_STORES.reduce((n, name) => n + rows[name].length, 0),
     storeCounts: Object.freeze(
       Object.fromEntries(BACKUP_STORES.map((name) => [name, rows[name].length])) as Record<

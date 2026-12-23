@@ -1,0 +1,173 @@
+.first-sum {
+  max-width: 70rem;
+  border-radius: var(--appearance-panel-radius);
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+.first-sum .condition-breadcrumb a {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.first-sum .condition-breadcrumb svg {
+  width: 14px;
+  height: 14px;
+}
+.first-sum h1 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  margin-top: 0.75rem;
+  line-height: 1.35;
+}
+.first-sum .condition-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 3rem);
+  margin-block: 1.5rem 0.75rem;
+  padding-top: 1.5rem;
+}
+.first-sum .condition-grid p,
+.first-sum .condition-grid [role='status']:not([data-testid]) {
+  color: var(--p05-muted);
+  line-height: 1.65;
+  font-size: 0.94rem;
+}
+.first-sum .condition-grid [role='alert'] {
+  color: var(--p05-negative);
+  font-weight: 600;
+}
+.sum-amounts {
+  display: grid;
+  max-width: 27rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.2rem 0;
+}
+.sum-amounts label {
+  min-width: 0;
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+.sum-amounts label > span {
+  position: relative;
+  display: block;
+  margin-top: 0.45rem;
+}
+.sum-amounts label span span {
+  position: absolute;
+  right: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--p05-muted);
+  font-weight: 400;
+  pointer-events: none;
+}
+.first-sum .sum-amounts input {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0.5rem 2.3rem 0.5rem 0.85rem;
+  font-size: 1.22rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  background: var(--p05-surface);
+  border: 1px solid var(--p05-control);
+  border-radius: var(--appearance-control-radius);
+}
+.first-sum .sum-amounts input[aria-invalid='true'] {
+  border-color: var(--p05-negative);
+}
+.first-sum .condition-controls button {
+  gap: 0.35rem;
+  font-size: 0.94rem;
+  min-height: 44px;
+  border-radius: var(--appearance-control-radius);
+}
+.first-sum .condition-controls svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.first-sum .sum-screen {
+  border-radius: var(--appearance-panel-radius);
+  background: var(--appearance-example-fill);
+  color: var(--p05-text);
+  font-size: 0.97rem;
+  line-height: 1.7;
+  margin: 0;
+  padding: 1rem 1.2rem;
+  white-space: pre-wrap;
+}
+.sum-screen > span {
+  display: block;
+  color: var(--appearance-example-muted);
+  font: 500 0.875rem/1.5 var(--font-body, sans-serif);
+  margin-bottom: 0.45rem;
+}
+.first-sum .sum-screen code {
+  color: inherit;
+  background: transparent;
+  font-size: inherit;
+}
+.sum-screen samp {
+  color: var(--appearance-example-accent);
+  font-size: 1.5rem;
+  font-weight: 650;
+}
+.sum-variables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.sum-variables code {
+  display: block;
+  border-radius: var(--appearance-control-radius);
+  background: var(--p05-raised);
+  color: var(--p05-text);
+  font-size: 0.9rem;
+  padding: 0.45rem 0.6rem;
+}
+.first-sum summary,
+.first-sum footer a {
+  min-height: 44px;
+}
+.first-sum footer a {
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 360px) {
+  .first-sum .condition-controls {
+    gap: 5px;
+  }
+  .first-sum .condition-controls button {
+    padding-inline: 7px;
+    font-size: 14px;
+  }
+  .first-sum .condition-controls svg {
+    display: none;
+  }
+}
+@media (min-width: 361px) and (max-width: 760px) {
+  .first-sum .condition-controls button {
+    padding-inline: 0.6rem;
+  }
+}
+@media (max-width: 760px) {
+  .first-sum .condition-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 1rem;
+    gap: 1rem;
+    margin-block: 1rem;
+  }
+  .first-sum .sum-output {
+    padding-top: 1rem;
+    border-top: 1px solid var(--p05-border);
+  }
+  .first-sum .sum-screen {
+    font-size: 0.9rem;
+    padding: 0.85rem;
+  }
+  .first-sum footer {
+    gap: 0 1rem;
+    margin-top: 0.65rem;
+    padding-top: 0.65rem;
+  }
+}

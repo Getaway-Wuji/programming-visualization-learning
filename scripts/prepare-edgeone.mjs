@@ -114,6 +114,68 @@ const edgeoneConfig = {
 
 writeFileSync(join(publishDir, 'edgeone.json'), JSON.stringify(edgeoneConfig, null, 2) + '\n');
 
+// Check the same directory and entry URLs the static host will serve.
+const published = JSON.parse(readFileSync(join(publishDir, 'edgeone.json'), 'utf8'));
+const publishedRoot = resolve(publishDir, published.outputDirectory);
+assert.equal(publishedRoot, publicDir);
+const html = readFileSync(join(publishedRoot, 'index.html'), 'utf8');
+const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/gu)].map((match) => match[1]);
+assert.ok(
+  assets.some((asset) => asset.endsWith('.js')),
+  'Missing application entry script',
+);
+for (const asset of assets) assert.ok(statSync(join(publishedRoot, asset)).isFile(), asset);
+
+const globalHeaders = published.headers.find((rule) => rule.source === '/*')?.headers;
+assert.equal(globalHeaders?.find(({ key }) => key === 'Content-Security-Policy')?.value, csp);
+const mediaPath = join('blockly', policy.version, 'media');
+const sourceMedia = join(workspaceDir, 'web/public', mediaPath);
+const publishedMedia = join(publishedRoot, mediaPath);
+for (const name of readdirSync(sourceMedia)) {
+  assert.ok(
+    readFileSync(join(publishedMedia, name)).equals(readFileSync(join(sourceMedia, name))),
+    name,
+  );
+}
+
+const wasmHeader = published.headers.find((rule) => rule.source === '/assets/*.wasm');
+assert.ok(
+  wasmHeader?.headers.some(
+    ({ key, value }) => key === 'Content-Type' && value === 'application/wasm',
+  ),
+);
+const assetsDir = join(publishedRoot, 'assets');
+const wasmFiles = readdirSync(assetsDir).filter((name) => name.endsWith('.wasm'));
+const engines = [
+  ['wasm', 'c_viz_wasm_bg-'],
+  ['algorithm', 'c_viz_algorithm_bg-'],
+  ['memory', 'c_viz_memory_bg-'],
+  ['advanced', 'c_viz_advanced_bg-'],
+  ['practice', 'c_viz_practice_bg-'],
+  ['c6', 'c_viz_c6_bg-'],
+  ['python3', 'c_viz_python3_bg-'],
+  ['java', 'c_viz_java_bg-'],
+  ['cpp_course', 'c_viz_cpp_course_bg-'],
+  ['rust2018', 'c_viz_rust2018_bg-'],
+  ['mysql', 'c_viz_mysql_bg-'],
+  ['csharp', 'c_viz_csharp_bg-'],
+  ['go', 'go_bg-'],
+  ['kotlin', 'kotlin-'],
+];
+assert.equal(
+  wasmFiles.length,
+  engines.length,
+  `Expected ${engines.length} published WASM files, found ${wasmFiles.length}`,
+);
+for (const [engine, prefix] of engines) {
+  const files = wasmFiles.filter((name) => name.startsWith(prefix));
+  assert.equal(files.length, 1, `Expected one published WASM for ${engine}`);
+  assert.ok(
+    WebAssembly.validate(readFileSync(join(assetsDir, files[0]))),
+    `Invalid WASM for ${engine}`,
+  );
+}
+
 console.log(
   `EdgeOne Pages bundle prepared at .artifacts/edgeone-publish (${fileCount} files, ${(totalBytes / 1024 / 1024).toFixed(2)} MiB, max ${(maxBytes / 1024 / 1024).toFixed(2)} MiB: ${maxFile}).`,
 );

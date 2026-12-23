@@ -166,3 +166,57 @@ fn long_loop_has_budget_prefix() {
         20000 / 128
     );
 }
+
+#[test]
+fn credit_branch_checks_the_nearest_negative_and_both_arms() {
+    let examples: Value = serde_json::from_str(include_str!(
+        "../../../../tests/fixtures/java-reference.json"
+    ))
+    .unwrap();
+    let source = examples["credit-branch"].as_str().unwrap();
+    let grade = |code: &str| {
+        execute_json(&request(
+            code,
+            json!({
+                "kind":"judge","judgeVersion":JUDGE,
+                "packageRef":{"id":PACKAGE,"version":VERSION},
+                "profileRef":{"id":"java.practice.credit-branch","version":VERSION}
+            }),
+        ))
+    };
+    for (condition, expected) in [("balance <= -1", "passed"), ("balance < -1", "failed")] {
+        let response = grade(&source.replace("balance < 0", condition));
+        let result = &response["result"];
+        assert_eq!(result["status"], expected);
+        let first = &result["cases"][0];
+        assert_eq!(output(&first["packet"]), "欠缺\n");
+        assert_eq!(
+            output(&first["boundary"]),
+            if expected == "passed" {
+                "欠缺\n"
+            } else {
+                "够用\n"
+            }
+        );
+        assert_eq!(first["observationMatches"], expected == "passed");
+    }
+    let two_tests = source.replace("else {", "if (balance >= 0) {");
+    let text = source
+        .replace(
+            "int balance = input.nextInt()",
+            "String balance = input.nextLine()",
+        )
+        .replace(
+            "balance < 0",
+            r#"balance.equals("-2") || balance.equals("-1") || balance.equals("-2147483648")"#,
+        );
+    for code in [two_tests, text] {
+        let response = grade(&code);
+        let result = &response["result"];
+        assert_eq!(result["status"], "failed");
+        for case in result["cases"].as_array().unwrap() {
+            assert_eq!(case["stdoutMatches"], true);
+            assert_eq!(case["observationMatches"], false);
+        }
+    }
+}

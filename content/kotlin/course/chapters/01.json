@@ -1,0 +1,428 @@
+[
+  {
+    "id": "kotlin-lesson-008",
+    "order": 8,
+    "parent": null,
+    "chapter": 1,
+    "kind": "explain",
+    "title": "第 1 章　开篇综述",
+    "original": "第 1 章　开篇综述",
+    "translation": null,
+    "number": "1",
+    "navigation": "1",
+    "aliases": [
+      "开篇综述",
+      "第1章开篇综述"
+    ],
+    "page": 27,
+    "source": "kt-src-008",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-009",
+      "kotlin-lesson-012",
+      "kotlin-lesson-013",
+      "kotlin-lesson-016"
+    ],
+    "goal": "辨认源码与产物",
+    "prerequisites": [],
+    "explanation": "学一门语言先分清源文件、编译产物和运行环境。选好目标平台，才能判断需要什么工具。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一份 Hello.kt 选择 JVM 目标后得到类文件，浏览器不能把类文件当脚本读。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "把问候程序的 .kt 文件改名为 .jar，能启动吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "学一门语言先分清源文件、编译产物和运行环境。",
+        "同一份 Hello.kt 选择 JVM 目标后得到类文件，浏览器不能把类文件当脚本读。"
+      ],
+      "answer": "不能。压缩包结构、入口和字节码都没生成，改扩展名不等于编译。",
+      "pitfall": "压缩包结构、入口和字节码都没生成，改扩展名不等于编译。"
+    },
+    "limit": "JVM 与平台差异用概念推演。",
+    "transfer": {
+      "prompt": "JVM 版本的书签工具依赖 Java 文件类，改为网页目标时要重查哪两步？",
+      "criteria": "编译器先生成适合目标的产物，运行环境再加载它。网页需要另选可用的文件接口，不能把 JVM 类文件直接交给浏览器。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-009",
+        "focus": "区分推断与动态检查"
+      },
+      {
+        "target": "kotlin-lesson-012",
+        "focus": "判断筛选的副作用"
+      },
+      {
+        "target": "kotlin-lesson-013",
+        "focus": "辨认目标平台"
+      },
+      {
+        "target": "kotlin-lesson-016",
+        "focus": "找到接收者约束"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-009",
+    "order": 9,
+    "parent": "kotlin-lesson-008",
+    "chapter": 1,
+    "kind": "explain",
+    "title": "1.1　Kotlin语言简介",
+    "original": "1.1　Kotlin语言简介",
+    "translation": null,
+    "number": "1.1",
+    "navigation": "1.1",
+    "aliases": [
+      "Kotlin语言简介",
+      "1.1Kotlin语言简介"
+    ],
+    "page": 28,
+    "source": "kt-src-009",
+    "printParent": "kt-src-008",
+    "children": [
+      "kotlin-lesson-010",
+      "kotlin-lesson-011"
+    ],
+    "goal": "区分推断与动态检查",
+    "prerequisites": [
+      "kotlin-lesson-008"
+    ],
+    "explanation": "Kotlin 让类型检查在运行前发生，类型也可以由初值推断。换到不同目标时，库的可用范围会变。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "val city = \"宁波\" 推断为 String，city.length 得 2。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "val n = 3 能否直接交给只接收字符串的库函数？",
+      "kind": "课堂讨论",
+      "hints": [
+        "Kotlin 让类型检查在运行前发生，类型也可以由初值推断。",
+        "val city = \"宁波\" 推断为 String，city.length 得 2。"
+      ],
+      "answer": "会在编译时被拒绝。推断出了 Int，省掉标注并没有取消检查。",
+      "pitfall": "推断出了 Int，省掉标注并没有取消检查。"
+    },
+    "limit": "JVM 与平台差异用概念推演。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-010",
+        "focus": "用版本解释旧库缺项"
+      },
+      {
+        "target": "kotlin-lesson-011",
+        "focus": "以空性表示失败"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-010",
+    "order": 10,
+    "parent": "kotlin-lesson-009",
+    "chapter": 1,
+    "kind": "read-check",
+    "title": "1.1.1　Kotlin语言历史",
+    "original": "1.1.1　Kotlin语言历史",
+    "translation": null,
+    "number": "1.1.1",
+    "navigation": "1.1.1",
+    "aliases": [
+      "Kotlin语言历史",
+      "1.1.1Kotlin语言历史"
+    ],
+    "page": 28,
+    "source": "kt-src-010",
+    "printParent": "kt-src-009",
+    "children": [],
+    "goal": "用版本解释旧库缺项",
+    "prerequisites": [
+      "kotlin-lesson-009"
+    ],
+    "explanation": "早期 Kotlin 项目常与现有 Java 代码共存。阅读旧项目时先找当年的编译器和标准库版本。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "旧课的 main 接收参数数组，本课运行入口写 fun main()。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-010.check",
+      "prompt": "在书中 1.1 系列工程照写本课的 readlnOrNull，名称为何可能标红？",
+      "kind": "解释判断",
+      "hints": [
+        "早期 Kotlin 项目常与现有 Java 代码共存。",
+        "旧课的 main 接收参数数组，本课运行入口写 fun main()。"
+      ],
+      "answer": "这个读行接口出现得更晚。应查可用版本，不能仅凭语言同名推断旧库也提供它。",
+      "pitfall": "应查可用版本，不能仅凭语言同名推断旧库也提供它。"
+    },
+    "limit": "JVM 与平台差异用概念推演。"
+  },
+  {
+    "id": "kotlin-lesson-011",
+    "order": 11,
+    "parent": "kotlin-lesson-009",
+    "chapter": 1,
+    "kind": "read-check",
+    "title": "1.1.2　Kotlin语言设计目标",
+    "original": "1.1.2　Kotlin语言设计目标",
+    "translation": null,
+    "number": "1.1.2",
+    "navigation": "1.1.2",
+    "aliases": [
+      "Kotlin语言设计目标",
+      "1.1.2Kotlin语言设计目标"
+    ],
+    "page": 28,
+    "source": "kt-src-011",
+    "printParent": "kt-src-009",
+    "children": [],
+    "goal": "以空性表示失败",
+    "prerequisites": [
+      "kotlin-lesson-009",
+      "kotlin-lesson-010"
+    ],
+    "explanation": "简洁和安全可以同时体现在调用约定里。把查无记录写进返回类型，调用者就能提前看见失败路径。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "查 404 号座位得到 null，用 ?: \"无人\" 显示缺失原因。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-011.check",
+      "prompt": "查座位返回 String?，为什么不能把结果直接当姓名用？",
+      "kind": "解释判断",
+      "hints": [
+        "简洁和安全可以同时体现在调用约定里。",
+        "查 404 号座位得到 null，用 ?: \"无人\" 显示缺失原因。"
+      ],
+      "answer": "空座可能给出 null。补上“空座”分支比把每次查询都假定成功可靠。",
+      "pitfall": "补上“空座”分支比把每次查询都假定成功可靠。"
+    },
+    "limit": "JVM 与平台差异用概念推演。"
+  },
+  {
+    "id": "kotlin-lesson-012",
+    "order": 12,
+    "parent": "kotlin-lesson-008",
+    "chapter": 1,
+    "kind": "read-check",
+    "title": "1.2　Kotlin语言特点",
+    "original": "1.2　Kotlin语言特点",
+    "translation": null,
+    "number": "1.2",
+    "navigation": "1.2",
+    "aliases": [
+      "Kotlin语言特点",
+      "1.2Kotlin语言特点"
+    ],
+    "page": 29,
+    "source": "kt-src-012",
+    "printParent": "kt-src-008",
+    "children": [],
+    "goal": "判断筛选的副作用",
+    "prerequisites": [
+      "kotlin-lesson-008",
+      "kotlin-lesson-011"
+    ],
+    "explanation": "把对象行为和函数组合起来，可以让同一批数据接受不同筛选条件。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "从 2、5、8 筛出大于 4 的值，得到 5、8。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-012.check",
+      "prompt": "名单为安、吴、林，只选姓吴的人后，原名单还剩几项？",
+      "kind": "解释判断",
+      "hints": [
+        "把对象行为和函数组合起来，可以让同一批数据接受不同筛选条件。",
+        "从 2、5、8 筛出大于 4 的值，得到 5、8。"
+      ],
+      "answer": "用 filter 得到一项新结果，原表仍有三项。把筛选误读成原地删除会算错。",
+      "pitfall": "把筛选误读成原地删除会算错。"
+    },
+    "limit": "JVM 与平台差异用概念推演。"
+  },
+  {
+    "id": "kotlin-lesson-013",
+    "order": 13,
+    "parent": "kotlin-lesson-008",
+    "chapter": 1,
+    "kind": "explain",
+    "title": "1.3　Kotlin与Java虚拟机",
+    "original": "1.3　Kotlin与Java虚拟机",
+    "translation": null,
+    "number": "1.3",
+    "navigation": "1.3",
+    "aliases": [
+      "Kotlin与Java虚拟机",
+      "1.3Kotlin与Java虚拟机"
+    ],
+    "page": 30,
+    "source": "kt-src-013",
+    "printParent": "kt-src-008",
+    "children": [
+      "kotlin-lesson-014",
+      "kotlin-lesson-015"
+    ],
+    "goal": "辨认目标平台",
+    "prerequisites": [
+      "kotlin-lesson-008",
+      "kotlin-lesson-012"
+    ],
+    "explanation": "针对 JVM 编译时，Kotlin 和 Java 可以把类放到同一条类路径上。互调还要检查签名和依赖。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "JVM 工程依赖的 Java 时间类，迁移到另一后端时需先核对平台支持。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "已有 Java 类能被导入，换成浏览器脚本目标还能直接加载它的 .class 吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "针对 JVM 编译时，Kotlin 和 Java 可以把类放到同一条类路径上。",
+        "JVM 工程依赖的 Java 时间类，迁移到另一后端时需先核对平台支持。"
+      ],
+      "answer": "不能。字节码需要对应虚拟机，源语言相通不保证产物通用。",
+      "pitfall": "字节码需要对应虚拟机，源语言相通不保证产物通用。"
+    },
+    "limit": "JVM 与平台差异用概念推演。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-014",
+        "focus": "定位类加载失败"
+      },
+      {
+        "target": "kotlin-lesson-015",
+        "focus": "追踪旧产物"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-014",
+    "order": 14,
+    "parent": "kotlin-lesson-013",
+    "chapter": 1,
+    "kind": "read-check",
+    "title": "1.3.1　Java虚拟机",
+    "original": "1.3.1　Java虚拟机",
+    "translation": null,
+    "number": "1.3.1",
+    "navigation": "1.3.1",
+    "aliases": [
+      "Java虚拟机",
+      "1.3.1Java虚拟机"
+    ],
+    "page": 30,
+    "source": "kt-src-014",
+    "printParent": "kt-src-013",
+    "children": [],
+    "goal": "定位类加载失败",
+    "prerequisites": [
+      "kotlin-lesson-013"
+    ],
+    "explanation": "虚拟机装入并校验字节码，随后解释或即时编译执行。它还管理对象占用的内存。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "虚拟机能装入主类但找不到依赖类时，故障已越过源码解析阶段。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-014.check",
+      "prompt": "用较新目标版本生成类文件，在老虚拟机启动就报版本错误，main 输出过吗？",
+      "kind": "解释判断",
+      "hints": [
+        "虚拟机装入并校验字节码，随后解释或即时编译执行。",
+        "虚拟机能装入主类但找不到依赖类时，故障已越过源码解析阶段。"
+      ],
+      "answer": "加载阶段已拒绝该类，第一条输出也没执行。先比对目标版本和运行时。",
+      "pitfall": "先比对目标版本和运行时。"
+    },
+    "limit": "JVM 与平台差异用概念推演。"
+  },
+  {
+    "id": "kotlin-lesson-015",
+    "order": 15,
+    "parent": "kotlin-lesson-013",
+    "chapter": 1,
+    "kind": "read-check",
+    "title": "1.3.2　Kotlin应用程序运行过程",
+    "original": "1.3.2　Kotlin应用程序运行过程",
+    "translation": null,
+    "number": "1.3.2",
+    "navigation": "1.3.2",
+    "aliases": [
+      "Kotlin应用程序运行过程",
+      "1.3.2Kotlin应用程序运行过程"
+    ],
+    "page": 30,
+    "source": "kt-src-015",
+    "printParent": "kt-src-013",
+    "children": [],
+    "goal": "追踪旧产物",
+    "prerequisites": [
+      "kotlin-lesson-013",
+      "kotlin-lesson-014"
+    ],
+    "explanation": "运行路径可以沿源文件、类文件、入口、输出逐段检查。修改源文件后要更新实际启动的产物。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "编译 Blue.kt 后启动对应的新产物，才会执行刚增加的输出。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-015.check",
+      "prompt": "把旧问候“早”改成“晚”，只重新运行昨天的 jar 会看到什么？",
+      "kind": "解释判断",
+      "hints": [
+        "运行路径可以沿源文件、类文件、入口、输出逐段检查。",
+        "编译 Blue.kt 后启动对应的新产物，才会执行刚增加的输出。"
+      ],
+      "answer": "仍是“早”。检查构建时间和启动路径，别在输出窗口反复刷新。",
+      "pitfall": "检查构建时间和启动路径，别在输出窗口反复刷新。"
+    },
+    "limit": "JVM 与平台差异用概念推演。"
+  },
+  {
+    "id": "kotlin-lesson-016",
+    "order": 16,
+    "parent": "kotlin-lesson-008",
+    "chapter": 1,
+    "kind": "read-check",
+    "title": "1.4　如何获得帮助",
+    "original": "1.4　如何获得帮助",
+    "translation": null,
+    "number": "1.4",
+    "navigation": "1.4",
+    "aliases": [
+      "如何获得帮助",
+      "1.4如何获得帮助"
+    ],
+    "page": 32,
+    "source": "kt-src-016",
+    "printParent": "kt-src-008",
+    "children": [],
+    "goal": "找到接收者约束",
+    "prerequisites": [
+      "kotlin-lesson-008",
+      "kotlin-lesson-015"
+    ],
+    "explanation": "查帮助先用最小例子固定平台、版本、签名和错误阶段。示例里的接收者类型尤其重要。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "查 indexOf 时先确认接收者是字符串还是列表，两个接口搜索的元素不同。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-016.check",
+      "prompt": "查到 String.length，手中的值却为 String?，该查哪条限制？",
+      "kind": "解释判断",
+      "hints": [
+        "查帮助先用最小例子固定平台、版本、签名和错误阶段。",
+        "查 indexOf 时先确认接收者是字符串还是列表，两个接口搜索的元素不同。"
+      ],
+      "answer": "查可空接收者和安全调用。多装一个字符串库不能替你决定缺失时的行为。",
+      "pitfall": "多装一个字符串库不能替你决定缺失时的行为。"
+    },
+    "limit": "JVM 与平台差异用概念推演。"
+  }
+]

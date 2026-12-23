@@ -2,6 +2,8 @@ node_modules/
 /target/
 /engine/rust2018/target/
 /engine/mysql/target/
+/engine/go/target/
+/engine/csharp/wasm/target/
 /.tools/
 /.artifacts/
 /.vercel/
@@ -81,3 +83,28 @@ __pycache__/
 /scripts/c6-course/exercises/
 /scripts/c6-course/manuscripts/
 /scripts/c6-course/reviews/
+
+/engine/kotlin/target/
+
+# Local test code and non-build fixtures stay on this computer; keep only build/engine JSON inputs.
+/tests/*
+!/tests/fixtures/
+/tests/fixtures/*
+!/tests/fixtures/csharp/
+/tests/fixtures/csharp/*
+!/tests/fixtures/csharp/limits.json
+!/tests/fixtures/csharp/pairs-1.1.0.json
+!/tests/fixtures/csharp/vectors.json
+!/tests/fixtures/go/
+/tests/fixtures/go/*
+!/tests/fixtures/go/examples.json
+!/tests/fixtures/go/judges.json
+!/tests/fixtures/go/vectors.json
+!/tests/fixtures/java-reference.json
+!/tests/fixtures/java-semantics.json
+!/tests/fixtures/mysql-semantic-1.0.0.json
+!/tests/fixtures/p05-authoring-examples.json
+!/tests/fixtures/p05-reference-solutions.json
+!/tests/fixtures/python3-semantics.json
+!/tests/fixtures/rust2018-semantic-vectors.json
+

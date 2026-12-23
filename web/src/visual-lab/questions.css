@@ -1,0 +1,86 @@
+.trace-question {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: var(--p05-raised, var(--surface-tone, #fff));
+  color: var(--ink);
+  border: 1px solid var(--p05-border, var(--line));
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.trace-question p {
+  margin: 0;
+}
+.trace-question > * + *,
+.probe-side > * + * {
+  margin-top: 8px;
+}
+.trace-question .probe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.trace-question .probe-actions:first-child {
+  justify-content: space-between;
+}
+.trace-question .text-link {
+  padding: 4px 0;
+  background: transparent;
+  border: 0;
+  color: var(--p05-accent, var(--green));
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.trace-question select {
+  max-width: 100%;
+  padding: 6px 8px;
+  background: var(--p05-surface, #fff);
+  border: 1px solid var(--p05-border, var(--line));
+  color: inherit;
+  border-radius: 6px;
+  font: inherit;
+}
+.trace-question [aria-pressed='true'] {
+  background: var(--p05-active, var(--lime));
+  border-color: var(--p05-accent, var(--green));
+  color: var(--p05-accent, var(--green));
+}
+.trace-question .probe-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 212px), 1fr));
+  gap: 12px;
+}
+.probe-side {
+  min-width: 0;
+  padding: 12px;
+  background: var(--p05-ground, var(--surface-tone, #fff));
+  border-radius: 8px;
+}
+.probe-side > strong {
+  display: block;
+}
+.trace-question .probe-path button {
+  white-space: nowrap;
+}
+.experiment-open {
+  align-self: flex-start;
+  margin-bottom: 12px;
+}
+@media (max-width: 640px) {
+  .visual-lab .lab-stage:has(.trace-question) .lab-transport {
+    position: static;
+  }
+  .trace-question {
+    padding: 10px;
+  }
+  .trace-question :is(button, select) {
+    min-height: 40px;
+  }
+}

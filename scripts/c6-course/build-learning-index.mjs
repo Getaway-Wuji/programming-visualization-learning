@@ -107,6 +107,17 @@ if (process.argv.includes('--inspect')) {
     assert.equal(readFileSync(pinFile, 'utf8'), pin);
     assert.equal(readFileSync(rewardsFile, 'utf8'), rewards);
   }
+  // The settings page can verify an existing archive without the online teaching manifest.
+  const backupCatalog = {
+    lessonIds: index.lessons.map(([id]) => id),
+    nodeIds: produced.manifest.nodes.map(({ id }) => `node.${id}`),
+    exercises: index.exercises.map(([id, nodeId, , profileId]) => ({ id, nodeId, profileId })),
+  };
+  mkdirSync('web/src/generated', { recursive: true });
+  writeFileSync(
+    'web/src/generated/c6-backup-identities.json',
+    JSON.stringify(backupCatalog) + '\n',
+  );
   mkdirSync(publicFolder, { recursive: true });
   writeFileSync(`${publicFolder}/${name}`, bytes);
   console.log(JSON.stringify(release));

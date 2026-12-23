@@ -1,9 +1,10 @@
-import { assertActiveCourseMeta, MYSQL_DB_VERSION } from './mysql-meta';
+import { validateExperiment } from '../short-course/validation';
+import type { Experiment } from '../short-course/catalog';
+import { supportsCourse } from './course-versions';
+import { assertActiveCourseMeta } from './active-course-meta';
 import { courseTransaction, type CourseState, type CourseRecipe } from './c6-course';
 import { PYTHON_DB_VERSION, PYTHON_STORES } from './python3-meta';
-import { CPP_DB_VERSION } from './cpp-course-meta';
-import { RUST_DB_VERSION } from './rust2018-meta';
-import { JAVA_DB_VERSION } from './java-meta';
+
 import {
   isPythonDocument,
   isPythonLesson,
@@ -40,6 +41,7 @@ export interface PythonDraft {
   revision: number;
   updatedAt: string;
   source: string;
+  experiment?: Experiment;
 }
 export type PythonCourseState = CourseState<PythonCourseActivity, PythonDraft>;
 export type PythonCourseRecipe = CourseRecipe<PythonCourseActivity, PythonDraft>;
@@ -64,14 +66,23 @@ export function assertPythonCourseState({ snapshot, rows }: PythonCourseState) {
     r.revision <= snapshot.meta.revision;
   let bytes = 0;
   for (const draft of rows.drafts) {
-    row(draft, ['draftVersion', 'generation', 'documentId', 'revision', 'updatedAt', 'source']);
+    row(draft, [
+      'draftVersion',
+      'generation',
+      'documentId',
+      'revision',
+      'updatedAt',
+      'source',
+      ...(draft.experiment ? ['experiment'] : []),
+    ]);
     requireRule(
       draft.draftVersion === '2.1.0' &&
         revisions(draft) &&
-        isPythonDocument(draft.documentId) &&
+        (isPythonDocument(draft.documentId) || !!draft.experiment) &&
         isUtcTime(draft.updatedAt) &&
         scalarText(draft.source),
     );
+    bytes += validateExperiment('python', draft.documentId, draft.experiment);
     bytes += encoder.encode(draft.source).length;
   }
   if (bytes > 2097152) throw new StorageError('S_QUOTA');
@@ -156,15 +167,7 @@ export function pythonCourseTransaction(
   factory: IDBFactory,
   options?: { generation?: string; revision?: number; prepare?: PreparePythonCourse },
 ) {
-  if (
-    ![
-      PYTHON_DB_VERSION,
-      JAVA_DB_VERSION,
-      CPP_DB_VERSION,
-      RUST_DB_VERSION,
-      MYSQL_DB_VERSION,
-    ].includes(db.version)
-  )
+  if (!supportsCourse(db.version, PYTHON_DB_VERSION))
     throw new StorageError('S_CONTENT_INCOMPATIBLE');
   return courseTransaction(db, factory, PYTHON_STORES, assertPythonCourseState, options);
 }
@@ -174,7 +177,7 @@ export function readPythonUpgradeRows(
   tx: IDBTransaction,
   factory: IDBFactory,
   snapshot: StorageSnapshot,
-  ready: () => void,
+  ready: (validated: readonly Pick<PythonDraft, 'documentId' | 'updatedAt'>[]) => void,
   fail: (error: unknown) => void,
 ) {
   const [activities, drafts] = PYTHON_STORES.map((name) => tx.objectStore(name));
@@ -208,7 +211,7 @@ export function readPythonUpgradeRows(
         rows.drafts.forEach((row, index) =>
           requireRule(factory.cmp(draftKeys[index], [generation, row.documentId]) === 0),
         );
-        ready();
+        ready(rows.drafts);
       } catch (error) {
         fail(error);
       }

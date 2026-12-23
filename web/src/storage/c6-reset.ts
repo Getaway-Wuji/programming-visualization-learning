@@ -1,3 +1,4 @@
+import { supportsCourse } from './course-versions';
 import {
   ALL_STORE_NAMES,
   createMeta,
@@ -130,7 +131,7 @@ export function queueC6ResetUpgrade(
     if (meta.revision !== 0) throw new StorageError('S_RECORD_INVALID');
     if (
       tx.mode !== 'versionchange' ||
-      !(afterReset ? [11, 12, 13, 14, 15].includes(db.version) : db.version === 10) ||
+      !(afterReset ? supportsCourse(db.version, 11) : db.version === 10) ||
       !Number.isInteger(oldVersion) ||
       oldVersion < 0 ||
       oldVersion > 9

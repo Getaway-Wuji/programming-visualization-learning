@@ -1,0 +1,854 @@
+[
+  {
+    "id": "kotlin-lesson-032",
+    "order": 32,
+    "parent": null,
+    "chapter": 3,
+    "kind": "explain",
+    "title": "第 3 章　第一个Kotlin程序",
+    "original": "第 3 章　第一个Kotlin程序",
+    "translation": null,
+    "number": "3",
+    "navigation": "3",
+    "aliases": [
+      "第一个Kotlin程序",
+      "第3章第一个Kotlin程序"
+    ],
+    "page": 62,
+    "source": "kt-src-032",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-033",
+      "kotlin-lesson-034",
+      "kotlin-lesson-039",
+      "kotlin-lesson-040",
+      "kotlin-lesson-044",
+      "kotlin-lesson-048",
+      "kotlin-lesson-049"
+    ],
+    "goal": "找到实际调用点",
+    "prerequisites": [
+      "kotlin-lesson-031"
+    ],
+    "explanation": "第一段程序要有入口和能观察到的动作。用固定文本排除输入与算术的干扰。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "fun main(){ println(\"启程\") } 从入口进入，输出启程并换行。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "定义 greet 打印“到”，main 里没有调用它，控制台有什么？",
+      "kind": "课堂讨论",
+      "hints": [
+        "第一段程序要有入口和能观察到的动作。",
+        "fun main(){ println(\"启程\") } 从入口进入，输出启程并换行。"
+      ],
+      "answer": "没有文本。定义只提供可调用的代码，程序从入口按实际调用路径执行。",
+      "pitfall": "定义只提供可调用的代码，程序从入口按实际调用路径执行。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。",
+    "transfer": {
+      "prompt": "在 Start.kt 中把标记改为 B，启动仍显示 A，列出三处证据。",
+      "criteria": "检查磁盘上的 Start.kt 已保存 B，含 main 的模块重新生成产物，启动配置选中新的文件类。只看到编辑器里的 B 不够。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-033",
+        "focus": "重建交互上下文"
+      },
+      {
+        "target": "kotlin-lesson-034",
+        "focus": "核实选中的入口"
+      },
+      {
+        "target": "kotlin-lesson-039",
+        "focus": "分辨构建与运行"
+      },
+      {
+        "target": "kotlin-lesson-040",
+        "focus": "查找项目构建器"
+      },
+      {
+        "target": "kotlin-lesson-044",
+        "focus": "计算相对路径"
+      },
+      {
+        "target": "kotlin-lesson-048",
+        "focus": "确认函数体范围"
+      },
+      {
+        "target": "kotlin-lesson-049",
+        "focus": "比较回显和输出"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-033",
+    "order": 33,
+    "parent": "kotlin-lesson-032",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.1　使用REPL",
+    "original": "3.1　使用REPL",
+    "translation": null,
+    "number": "3.1",
+    "navigation": "3.1",
+    "aliases": [
+      "使用REPL",
+      "3.1使用REPL"
+    ],
+    "page": 63,
+    "source": "kt-src-033",
+    "printParent": "kt-src-032",
+    "children": [],
+    "goal": "重建交互上下文",
+    "prerequisites": [
+      "kotlin-lesson-032"
+    ],
+    "explanation": "交互环境按提交顺序保存定义，适合分解一个计算。新会话需要重新建立上下文。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一会话先定义 val k=8，再求 k/2，交互窗口显示 4。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-033.check",
+      "prompt": "先提交 val n = 4 再求 n + 3，重开后只提交第二行呢？",
+      "kind": "解释判断",
+      "hints": [
+        "交互环境按提交顺序保存定义，适合分解一个计算。",
+        "同一会话先定义 val k=8，再求 k/2，交互窗口显示 4。"
+      ],
+      "answer": "原会话得 7，新会话名字未定义。别把之前的状态算进独立源文件。",
+      "pitfall": "别把之前的状态算进独立源文件。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-034",
+    "order": 34,
+    "parent": "kotlin-lesson-032",
+    "chapter": 3,
+    "kind": "explain",
+    "title": "3.2　使用IntelliJ IDEA实现",
+    "original": "3.2　使用IntelliJ IDEA实现",
+    "translation": null,
+    "number": "3.2",
+    "navigation": "3.2",
+    "aliases": [
+      "使用IntelliJ IDEA实现",
+      "3.2使用IntelliJIDEA实现"
+    ],
+    "page": 64,
+    "source": "kt-src-034",
+    "printParent": "kt-src-032",
+    "children": [
+      "kotlin-lesson-035",
+      "kotlin-lesson-036",
+      "kotlin-lesson-037",
+      "kotlin-lesson-038"
+    ],
+    "goal": "核实选中的入口",
+    "prerequisites": [
+      "kotlin-lesson-032",
+      "kotlin-lesson-033"
+    ],
+    "explanation": "使用 IDE 构建第一课时，把项目、文件、入口和运行配置按顺序连起来。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "选中 Demo 的入口运行，只会启动这次选中的主类。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "同一项目有两个 main，只改左边的问候却运行右边配置，输出会变吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "使用 IDE 构建第一课时，把项目、文件、入口和运行配置按顺序连起来。",
+        "选中 Demo 的入口运行，只会启动这次选中的主类。"
+      ],
+      "answer": "不会。先找到运行配置选中的入口，再追到实际源文件。",
+      "pitfall": "先找到运行配置选中的入口，再追到实际源文件。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-035",
+        "focus": "匹配模板和平台"
+      },
+      {
+        "target": "kotlin-lesson-036",
+        "focus": "创建顶层入口"
+      },
+      {
+        "target": "kotlin-lesson-037",
+        "focus": "区分文本和算术"
+      },
+      {
+        "target": "kotlin-lesson-038",
+        "focus": "预测换行位置"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-035",
+    "order": 35,
+    "parent": "kotlin-lesson-034",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.2.1　创建项目",
+    "original": "3.2.1　创建项目",
+    "translation": null,
+    "number": "3.2.1",
+    "navigation": "3.2.1",
+    "aliases": [
+      "创建项目",
+      "3.2.1创建项目"
+    ],
+    "page": 64,
+    "source": "kt-src-035",
+    "printParent": "kt-src-034",
+    "children": [],
+    "goal": "匹配模板和平台",
+    "prerequisites": [
+      "kotlin-lesson-034"
+    ],
+    "explanation": "项目模板确定目标平台和基本目录。要用 JVM 入口，先看模板生成的模块类型。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一个 JVM 模块与一个网页模块可以在同一工程，入口仍属于各自模块。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-035.check",
+      "prompt": "选了脚本目标，却期望得到可交给 JVM 的字节码，哪一步有偏差？",
+      "kind": "解释判断",
+      "hints": [
+        "项目模板确定目标平台和基本目录。",
+        "一个 JVM 模块与一个网页模块可以在同一工程，入口仍属于各自模块。"
+      ],
+      "answer": "创建项目时目标选错。应检查模块平台，改入口名字无法转换产物。",
+      "pitfall": "应检查模块平台，改入口名字无法转换产物。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-036",
+    "order": 36,
+    "parent": "kotlin-lesson-034",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.2.2　创建Kotlin源代码文件",
+    "original": "3.2.2　创建Kotlin源代码文件",
+    "translation": null,
+    "number": "3.2.2",
+    "navigation": "3.2.2",
+    "aliases": [
+      "创建Kotlin源代码文件",
+      "3.2.2创建Kotlin源代码文件"
+    ],
+    "page": 67,
+    "source": "kt-src-036",
+    "printParent": "kt-src-034",
+    "children": [],
+    "goal": "创建顶层入口",
+    "prerequisites": [
+      "kotlin-lesson-034",
+      "kotlin-lesson-035"
+    ],
+    "explanation": "Kotlin 源文件可以容纳顶层函数。文件位置决定构建是否扫描它，包声明决定名字空间。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Greeting.kt 可同时容纳 greet 和 main 两个顶层函数。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-036.check",
+      "prompt": "在 src/main/kotlin 下的 Ticket.kt 写顶层 main，必须再声明 Ticket 类吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Kotlin 源文件可以容纳顶层函数。",
+        "Greeting.kt 可同时容纳 greet 和 main 两个顶层函数。"
+      ],
+      "answer": "不用。JVM 后端会为顶层声明生成承载类，手写同名类不是入口条件。",
+      "pitfall": "JVM 后端会为顶层声明生成承载类，手写同名类不是入口条件。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-037",
+    "order": 37,
+    "parent": "kotlin-lesson-034",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.2.3　编写代码",
+    "original": "3.2.3　编写代码",
+    "translation": null,
+    "number": "3.2.3",
+    "navigation": "3.2.3",
+    "aliases": [
+      "编写代码",
+      "3.2.3编写代码"
+    ],
+    "page": 67,
+    "source": "kt-src-037",
+    "printParent": "kt-src-034",
+    "children": [],
+    "goal": "区分文本和算术",
+    "prerequisites": [
+      "kotlin-lesson-034",
+      "kotlin-lesson-036"
+    ],
+    "explanation": "用一条输出检查引号和调用括号的配对。双引号里的普通文字按原顺序输出。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "println(1+2) 求值后显示 3，控制台不显示加号。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-037.check",
+      "prompt": "fun main(){ println(\"1+2\") } 会得到 3 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "用一条输出检查引号和调用括号的配对。",
+        "println(1+2) 求值后显示 3，控制台不显示加号。"
+      ],
+      "answer": "得到字符 1+2 并换行。去掉引号后才是整数运算。",
+      "pitfall": "去掉引号后才是整数运算。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-038",
+    "order": 38,
+    "parent": "kotlin-lesson-034",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.2.4　运行程序",
+    "original": "3.2.4　运行程序",
+    "translation": null,
+    "number": "3.2.4",
+    "navigation": "3.2.4",
+    "aliases": [
+      "运行程序",
+      "3.2.4运行程序"
+    ],
+    "page": 68,
+    "source": "kt-src-038",
+    "printParent": "kt-src-034",
+    "children": [],
+    "goal": "预测换行位置",
+    "prerequisites": [
+      "kotlin-lesson-034",
+      "kotlin-lesson-037"
+    ],
+    "explanation": "运行前确认选中的配置、编译结果和新控制台的起始位置。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "连续两次 println 会在两行分别显示各自的参数。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-038.check",
+      "prompt": "先 print(\"甲\") 再 println(\"乙\")，会看到几行内容？",
+      "kind": "解释判断",
+      "hints": [
+        "运行前确认选中的配置、编译结果和新控制台的起始位置。",
+        "连续两次 println 会在两行分别显示各自的参数。"
+      ],
+      "answer": "一行甲乙，随后换行。第一次调用不会主动补换行。",
+      "pitfall": "第一次调用不会主动补换行。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-039",
+    "order": 39,
+    "parent": "kotlin-lesson-032",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.3　使用IntelliJ IDEA+Gradle实现",
+    "original": "3.3　使用IntelliJ IDEA+Gradle实现",
+    "translation": null,
+    "number": "3.3",
+    "navigation": "3.3",
+    "aliases": [
+      "使用IntelliJ IDEA+Gradle实现",
+      "3.3使用IntelliJIDEA+Gradle实现"
+    ],
+    "page": 69,
+    "source": "kt-src-039",
+    "printParent": "kt-src-032",
+    "children": [],
+    "goal": "分辨构建与运行",
+    "prerequisites": [
+      "kotlin-lesson-032",
+      "kotlin-lesson-038"
+    ],
+    "explanation": "Gradle 把依赖解析、编译和运行拆成不同任务。配置应用入口后才可通过对应任务启动。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "构建报告若止于依赖解析失败，后面的编译任务就还未完成。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-039.check",
+      "prompt": "某次只完成 classes，为什么没有问候输出？",
+      "kind": "解释判断",
+      "hints": [
+        "Gradle 把依赖解析、编译和运行拆成不同任务。",
+        "构建报告若止于依赖解析失败，后面的编译任务就还未完成。"
+      ],
+      "answer": "它负责准备类文件。运行任务还没被请求，构建成功并不自动调用 main。",
+      "pitfall": "运行任务还没被请求，构建成功并不自动调用 main。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-040",
+    "order": 40,
+    "parent": "kotlin-lesson-032",
+    "chapter": 3,
+    "kind": "explain",
+    "title": "3.4　使用Eclipse+Kotlin插件实现",
+    "original": "3.4　使用Eclipse+Kotlin插件实现",
+    "translation": null,
+    "number": "3.4",
+    "navigation": "3.4",
+    "aliases": [
+      "使用Eclipse+Kotlin插件实现",
+      "3.4使用Eclipse+Kotlin插件实现"
+    ],
+    "page": 73,
+    "source": "kt-src-040",
+    "printParent": "kt-src-032",
+    "children": [
+      "kotlin-lesson-041",
+      "kotlin-lesson-042",
+      "kotlin-lesson-043"
+    ],
+    "goal": "查找项目构建器",
+    "prerequisites": [
+      "kotlin-lesson-032",
+      "kotlin-lesson-039"
+    ],
+    "explanation": "在 Eclipse 中先辨别项目是否启用 Kotlin 支持，然后再从含入口的文件启动。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "项目视图能看到文件，构建器报告同一文件的行号，分别证明发现文件和参与编译。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "导入旧项目后只见 Java 构建器，新增 .kt 无产物，先看哪项？",
+      "kind": "课堂讨论",
+      "hints": [
+        "在 Eclipse 中先辨别项目是否启用 Kotlin 支持，然后再从含入口的文件启动。",
+        "项目视图能看到文件，构建器报告同一文件的行号，分别证明发现文件和参与编译。"
+      ],
+      "answer": "查项目的语言配置与插件。重新键入相同 main 无法增加缺失的构建步骤。",
+      "pitfall": "重新键入相同 main 无法增加缺失的构建步骤。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-041",
+        "focus": "判断导入方式"
+      },
+      {
+        "target": "kotlin-lesson-042",
+        "focus": "推导入口全名"
+      },
+      {
+        "target": "kotlin-lesson-043",
+        "focus": "区分新旧输出"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-041",
+    "order": 41,
+    "parent": "kotlin-lesson-040",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.4.1　创建项目",
+    "original": "3.4.1　创建项目",
+    "translation": null,
+    "number": "3.4.1",
+    "navigation": "3.4.1",
+    "aliases": [
+      "创建项目",
+      "3.4.1创建项目"
+    ],
+    "page": 73,
+    "source": "kt-src-041",
+    "printParent": "kt-src-040",
+    "children": [],
+    "goal": "判断导入方式",
+    "prerequisites": [
+      "kotlin-lesson-040"
+    ],
+    "explanation": "工作空间是项目的登记位置，导入已有目录和创建空项目会产生不同的源根配置。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一个工作空间可登记两个独立项目，删除界面筛选条件后能重新看到被隐藏的一项。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-041.check",
+      "prompt": "把已有工程当普通文件夹打开，包浏览器里找不到源码包，文件丢了吗？",
+      "kind": "解释判断",
+      "hints": [
+        "工作空间是项目的登记位置，导入已有目录和创建空项目会产生不同的源根配置。",
+        "一个工作空间可登记两个独立项目，删除界面筛选条件后能重新看到被隐藏的一项。"
+      ],
+      "answer": "磁盘文件可仍存在。应查看导入方式和源根登记，避免创建重复副本。",
+      "pitfall": "应查看导入方式和源根登记，避免创建重复副本。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-042",
+    "order": 42,
+    "parent": "kotlin-lesson-040",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.4.2　创建Kotlin源代码文件",
+    "original": "3.4.2　创建Kotlin源代码文件",
+    "translation": null,
+    "number": "3.4.2",
+    "navigation": "3.4.2",
+    "aliases": [
+      "创建Kotlin源代码文件",
+      "3.4.2创建Kotlin源代码文件"
+    ],
+    "page": 75,
+    "source": "kt-src-042",
+    "printParent": "kt-src-040",
+    "children": [],
+    "goal": "推导入口全名",
+    "prerequisites": [
+      "kotlin-lesson-040",
+      "kotlin-lesson-041"
+    ],
+    "explanation": "新建源文件后检查扩展名和包名，包名参与生成入口的完整名称。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "无包名的 Hello.kt 通常生成 HelloKt 作为文件类。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-042.check",
+      "prompt": "在包 demo 的 Start.kt 中写顶层 main，默认 JVM 文件类全名是什么？",
+      "kind": "解释判断",
+      "hints": [
+        "新建源文件后检查扩展名和包名，包名参与生成入口的完整名称。",
+        "无包名的 Hello.kt 通常生成 HelloKt 作为文件类。"
+      ],
+      "answer": "通常为 demo.StartKt。省掉包名前缀可能让启动器找不到类。",
+      "pitfall": "省掉包名前缀可能让启动器找不到类。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-043",
+    "order": 43,
+    "parent": "kotlin-lesson-040",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.4.3　运行程序",
+    "original": "3.4.3　运行程序",
+    "translation": null,
+    "number": "3.4.3",
+    "navigation": "3.4.3",
+    "aliases": [
+      "运行程序",
+      "3.4.3运行程序"
+    ],
+    "page": 78,
+    "source": "kt-src-043",
+    "printParent": "kt-src-040",
+    "children": [],
+    "goal": "区分新旧输出",
+    "prerequisites": [
+      "kotlin-lesson-040",
+      "kotlin-lesson-042"
+    ],
+    "explanation": "运行视图可以保留多次启动的输出。读最新一次之前，先核实入口和退出状态。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "控制台末行显示新标记 v3 且无启动错误，可和旧记录 v2 区分。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-043.check",
+      "prompt": "新启动报缺类，旧标签仍有“完成”，能记作本次输出吗？",
+      "kind": "解释判断",
+      "hints": [
+        "运行视图可以保留多次启动的输出。",
+        "控制台末行显示新标记 v3 且无启动错误，可和旧记录 v2 区分。"
+      ],
+      "answer": "不能。切到刚创建的进程记录，先修类路径再比较问候。",
+      "pitfall": "切到刚创建的进程记录，先修类路径再比较问候。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-044",
+    "order": 44,
+    "parent": "kotlin-lesson-032",
+    "chapter": 3,
+    "kind": "explain",
+    "title": "3.5　文本编辑工具+Kotlin编译器实现",
+    "original": "3.5　文本编辑工具+Kotlin编译器实现",
+    "translation": null,
+    "number": "3.5",
+    "navigation": "3.5",
+    "aliases": [
+      "文本编辑工具+Kotlin编译器实现",
+      "3.5文本编辑工具+Kotlin编译器实现"
+    ],
+    "page": 81,
+    "source": "kt-src-044",
+    "printParent": "kt-src-032",
+    "children": [
+      "kotlin-lesson-045",
+      "kotlin-lesson-046",
+      "kotlin-lesson-047"
+    ],
+    "goal": "计算相对路径",
+    "prerequisites": [
+      "kotlin-lesson-032",
+      "kotlin-lesson-043"
+    ],
+    "explanation": "手工构建时要让输入文件、输出文件和执行目标逐个对上。相对路径都以命令工作目录为基准。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "在 src 目录中引用同目录 App.kt，无需再加一层 src。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "在工程根保存 src/App.kt，传 App.kt 为何找不到？",
+      "kind": "课堂讨论",
+      "hints": [
+        "手工构建时要让输入文件、输出文件和执行目标逐个对上。",
+        "在 src 目录中引用同目录 App.kt，无需再加一层 src。"
+      ],
+      "answer": "当前目录少了一层 src。应把子目录写入参数，或先确认工作目录。",
+      "pitfall": "应把子目录写入参数，或先确认工作目录。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-045",
+        "focus": "辨认错误引号"
+      },
+      {
+        "target": "kotlin-lesson-046",
+        "focus": "识别运行依赖"
+      },
+      {
+        "target": "kotlin-lesson-047",
+        "focus": "验证清单入口"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-045",
+    "order": 45,
+    "parent": "kotlin-lesson-044",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.5.1　编写代码",
+    "original": "3.5.1　编写代码",
+    "translation": null,
+    "number": "3.5.1",
+    "navigation": "3.5.1",
+    "aliases": [
+      "编写代码",
+      "3.5.1编写代码"
+    ],
+    "page": 81,
+    "source": "kt-src-045",
+    "printParent": "kt-src-044",
+    "children": [],
+    "goal": "辨认错误引号",
+    "prerequisites": [
+      "kotlin-lesson-044"
+    ],
+    "explanation": "文本文件里的代码必须原样保存标点。排版软件可能把半角引号替换成中文弯引号。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "合法字符串 \"“好”\" 外侧用半角引号，内部弯引号会一起显示。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-045.check",
+      "prompt": "println(“到达”) 在左引号处报错，和中文内容有关吗？",
+      "kind": "解释判断",
+      "hints": [
+        "文本文件里的代码必须原样保存标点。",
+        "合法字符串 \"“好”\" 外侧用半角引号，内部弯引号会一起显示。"
+      ],
+      "answer": "问题是字符串边界符。改成半角双引号后，内部中文仍可保留。",
+      "pitfall": "改成半角双引号后，内部中文仍可保留。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-046",
+    "order": 46,
+    "parent": "kotlin-lesson-044",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.5.2　编译程序",
+    "original": "3.5.2　编译程序",
+    "translation": null,
+    "number": "3.5.2",
+    "navigation": "3.5.2",
+    "aliases": [
+      "编译程序",
+      "3.5.2编译程序"
+    ],
+    "page": 81,
+    "source": "kt-src-046",
+    "printParent": "kt-src-044",
+    "children": [],
+    "goal": "识别运行依赖",
+    "prerequisites": [
+      "kotlin-lesson-044",
+      "kotlin-lesson-045"
+    ],
+    "explanation": "编译时指定目标文件，并决定是否随包带上运行所需的 Kotlin 库。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "使用包含所需运行库的应用包，另一台机器仍需兼容的运行环境。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-046.check",
+      "prompt": "编译成功却在另一台机器提示缺少 kotlin 类，先检查哪里？",
+      "kind": "解释判断",
+      "hints": [
+        "编译时指定目标文件，并决定是否随包带上运行所需的 Kotlin 库。",
+        "使用包含所需运行库的应用包，另一台机器仍需兼容的运行环境。"
+      ],
+      "answer": "查看运行类路径和打包选项。目标 jar 含自己的类并不保证含全部依赖。",
+      "pitfall": "目标 jar 含自己的类并不保证含全部依赖。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-047",
+    "order": 47,
+    "parent": "kotlin-lesson-044",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.5.3　运行程序",
+    "original": "3.5.3　运行程序",
+    "translation": null,
+    "number": "3.5.3",
+    "navigation": "3.5.3",
+    "aliases": [
+      "运行程序",
+      "3.5.3运行程序"
+    ],
+    "page": 83,
+    "source": "kt-src-047",
+    "printParent": "kt-src-044",
+    "children": [],
+    "goal": "验证清单入口",
+    "prerequisites": [
+      "kotlin-lesson-044",
+      "kotlin-lesson-046"
+    ],
+    "explanation": "启动器需要可定位的入口。可执行 jar 的清单和直接指定类名是两种定位方式。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "显式选择 demo.RunKt 时，启动器按完整名字查找主类。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-047.check",
+      "prompt": "一个普通库 jar 没有 Main-Class，直接按可执行包启动会怎样？",
+      "kind": "解释判断",
+      "hints": [
+        "启动器需要可定位的入口。",
+        "显式选择 demo.RunKt 时，启动器按完整名字查找主类。"
+      ],
+      "answer": "启动器不能从清单选出主类。先核实入口声明和打包配置。",
+      "pitfall": "先核实入口声明和打包配置。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-048",
+    "order": 48,
+    "parent": "kotlin-lesson-032",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "3.6　代码解释",
+    "original": "3.6　代码解释",
+    "translation": null,
+    "number": "3.6",
+    "navigation": "3.6",
+    "aliases": [
+      "代码解释",
+      "3.6代码解释"
+    ],
+    "page": 85,
+    "source": "kt-src-048",
+    "printParent": "kt-src-032",
+    "children": [],
+    "goal": "确认函数体范围",
+    "prerequisites": [
+      "kotlin-lesson-032",
+      "kotlin-lesson-047"
+    ],
+    "explanation": "逐词读 fun main() { println(\"早\") }。fun 引出函数，空括号表示无参数，花括号界定执行体。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "main 的空括号没有传入数值，println(6) 的 6 是调用实参。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-048.check",
+      "prompt": "把 println 放在普通 .kt 文件里且挪到 main 的右花括号外，还是入口的一部分吗？",
+      "kind": "解释判断",
+      "hints": [
+        "逐词读 fun main() { println(\"早\") }。",
+        "main 的空括号没有传入数值，println(6) 的 6 是调用实参。"
+      ],
+      "answer": "已经越过函数边界。普通源文件顶层不接受这种独立调用，脚本规则另论。",
+      "pitfall": "普通源文件顶层不接受这种独立调用，脚本规则另论。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  },
+  {
+    "id": "kotlin-lesson-049",
+    "order": 49,
+    "parent": "kotlin-lesson-032",
+    "chapter": 3,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 86,
+    "source": "kt-src-049",
+    "printParent": "kt-src-032",
+    "children": [],
+    "goal": "比较回显和输出",
+    "prerequisites": [
+      "kotlin-lesson-032",
+      "kotlin-lesson-048"
+    ],
+    "explanation": "用同一程序比较交互求值和独立启动，留意谁负责展示结果。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "在入口内写 println(2+5)，独立启动也能看到 7。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-049.check",
+      "prompt": "REPL 里求 2+5 可见 7，main 里只写 2+5 也会显示吗？",
+      "kind": "解释判断",
+      "hints": [
+        "用同一程序比较交互求值和独立启动，留意谁负责展示结果。",
+        "在入口内写 println(2+5)，独立启动也能看到 7。"
+      ],
+      "answer": "不会。交互工具可回显表达式，程序须显式输出。",
+      "pitfall": "交互工具可回显表达式，程序须显式输出。"
+    },
+    "limit": "IDE、命令行和 REPL 操作用文字推演。"
+  }
+]

@@ -1,4 +1,14 @@
-import { assertActiveCourseMeta, MYSQL_DB_VERSION } from './mysql-meta';
+import { assertKotlinCourseState, type KotlinCourseState } from './kotlin-course';
+import { KOTLIN_STORES } from './kotlin-meta';
+import { validateExperiment } from '../short-course/validation';
+import { CSHARP_STORES } from './csharp-meta';
+import { assertCsharpCourseState, type CsharpCourseState } from './csharp-course';
+import { GO_STORES } from './go-meta';
+import { assertGoCourseState, type GoCourseState } from './go-course';
+import { MYSQL_STORES } from './mysql-meta';
+import { assertMysqlCourseState, type MysqlCourseState } from './mysql-course';
+import { supportsCourse } from './course-versions';
+import { assertActiveCourseMeta } from './active-course-meta';
 import { courseTransaction, type CourseState, type CourseRecipe } from './c6-course';
 import { JAVA_DB_VERSION, JAVA_STORES } from './java-meta';
 import { CPP_DB_VERSION, CPP_STORES } from './cpp-course-meta';
@@ -35,6 +45,7 @@ export type JavaCourseActivity = ActivityBase &
     | { kind: 'exercise'; latestAttempt: JavaAttempt; firstPass: JavaAttempt | null }
   );
 export interface JavaDraft {
+  experiment?: import('../short-course/catalog').Experiment;
   draftVersion: '2.2.0';
   generation: string;
   documentId: string;
@@ -73,14 +84,23 @@ export function assertTextCourseState(
     r.revision <= snapshot.meta.revision;
   let bytes = 0;
   for (const draft of rows.drafts) {
-    row(draft, ['draftVersion', 'generation', 'documentId', 'revision', 'updatedAt', 'source']);
+    row(draft, [
+      'draftVersion',
+      'generation',
+      'documentId',
+      'revision',
+      'updatedAt',
+      'source',
+      ...(draft.experiment ? ['experiment'] : []),
+    ]);
     requireRule(
       draft.draftVersion === '2.2.0' &&
         revisions(draft) &&
-        isDocument(draft.documentId) &&
+        (isDocument(draft.documentId) || !!draft.experiment) &&
         isUtcTime(draft.updatedAt) &&
         scalarText(draft.source),
     );
+    bytes += validateExperiment(language, draft.documentId, draft.experiment);
     bytes += encoder.encode(draft.source).length;
   }
   if (bytes > 2097152) throw new StorageError('S_QUOTA');
@@ -165,7 +185,7 @@ export function javaCourseTransaction(
   factory: IDBFactory,
   options?: { generation?: string; revision?: number; prepare?: PrepareJavaCourse },
 ) {
-  if (![JAVA_DB_VERSION, CPP_DB_VERSION, RUST_DB_VERSION, MYSQL_DB_VERSION].includes(db.version))
+  if (!supportsCourse(db.version, JAVA_DB_VERSION))
     throw new StorageError('S_CONTENT_INCOMPATIBLE');
   return courseTransaction(db, factory, JAVA_STORES, assertTextCourseState, options);
 }
@@ -175,8 +195,7 @@ export function cppCourseTransaction(
   factory: IDBFactory,
   options?: { generation?: string; revision?: number; prepare?: PrepareJavaCourse },
 ) {
-  if (![CPP_DB_VERSION, RUST_DB_VERSION, MYSQL_DB_VERSION].includes(db.version))
-    throw new StorageError('S_CONTENT_INCOMPATIBLE');
+  if (!supportsCourse(db.version, CPP_DB_VERSION)) throw new StorageError('S_CONTENT_INCOMPATIBLE');
   return courseTransaction(
     db,
     factory,
@@ -191,7 +210,7 @@ export function rustCourseTransaction(
   factory: IDBFactory,
   options?: { generation?: string; revision?: number; prepare?: PrepareJavaCourse },
 ) {
-  if (![RUST_DB_VERSION, MYSQL_DB_VERSION].includes(db.version))
+  if (!supportsCourse(db.version, RUST_DB_VERSION))
     throw new StorageError('S_CONTENT_INCOMPATIBLE');
   return courseTransaction(
     db,
@@ -206,11 +225,24 @@ export function readJavaUpgradeRows(
   tx: IDBTransaction,
   factory: IDBFactory,
   snapshot: JavaCourseState['snapshot'],
-  ready: () => void,
+  ready: (validated: readonly Pick<JavaDraft, 'documentId' | 'updatedAt'>[]) => void,
   fail: (error: unknown) => void,
-  language: 'java' | 'cpp' | 'rust' = 'java',
+  language: 'java' | 'cpp' | 'rust' | 'mysql' | 'csharp' | 'go' | 'kotlin' = 'java',
 ) {
-  const stores = language === 'rust' ? RUST_STORES : language === 'cpp' ? CPP_STORES : JAVA_STORES;
+  const stores =
+    language === 'kotlin'
+      ? KOTLIN_STORES
+      : language === 'go'
+        ? GO_STORES
+        : language === 'csharp'
+          ? CSHARP_STORES
+          : language === 'mysql'
+            ? MYSQL_STORES
+            : language === 'rust'
+              ? RUST_STORES
+              : language === 'cpp'
+                ? CPP_STORES
+                : JAVA_STORES;
   const [activities, drafts] = stores.map((name) => tx.objectStore(name));
   const activityRows = activities.getAll();
   const activityKeys = activities.getAllKeys();
@@ -224,7 +256,15 @@ export function readJavaUpgradeRows(
         activities: activityRows.result as JavaCourseActivity[],
         drafts: draftRows.result as JavaDraft[],
       };
-      assertTextCourseState({ snapshot, rows }, language);
+      if (language === 'kotlin')
+        assertKotlinCourseState({ snapshot, rows: rows as unknown as KotlinCourseState['rows'] });
+      else if (language === 'go')
+        assertGoCourseState({ snapshot, rows: rows as unknown as GoCourseState['rows'] });
+      else if (language === 'csharp')
+        assertCsharpCourseState({ snapshot, rows: rows as unknown as CsharpCourseState['rows'] });
+      else if (language === 'mysql')
+        assertMysqlCourseState({ snapshot, rows: rows as unknown as MysqlCourseState['rows'] });
+      else assertTextCourseState({ snapshot, rows }, language);
       const generation = snapshot.meta.generation;
       requireRule(
         rows.activities.length === activityKeys.result.length &&
@@ -236,7 +276,7 @@ export function readJavaUpgradeRows(
       rows.drafts.forEach((row, index) =>
         requireRule(factory.cmp(draftKeys.result[index], [generation, row.documentId]) === 0),
       );
-      ready();
+      ready(rows.drafts);
     } catch (error) {
       fail(error);
     }

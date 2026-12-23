@@ -55,6 +55,10 @@ const VisualizePage = lazy(() =>
 const C6ProgramPage = lazy(() =>
   import('./c6-learning/Workbench').then((module) => ({ default: module.C6ProgramPage })),
 );
+const BasicsPage = lazy(() => import('./c6-learning/basics/BasicsPage'));
+const ProjectsPage = lazy(() => import('./c6-learning/projects/ProjectsPage'));
+const FirstSum = lazy(() => import('./c6-learning/FirstSum'));
+const ConditionsPage = lazy(() => import('./c6-learning/conditions/ConditionsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const CustomCodePage = lazy(() => import('./custom-code/CustomCodePage'));
 const AdvancedCoursePage = lazy(() => import('./advanced-course/AdvancedCoursePage'));
@@ -74,9 +78,14 @@ const CompilationPage = lazy(() => import('./compilation/CompilationPage'));
 const BugPage = lazy(() => import('./bugs/BugPanel'));
 const MemoryBugPage = lazy(() => import('./memory-bugs/MemoryBugPage'));
 const IndependentPracticePage = lazy(() => import('./c6-learning/IndependentPracticePage'));
+const PythonShortCourse = lazy(() => import('./python3/ShortCourse'));
 const PythonCoursePage = lazy(() => import('./python3/CoursePage'));
 const PythonWorkbench = lazy(() => import('./python3/Workbench'));
 const PythonReviewPage = lazy(() => import('./python3/ReviewPage'));
+const RustShortCourse = lazy(() => import('./rust2018-course/ShortCourse'));
+const MysqlShortCourse = lazy(() => import('./mysql-course/ShortCourse'));
+const CppShortCourse = lazy(() => import('./cpp-course/ShortCourse'));
+const JavaShortCourse = lazy(() => import('./java/ShortCourse'));
 const JavaCoursePage = lazy(() => import('./java/CoursePage'));
 const JavaWorkbench = lazy(() => import('./java/Workbench'));
 const JavaReviewPage = lazy(() => import('./java/ReviewPage'));
@@ -86,6 +95,15 @@ const RustReviewPage = lazy(() => import('./rust2018-course/ReviewPage'));
 const MysqlCoursePage = lazy(() => import('./mysql-course/CoursePage'));
 const MysqlWorkbench = lazy(() => import('./mysql-course/Workbench'));
 const MysqlReviewPage = lazy(() => import('./mysql-course/ReviewPage'));
+const CsharpCoursePage = lazy(() => import('./csharp-course/CoursePage'));
+const CsharpWorkbench = lazy(() => import('./csharp-course/Workbench'));
+const GoCoursePage = lazy(() => import('./go-course/CoursePage'));
+const GoWorkbench = lazy(() => import('./go-course/Workbench'));
+const KotlinCoursePage = lazy(() => import('./kotlin-course/CoursePage'));
+const KotlinWorkbench = lazy(() => import('./kotlin-course/Workbench'));
+const CsharpReviewPage = lazy(() => import('./csharp-course/ReviewPage'));
+const GoReviewPage = lazy(() => import('./go-course/ReviewPage'));
+const KotlinReviewPage = lazy(() => import('./kotlin-course/ReviewPage'));
 const CppCoursePage = lazy(() => import('./cpp-course/CoursePage'));
 const CppWorkbench = lazy(() => import('./cpp-course/Workbench'));
 const CppReviewPage = lazy(() => import('./cpp-course/ReviewPage'));
@@ -137,9 +155,13 @@ function AppRoutes() {
   const workbenchLoading =
     pathname === '/custom-code' ||
     /^\/(?:practice|c6\/program)\//.test(pathname) ||
-    /^\/(?:python|java|cpp|rust|mysql)\/(?:workbench|example|practice)(?:\/|$)/.test(pathname);
+    /^\/(?:python|java|cpp|rust|mysql|csharp|go|kotlin)\/(?:workbench|example|practice)(?:\/|$)/.test(
+      pathname,
+    );
   const courseLoading =
-    /^\/(?:courses|lessons|practice|notebook|python|java|cpp|rust|mysql)(?:\/|$)/.test(pathname);
+    /^\/(?:courses|lessons|practice|notebook|python|java|cpp|rust|mysql|csharp|go|kotlin)(?:\/|$)/.test(
+      pathname,
+    );
   const loadingVariant = workbenchLoading ? 'workbench' : courseLoading ? 'course' : 'page';
   if (state.c6 && !state.snapshot && state.status === 'loading')
     return (
@@ -152,9 +174,16 @@ function AppRoutes() {
       <PageBoundary key={`${location.pathname}:${state.sessionEpoch}`}>
         <PageLoadingBoundary variant={loadingVariant}>
           <Routes>
+            <Route path="/c6/basics/:unit/:stage?" element={preparedPage('c6', <BasicsPage />)} />
+            <Route path="/c6/projects/:stage" element={preparedPage('c6', <ProjectsPage />)} />
+            <Route path="/c6/start" element={preparedPage('c6', <FirstSum />)} />
             <Route path="/" element={<HomePage />} />
             <Route path="/courses" element={<CoursePage />} />
             <Route path="/courses/:chapterId" element={<CoursePage />} />
+            <Route
+              path="/python/steps/:slug"
+              element={preparedPage('python', <PythonShortCourse />)}
+            />
             <Route path="/python" element={<PythonCoursePage />} />
             <Route path="/python/article/:order/:section?" element={<PythonCoursePage />} />
             <Route path="/python/workbench" element={preparedPage('python', <PythonWorkbench />)} />
@@ -167,6 +196,7 @@ function AppRoutes() {
               element={preparedPage('python', <PythonWorkbench />)}
             />
             <Route path="/python/review" element={<PythonReviewPage />} />
+            <Route path="/java/steps/:slug" element={preparedPage('java', <JavaShortCourse />)} />
             <Route path="/java" element={<JavaCoursePage />} />
             <Route path="/java/article/:order/:section?" element={<JavaCoursePage />} />
             <Route path="/java/workbench" element={preparedPage('java', <JavaWorkbench />)} />
@@ -179,6 +209,7 @@ function AppRoutes() {
               element={preparedPage('java', <JavaWorkbench />)}
             />
             <Route path="/java/review" element={<JavaReviewPage />} />
+            <Route path="/rust/steps/:slug" element={preparedPage('rust', <RustShortCourse />)} />
             <Route path="/rust" element={<RustCoursePage />} />
             <Route path="/rust/lesson/:lessonId" element={<RustCoursePage />} />
             <Route path="/rust/workbench" element={preparedPage('rust', <RustWorkbench />)} />
@@ -191,6 +222,10 @@ function AppRoutes() {
               element={preparedPage('rust', <RustWorkbench />)}
             />
             <Route path="/rust/review" element={<RustReviewPage />} />
+            <Route
+              path="/mysql/steps/:slug"
+              element={preparedPage('mysql', <MysqlShortCourse />)}
+            />
             <Route path="/mysql" element={<MysqlCoursePage />} />
             <Route path="/mysql/lesson/:lessonId" element={<MysqlCoursePage />} />
             <Route path="/mysql/workbench" element={preparedPage('mysql', <MysqlWorkbench />)} />
@@ -203,6 +238,37 @@ function AppRoutes() {
               element={preparedPage('mysql', <MysqlWorkbench />)}
             />
             <Route path="/mysql/review" element={<MysqlReviewPage />} />
+            <Route path="/csharp" element={<CsharpCoursePage />} />
+            <Route path="/csharp/lesson/:lessonId" element={<CsharpCoursePage />} />
+            <Route path="/csharp/workbench" element={preparedPage('csharp', <CsharpWorkbench />)} />
+            <Route
+              path="/csharp/example/:lessonId"
+              element={preparedPage('csharp', <CsharpWorkbench />)}
+            />
+            <Route
+              path="/csharp/practice/:profileId"
+              element={preparedPage('csharp', <CsharpWorkbench />)}
+            />
+            <Route path="/csharp/review" element={<CsharpReviewPage />} />
+            <Route path="/go" element={<GoCoursePage />} />
+            <Route path="/go/lesson/:lessonId" element={<GoCoursePage />} />
+            <Route path="/go/workbench" element={preparedPage('go', <GoWorkbench />)} />
+            <Route path="/go/example/:lessonId" element={preparedPage('go', <GoWorkbench />)} />
+            <Route path="/go/practice/:profileId" element={preparedPage('go', <GoWorkbench />)} />
+            <Route path="/go/review" element={<GoReviewPage />} />
+            <Route path="/kotlin" element={<KotlinCoursePage />} />
+            <Route path="/kotlin/lesson/:lessonId" element={<KotlinCoursePage />} />
+            <Route path="/kotlin/workbench" element={preparedPage('kotlin', <KotlinWorkbench />)} />
+            <Route
+              path="/kotlin/example/:lessonId"
+              element={preparedPage('kotlin', <KotlinWorkbench />)}
+            />
+            <Route
+              path="/kotlin/practice/:profileId"
+              element={preparedPage('kotlin', <KotlinWorkbench />)}
+            />
+            <Route path="/kotlin/review" element={<KotlinReviewPage />} />
+            <Route path="/cpp/steps/:slug" element={preparedPage('cpp', <CppShortCourse />)} />
             <Route path="/cpp" element={<CppCoursePage />} />
             <Route path="/cpp/lesson/:lessonId" element={<CppCoursePage />} />
             <Route path="/cpp/workbench" element={preparedPage('cpp', <CppWorkbench />)} />
@@ -239,6 +305,10 @@ function AppRoutes() {
             <Route path="/practice" element={<PracticeCatalog />} />
             <Route path="/practice/:exerciseId/review" element={<PracticeRoute review />} />
             <Route path="/c6/program/:programId" element={preparedPage('c6', <C6ProgramPage />)} />
+            <Route
+              path="/c6/conditions/:activity?"
+              element={preparedPage('c6', <ConditionsPage />)}
+            />
             <Route path="/cases" element={<CasesPage />} />
             <Route path="/compare" element={preparedPage('c', <ComparisonPage />)} />
             <Route

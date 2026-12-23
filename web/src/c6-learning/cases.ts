@@ -2,7 +2,7 @@ import raw from '../../../content/c/primer6-learning/cases-1.0.0.json?raw';
 import type { CaseExecutionCatalog } from '../content/case-learning';
 import type { C6LearningIndex } from './index';
 import { isLoadedC6LearningIndex } from './index';
-import { c6SourceHash } from '../engine/c6-protocol';
+import { c6SourceHash } from '../engine/c6-json';
 
 interface CaseRelease {
   caseViewVersion: '1.1.0';

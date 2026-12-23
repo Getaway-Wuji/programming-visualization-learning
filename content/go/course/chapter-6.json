@@ -1,0 +1,920 @@
+[
+  {
+    "key": "6",
+    "id": "go-ms-6",
+    "sourceId": "ms-cn-2013/6",
+    "parent": null,
+    "title": "面向对象编程",
+    "mode": "讲解",
+    "order": 91,
+    "prerequisite": {
+      "lesson": null,
+      "topic": "能跟踪函数参数和返回值"
+    },
+    "goal": "按数据、方法集与接口组合组织行为",
+    "explanation": "先观察数据必须满足什么条件，再把维护这些条件的动作放到类型的方法中。使用者只依赖所需的接口，就能让不同的数据表示承担相同工作。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "圆与长方形都能报告面积，只有圆有半径。面积清单需要知道哪些信息？",
+      "result": "清单只需取得每个形状的面积。长方形可由宽和高计算，无需为它虚构半径。"
+    },
+    "misconception": "把某一种形状的字段列为全部形状的必需条件，会排除本来能工作的类型。",
+    "activity": {
+      "kind": "observe",
+      "task": "圆与长方形都能报告面积，只有圆有半径。面积清单需要知道哪些信息？",
+      "answer": "清单只需取得每个形状的面积。长方形可由宽和高计算，无需为它虚构半径。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "从报表列名往回推。",
+      "把共同动作和各自的计算材料分开。",
+      "清单只需取得每个形状的面积。长方形可由宽和高计算，无需为它虚构半径。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.1",
+    "id": "go-ms-6-1",
+    "sourceId": "ms-cn-2013/6.1",
+    "parent": "go-ms-6",
+    "title": "几个关键概念",
+    "mode": "阅读自检",
+    "order": 92,
+    "prerequisite": {
+      "lesson": "go-ms-6",
+      "topic": "面向对象编程"
+    },
+    "goal": "对照方法签名判断哪些对象可以交给同一个调用者",
+    "explanation": "普通接口列出所需的方法。一个具体类型的方法集只要包含这些方法且签名一致，就可以满足接口，不必专门声明一条实现关系。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "钟表接口要求 Now 返回整数。甲表有这个方法，乙表也叫 Now 却返回文本。",
+      "result": "甲表满足要求，乙表不满足。名字相同仍需要比较返回类型。"
+    },
+    "misconception": "给类型加一个相似名字，或把它嵌入别的结构，都不能替代所缺的方法。",
+    "activity": {
+      "kind": "explain",
+      "task": "Go 需要显式声明实现某个基本接口吗",
+      "answer": "方法集满足即可，区别类继承",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-1.read"
+    },
+    "hints": [
+      "把接口要求写成一张清单。",
+      "逐项对齐方法名、参数和结果。",
+      "甲表满足要求，乙表不满足。名字相同仍需要比较返回类型。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.2",
+    "id": "go-ms-6-2",
+    "sourceId": "ms-cn-2013/6.2",
+    "parent": "go-ms-6",
+    "title": "自定义类型",
+    "mode": "讲解",
+    "order": 93,
+    "prerequisite": {
+      "lesson": "go-ms-6-1",
+      "topic": "几个关键概念"
+    },
+    "goal": "比较新定义类型和底层类型的可赋值性与方法集",
+    "explanation": "以 int 为底层定义秒数和米数，可以让编译器区分单位。定义新类型后可为它添加方法。别名则仍指原来的类型，不会获得新的类型身份。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "秒数和米数都保存 12。把秒数直接交给只接收米数的函数会怎样？",
+      "result": "两个独立定义的类型不能直接互换。显式转换即使能保留 12，也不能代替速度和时间的换算。"
+    },
+    "misconception": "底层表示一致并不能说明数据的意义相同。",
+    "activity": {
+      "kind": "observe",
+      "task": "秒数和米数都保存 12。把秒数直接交给只接收米数的函数会怎样？",
+      "answer": "两个独立定义的类型不能直接互换。显式转换即使能保留 12，也不能代替速度和时间的换算。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "把类型名写在每个 12 的旁边。",
+      "核对函数参数需要的是哪一种单位。",
+      "两个独立定义的类型不能直接互换。显式转换即使能保留 12，也不能代替速度和时间的换算。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.2.1",
+    "id": "go-ms-6-2-1",
+    "sourceId": "ms-cn-2013/6.2.1",
+    "parent": "go-ms-6-2",
+    "title": "添加方法",
+    "mode": "讲解",
+    "order": 94,
+    "prerequisite": {
+      "lesson": "go-ms-6-2",
+      "topic": "自定义类型"
+    },
+    "goal": "用值与指针接收者区分副本和共享更新",
+    "explanation": "接收者规定方法操作的对象。值接收者拿到一份值，指针接收者能沿地址更新原对象。可寻址变量调用指针方法时，书写上有时省去了显式取地址。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "计数器初值 3，分别让值方法和指针方法在内部加一。",
+      "result": "值方法内部可读到 4，外面仍为 3。随后调用指针方法，外面才读到 4。"
+    },
+    "misconception": "表面都是点号调用，不能据此判断修改会留下来。",
+    "activity": {
+      "kind": "observe",
+      "task": "计数器初值 3，分别让值方法和指针方法在内部加一。",
+      "answer": "值方法内部可读到 4，外面仍为 3。随后调用指针方法，外面才读到 4。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "找到方法声明中接收者的类型。",
+      "画出加一操作落在哪一个对象上。",
+      "值方法内部可读到 4，外面仍为 3。随后调用指针方法，外面才读到 4。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.2.1.1",
+    "id": "go-ms-6-2-1-1",
+    "sourceId": "ms-cn-2013/6.2.1.1",
+    "parent": "go-ms-6-2-1",
+    "title": "重写方法",
+    "mode": "阅读自检",
+    "order": 95,
+    "prerequisite": {
+      "lesson": "go-ms-6-2-1",
+      "topic": "添加方法"
+    },
+    "goal": "找出嵌入结构里同名调用的实际接收者",
+    "explanation": "外层结构嵌入内层值后，内层方法可以被提升。外层定义同名方法时，选择器优先找到较浅的一层。内层方法内部的接收者仍然是内层对象。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "内层 Name 返回“内”，内层 Label 调用自己的 Name。外层另写 Name 返回“外”。",
+      "result": "从外层直接调用 Name 得“外”，调用提升的 Label 仍得到“内”。"
+    },
+    "misconception": "把外层同名方法理解成会劫持内层所有调用，就会预测两次都是“外”。",
+    "activity": {
+      "kind": "explain",
+      "task": "外层同名方法一定改变内层方法的调用目标吗",
+      "answer": "提升方法受遮蔽，内层接收者仍按自身类型调用",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-2-1-1.read"
+    },
+    "hints": [
+      "先确定 Label 的接收者。",
+      "从这个接收者重新查找 Name。",
+      "从外层直接调用 Name 得“外”，调用提升的 Label 仍得到“内”。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.2.1.2",
+    "id": "go-ms-6-2-1-2",
+    "sourceId": "ms-cn-2013/6.2.1.2",
+    "parent": "go-ms-6-2-1",
+    "title": "方法表达式",
+    "mode": "阅读自检",
+    "order": 96,
+    "prerequisite": {
+      "lesson": "go-ms-6-2-1",
+      "topic": "添加方法"
+    },
+    "goal": "写出方法值和方法表达式所需的参数",
+    "explanation": "方法值已经和一个接收者结合，可像普通函数一样等待其余参数。方法表达式从类型取得函数，调用时还要明确提供接收者。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "点 p 的 Move 需要横、纵两个增量。比较 p.Move 和 Point.Move 的调用参数。",
+      "result": "前者还需两个增量，后者要先接收一个 Point，再接两个增量，共三个参数。"
+    },
+    "misconception": "只数方法声明括号内的参数会漏掉方法表达式的第一个实参。",
+    "activity": {
+      "kind": "explain",
+      "task": "方法表达式比绑定后的方法值多哪个参数",
+      "answer": "显式接收者，不是隐含绑定",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-2-1-2.read"
+    },
+    "hints": [
+      "在纸上写出谁已经持有 p。",
+      "把未绑定的 p 放到参数列表最前面。",
+      "前者还需两个增量，后者要先接收一个 Point，再接两个增量，共三个参数。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.2.2",
+    "id": "go-ms-6-2-2",
+    "sourceId": "ms-cn-2013/6.2.2",
+    "parent": "go-ms-6-2",
+    "title": "验证类型",
+    "mode": "阅读自检",
+    "order": 97,
+    "prerequisite": {
+      "lesson": "go-ms-6-2",
+      "topic": "自定义类型"
+    },
+    "goal": "追查会绕过字段约束的修改入口",
+    "explanation": "验证类型需要照顾构造、后续修改和零值。对外只开放能维持约束的操作，才能避免调用方绕过检查。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "字号限定在 8 至 72。构造时传入 12，随后外部直接把公开字段写成 −1。",
+      "result": "第一次检查通过，第二次写入仍能使对象无效。隐藏字段后，可由更新方法拒绝 −1 并保留 12。"
+    },
+    "misconception": "只在构造函数里检查，挡不住其他写入口。",
+    "activity": {
+      "kind": "explain",
+      "task": "只验证构造参数能保证可导出字段永远有效吗",
+      "answer": "外部能直接改值，需隐藏字段并约束修改",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-2-2.read"
+    },
+    "hints": [
+      "列出可能设置字号的全部位置。",
+      "为非法更新写一条保持旧值的测试。",
+      "第一次检查通过，第二次写入仍能使对象无效。隐藏字段后，可由更新方法拒绝 −1 并保留 12。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.3",
+    "id": "go-ms-6-3",
+    "sourceId": "ms-cn-2013/6.3",
+    "parent": "go-ms-6",
+    "title": "接口",
+    "mode": "讲解",
+    "order": 98,
+    "prerequisite": {
+      "lesson": "go-ms-6-2-1",
+      "topic": "添加方法"
+    },
+    "goal": "用调用方需求解释接口满足与动态值",
+    "explanation": "调用者可把多种数据源都看成 Reader，按一次能读到的字节数量处理。接口的静态类型限制能调用哪些方法，动态值决定调用哪份实现。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "读取缓冲区容量为 8，一次只返回 3 个有效字节。",
+      "result": "本轮只把前三个字节接到结果中。其余五格可能是上轮的内容。"
+    },
+    "misconception": "直接消费整个缓冲区会混入旧字节，返回的错误也需检查。",
+    "activity": {
+      "kind": "observe",
+      "task": "读取缓冲区容量为 8，一次只返回 3 个有效字节。",
+      "answer": "本轮只把前三个字节接到结果中。其余五格可能是上轮的内容。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "标记 Reader 承诺的方法。",
+      "给每次返回的数量画一条有效边界。",
+      "本轮只把前三个字节接到结果中。其余五格可能是上轮的内容。"
+    ],
+    "originItems": [
+      {
+        "id": "6.3-E1",
+        "label": "Reader 转字节",
+        "pdf": 231,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.3.u1",
+    "id": "go-ms-6-3-u1",
+    "sourceId": "ms-cn-2013/6.3.u1",
+    "parent": "go-ms-6-3",
+    "title": "接口嵌入",
+    "mode": "阅读自检",
+    "order": 99,
+    "prerequisite": {
+      "lesson": "go-ms-6-3",
+      "topic": "接口"
+    },
+    "goal": "根据合并后的方法清单选择实现",
+    "explanation": "把读接口和关接口嵌入一个普通接口，得到的要求同时包含两套方法。适用于读完必须释放资源的调用方。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲只会 Read，乙同时会 Read 和 Close，双方签名都正确。",
+      "result": "只有乙能交给需要两项能力的函数。若函数只负责读，甲也能满足更小的接口。"
+    },
+    "misconception": "把嵌入理解成任选一项，可能让清理动作没有实现。",
+    "activity": {
+      "kind": "explain",
+      "task": "嵌入两个互异方法的接口意味着任选其一吗",
+      "answer": "普通接口要求同时具备两个方法",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-3-u1.read"
+    },
+    "hints": [
+      "把两套方法合成一张清单。",
+      "分别划掉甲、乙能提供的动作，检查剩余项。",
+      "只有乙能交给需要两项能力的函数。若函数只负责读，甲也能满足更小的接口。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.4",
+    "id": "go-ms-6-4",
+    "sourceId": "ms-cn-2013/6.4",
+    "parent": "go-ms-6",
+    "title": "结构体",
+    "mode": "讲解",
+    "order": 100,
+    "prerequisite": {
+      "lesson": "go-ms-4-1",
+      "topic": "值、指针和引用类型"
+    },
+    "goal": "区分字段初始化、按值复制和字段中的共享引用",
+    "explanation": "结构体把有名称的字段组合成一个值。按值复制时，每个字段都会复制，整数得到独立数值，切片字段得到另一份窗口描述。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲的编号为 1，成绩窗首项为 8。复制给乙后，把乙编号改成 2，成绩窗首项改成 9。",
+      "result": "甲的编号仍为 1，成绩窗首项会读到 9，因为两个描述符仍指向同一底层格。"
+    },
+    "misconception": "整份结构体赋值不保证递归复制所有可达数据。",
+    "activity": {
+      "kind": "observe",
+      "task": "甲的编号为 1，成绩窗首项为 8。复制给乙后，把乙编号改成 2，成绩窗首项改成 9。",
+      "answer": "甲的编号仍为 1，成绩窗首项会读到 9，因为两个描述符仍指向同一底层格。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "把编号和成绩窗分行列出。",
+      "检查哪一行的值还指向外面的数据。",
+      "甲的编号仍为 1，成绩窗首项会读到 9，因为两个描述符仍指向同一底层格。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.4.u1",
+    "id": "go-ms-6-4-u1",
+    "sourceId": "ms-cn-2013/6.4.u1",
+    "parent": "go-ms-6-4",
+    "title": "结构体的聚合与嵌入",
+    "mode": "讲解",
+    "order": 101,
+    "prerequisite": {
+      "lesson": "go-ms-6-4",
+      "topic": "结构体"
+    },
+    "goal": "比较具名字段路径和匿名嵌入带来的提升与歧义",
+    "explanation": "具名字段要求沿字段路径访问内部成员。嵌入字段保留自身名字，还能把无歧义的成员提升给外层使用。提升只改变选择器能怎么写。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "信封中嵌入地址，地址只有一个 City 字段。分别用信封提升出的 City 和地址字段下的 City 修改城市。",
+      "result": "两个路径指向同一个 City。短路径改成杭州，完整路径也读到杭州。"
+    },
+    "misconception": "把提升字段当作复制了一份新字段，会多算一次存储。",
+    "activity": {
+      "kind": "observe",
+      "task": "信封中嵌入地址，地址只有一个 City 字段。分别用信封提升出的 City 和地址字段下的 City 修改城市。",
+      "answer": "两个路径指向同一个 City。短路径改成杭州，完整路径也读到杭州。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先沿完整路径找到真正的字段。",
+      "再看短路径是否还有其他候选。",
+      "两个路径指向同一个 City。短路径改成杭州，完整路径也读到杭州。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.4.u1.u1",
+    "id": "go-ms-6-4-u1-u1",
+    "sourceId": "ms-cn-2013/6.4.u1.u1",
+    "parent": "go-ms-6-4-u1",
+    "title": "嵌入值",
+    "mode": "阅读自检",
+    "order": 102,
+    "prerequisite": {
+      "lesson": "go-ms-6-4-u1",
+      "topic": "结构体的聚合与嵌入"
+    },
+    "goal": "找出复制之后可独立修改的字段",
+    "explanation": "嵌入一个普通值相当于把该值作为字段保存。复制外层时，嵌入值的普通数值字段也被逐项复制。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲嵌入坐标 (2,5)，乙复制甲，随后乙把横坐标加 3。",
+      "result": "甲仍为 (2,5)，乙变成 (5,5)。若嵌入指向同一坐标的指针，两边就会看到同一次修改。"
+    },
+    "misconception": "省略字段路径不等于共享对象。",
+    "activity": {
+      "kind": "explain",
+      "task": "把含 int 的结构体按值复制，改内嵌 int 会联动吗",
+      "answer": "普通值字段已复制，须和指针字段区分",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-4-u1-u1.read"
+    },
+    "hints": [
+      "在每张坐标卡上写下副本的归属。",
+      "比较值字段与指针字段的连线数量。",
+      "甲仍为 (2,5)，乙变成 (5,5)。若嵌入指向同一坐标的指针，两边就会看到同一次修改。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.4.u1.u2",
+    "id": "go-ms-6-4-u1-u2",
+    "sourceId": "ms-cn-2013/6.4.u1.u2",
+    "parent": "go-ms-6-4-u1",
+    "title": "嵌入带方法的匿名值",
+    "mode": "阅读自检",
+    "order": 103,
+    "prerequisite": {
+      "lesson": "go-ms-6-4-u1",
+      "topic": "结构体的聚合与嵌入"
+    },
+    "goal": "为有歧义的调用标出明确的字段路径",
+    "explanation": "若两个同深度的嵌入项都提供同名方法，外层无法仅凭短名字确定接收者。显式写出中间字段就能选定目标。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "设备同时嵌入时钟和计数器，两者都能 Reset。现在只希望计数归零。",
+      "result": "沿 Counter.Reset 调用，只重置计数器。直接使用外层 Reset 有歧义。"
+    },
+    "misconception": "声明顺序不能替你选择第一个方法。",
+    "activity": {
+      "kind": "explain",
+      "task": "两个同深度嵌入项都有同名方法如何访问",
+      "answer": "选择器有歧义，显式指定字段",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-4-u1-u2.read"
+    },
+    "hints": [
+      "写出两个 Reset 的完整路径。",
+      "按希望改变的那份状态挑选路径。",
+      "沿 Counter.Reset 调用，只重置计数器。直接使用外层 Reset 有歧义。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.4.u1.u3",
+    "id": "go-ms-6-4-u1-u3",
+    "sourceId": "ms-cn-2013/6.4.u1.u3",
+    "parent": "go-ms-6-4-u1",
+    "title": "嵌入接口",
+    "mode": "阅读自检",
+    "order": 104,
+    "prerequisite": {
+      "lesson": "go-ms-6-4-u1",
+      "topic": "结构体的聚合与嵌入"
+    },
+    "goal": "在方法转交前检查接口是否持有实现",
+    "explanation": "把接口嵌入结构体可以转交一组行为，外层还可自行提供部分方法。转交成立的前提是接口字段已经持有可工作的具体实现。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "记录器嵌入 Writer。比较一个零值记录器和一个已装入内存缓冲的记录器。",
+      "result": "前者直接调用提升的 Write 会失败。后者可把字节交给缓冲区。"
+    },
+    "misconception": "方法名能通过静态检查，不保证运行时已经配置目标。",
+    "activity": {
+      "kind": "explain",
+      "task": "嵌入接口得到零值后可以直接调用提升的方法吗",
+      "answer": "接口未指向具体实现，调用会失败",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-4-u1-u3.read"
+    },
+    "hints": [
+      "在示意图上给接口字段留一个位置。",
+      "沿 Write 的调用箭头寻找最终接收者。",
+      "前者直接调用提升的 Write 会失败。后者可把字节交给缓冲区。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.5",
+    "id": "go-ms-6-5",
+    "sourceId": "ms-cn-2013/6.5",
+    "parent": "go-ms-6",
+    "title": "例子",
+    "mode": "讲解",
+    "order": 105,
+    "prerequisite": {
+      "lesson": "go-ms-6-4",
+      "topic": "结构体"
+    },
+    "goal": "比较模糊真值、形状和有序集合的表示不变量",
+    "explanation": "设计类型时先给出始终要成立的条件。模糊真值要落在规定区间，形状要能完成需要的绘制操作，有序映射则依赖一致的键次序。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "向三种类型分别送入 1.4 的真值、负半径和互相矛盾的排序关系。",
+      "result": "三者都需处理非法输入，但检查地点依次在数值边界、形状构造和比较规则。"
+    },
+    "misconception": "只查看输出是否好看发现不了查找不到旧键的问题。",
+    "activity": {
+      "kind": "observe",
+      "task": "向三种类型分别送入 1.4 的真值、负半径和互相矛盾的排序关系。",
+      "answer": "三者都需处理非法输入，但检查地点依次在数值边界、形状构造和比较规则。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "给每种类型各写一个合法样本。",
+      "只改其中一个条件，观察最早能发现错误的地方。",
+      "三者都需处理非法输入，但检查地点依次在数值边界、形状构造和比较规则。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.5.1",
+    "id": "go-ms-6-5-1",
+    "sourceId": "ms-cn-2013/6.5.1",
+    "parent": "go-ms-6-5",
+    "title": "FuzzyBool——一个单值自定义类型",
+    "mode": "阅读自检",
+    "order": 106,
+    "prerequisite": {
+      "lesson": "go-ms-6-5",
+      "topic": "例子"
+    },
+    "goal": "比较原地修改与返回新对象的可观察结果",
+    "explanation": "模糊布尔值可用 0 到 1 的数表示程度。若规定取反为一减原值，就要保证输入和输出都在区间内。操作还需明确是修改自身还是返回新值。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "取 0.8 的反值，再对结果取反。比较保留原对象和原地更新两种设计。",
+      "result": "先得到约 0.2，再回到约 0.8。第一次之后，返回新值的版本仍可从旧对象读到 0.8。"
+    },
+    "misconception": "若输入 1.4，反值会变成负数，应先按约定拒绝或限制输入。",
+    "activity": {
+      "kind": "explain",
+      "task": "模糊真值 0.8 取一减自身得到多少",
+      "answer": "约 0.2，先说明允许区间",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-5-1.read"
+    },
+    "hints": [
+      "先在 0 至 1 数轴上标出 0.8。",
+      "求它离右端还有多少，再核对旧对象是否改变。",
+      "先得到约 0.2，再回到约 0.8。第一次之后，返回新值的版本仍可从旧对象读到 0.8。"
+    ],
+    "originItems": [
+      {
+        "id": "6.5.1-E1",
+        "label": "fuzzy · 模糊布尔值",
+        "pdf": 242,
+        "kind": "bookReference",
+        "execution": "reading"
+      },
+      {
+        "id": "6.5.1-R1",
+        "label": "fuzzy_value",
+        "pdf": 247,
+        "kind": "bookReference",
+        "execution": "reading"
+      },
+      {
+        "id": "6.5.1-R2",
+        "label": "fuzzy_mutable",
+        "pdf": 247,
+        "kind": "bookReference",
+        "execution": "reading"
+      },
+      {
+        "id": "6.5.1-R3",
+        "label": "fuzzy_immutable",
+        "pdf": 247,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.5.2",
+    "id": "go-ms-6-5-2",
+    "sourceId": "ms-cn-2013/6.5.2",
+    "parent": "go-ms-6-5",
+    "title": "Shapes——一系列自定义类型",
+    "mode": "讲解",
+    "order": 107,
+    "prerequisite": {
+      "lesson": "go-ms-6-5",
+      "topic": "例子"
+    },
+    "goal": "从画图调用倒推最小方法集和平级组合",
+    "explanation": "从绘图任务倒推接口。显示轮廓只需绘制能力，涂色还需填充。可以让复杂接口嵌入基础接口，也可以让调用者分别挑选独立能力。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "画布只需轮廓，清单里有线段和圆，圆另支持填充。",
+      "result": "两者都能参加轮廓绘制。若强制所有对象会填充，线段就被无故排除。"
+    },
+    "misconception": "把图形的所有能力塞进一个入口，会增加实现新形状的负担。",
+    "activity": {
+      "kind": "observe",
+      "task": "画布只需轮廓，清单里有线段和圆，圆另支持填充。",
+      "answer": "两者都能参加轮廓绘制。若强制所有对象会填充，线段就被无故排除。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "写出画布真正调用的动作。",
+      "将额外操作移到需要它们的调用方。",
+      "两者都能参加轮廓绘制。若强制所有对象会填充，线段就被无故排除。"
+    ],
+    "originItems": [
+      {
+        "id": "6.5.2-E1",
+        "label": "shaper1 · 层次接口",
+        "pdf": 247,
+        "kind": "bookReference",
+        "execution": "reading"
+      },
+      {
+        "id": "6.5.2-E2",
+        "label": "shaper2 · 组合接口",
+        "pdf": 247,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.5.2.1",
+    "id": "go-ms-6-5-2-1",
+    "sourceId": "ms-cn-2013/6.5.2.1",
+    "parent": "go-ms-6-5-2",
+    "title": "包级便捷函数",
+    "mode": "阅读自检",
+    "order": 108,
+    "prerequisite": {
+      "lesson": "go-ms-6-5-2",
+      "topic": "Shapes——一系列自定义类型"
+    },
+    "goal": "区分创建画布的输入与形状自身的数据",
+    "explanation": "创建一张空图时还没有现成的形状实例。包级函数可显式接收宽度、高度和背景，准备统一的画布后交给不同形状使用。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "两幅图分别指定宽高 4×3 和 3×3，背景相同。",
+      "result": "第一幅有 12 个像素位置，第二幅有 9 个。创建过程只依赖给出的参数。"
+    },
+    "misconception": "为了调用工具而先造一个无效的圆，会引入多余状态。",
+    "activity": {
+      "kind": "explain",
+      "task": "不依赖实例的造图工具是否一定要有接收者",
+      "answer": "包级函数可以显式接收输入并返回图像",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-5-2-1.read"
+    },
+    "hints": [
+      "找出画布尺寸来自哪里。",
+      "问一遍创建过程是否需要读某个圆的半径。",
+      "第一幅有 12 个像素位置，第二幅有 9 个。创建过程只依赖给出的参数。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.5.2.2",
+    "id": "go-ms-6-5-2-2",
+    "sourceId": "ms-cn-2013/6.5.2.2",
+    "parent": "go-ms-6-5-2",
+    "title": "嵌套接口的层次结构",
+    "mode": "阅读自检",
+    "order": 109,
+    "prerequisite": {
+      "lesson": "go-ms-6-5-2",
+      "topic": "Shapes——一系列自定义类型"
+    },
+    "goal": "判断复杂接口和基础接口之间的使用方向",
+    "explanation": "较复杂的接口可以嵌入绘制接口，再增加填充方法。能满足复杂接口的对象也能交给只需绘制的调用者，反向传递则要另查能力。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲支持 Draw，乙支持 Draw 和 Fill。需要一份既描边又填色的形状清单。",
+      "result": "清单能直接接收乙，却不能接收甲。单独的描边清单可同时接收两者。"
+    },
+    "misconception": "从小接口变量出发，不能假定它的动态值有所有额外方法。",
+    "activity": {
+      "kind": "explain",
+      "task": "复杂形状接口额外要求填充，只有绘制的类型能满足吗",
+      "answer": "缺少一个方法即不满足",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-5-2-2.read"
+    },
+    "hints": [
+      "画出两组方法的包含关系。",
+      "将调用者的要求从具体类型的方法集中逐个扣掉。",
+      "清单能直接接收乙，却不能接收甲。单独的描边清单可同时接收两者。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.5.2.3",
+    "id": "go-ms-6-5-2-3",
+    "sourceId": "ms-cn-2013/6.5.2.3",
+    "parent": "go-ms-6-5-2",
+    "title": "自由组合的相互独立接口",
+    "mode": "阅读自检",
+    "order": 110,
+    "prerequisite": {
+      "lesson": "go-ms-6-5-2",
+      "topic": "Shapes——一系列自定义类型"
+    },
+    "goal": "按调用方实际使用的方法缩小接口",
+    "explanation": "绘制、缩放和填充可以各自定义接口。调用者选择需要的组合，一个形状实现哪些方法，就能出现在相应的流程里。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "缩略图函数仅执行 Draw，编辑工具还需 Scale。图标甲只能绘制。",
+      "result": "甲能进入缩略图流程，不能直接交给需要缩放的编辑工具。"
+    },
+    "misconception": "只为未来可能发生的缩放就要求当前入口提供 Scale，会挡住已有图标。",
+    "activity": {
+      "kind": "explain",
+      "task": "只需要绘制的调用方应依赖哪些能力",
+      "answer": "只要求绘制方法，避免无关约束",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-5-2-3.read"
+    },
+    "hints": [
+      "检查函数体实际用到了哪些方法。",
+      "给两个入口各写一份最短能力清单。",
+      "甲能进入缩略图流程，不能直接交给需要缩放的编辑工具。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.5.2.4",
+    "id": "go-ms-6-5-2-4",
+    "sourceId": "ms-cn-2013/6.5.2.4",
+    "parent": "go-ms-6-5-2",
+    "title": "具体类型与方法",
+    "mode": "阅读自检",
+    "order": 111,
+    "prerequisite": {
+      "lesson": "go-ms-6-5-2",
+      "topic": "Shapes——一系列自定义类型"
+    },
+    "goal": "根据接收方式预测半径与面积变化",
+    "explanation": "具体类型决定数据如何保存，接收者决定方法修改的是哪份数据。计算面积可只读半径，持续修改半径则需要能写回原对象。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "圆的半径为 3。用值接收者把半径翻倍，再从调用者重新求面积。",
+      "result": "方法内部见到 6，原圆仍按半径 3 得 9π。若写回原圆，面积才变成 36π。"
+    },
+    "misconception": "看到方法内部打印了 6，不足以证明调用者已改变。",
+    "activity": {
+      "kind": "explain",
+      "task": "值接收者直接改半径会改调用方数值字段吗",
+      "answer": "只改副本，解释指针接收者的差异",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-5-2-4.read"
+    },
+    "hints": [
+      "把内部读数和返回后的读数写在两列。",
+      "检查接收者声明和面积取值位置。",
+      "方法内部见到 6，原圆仍按半径 3 得 9π。若写回原圆，面积才变成 36π。"
+    ],
+    "originItems": [
+      {
+        "id": "6.5.2.4-R1",
+        "label": "shaper3",
+        "pdf": 258,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.5.3",
+    "id": "go-ms-6-5-3",
+    "sourceId": "ms-cn-2013/6.5.3",
+    "parent": "go-ms-6-5",
+    "title": "有序映射——一个通用的集合类型",
+    "mode": "阅读自检",
+    "order": 112,
+    "prerequisite": {
+      "lesson": "go-ms-6-5",
+      "topic": "例子"
+    },
+    "goal": "用重复键检查比较规则是否一致",
+    "explanation": "有序映射依靠严格的先后关系为键定位。比较 a 与 b、b 与 a 都不在前时，才可按同一排序位置处理。相等键不能被判为在自己之前。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "将 3、1、3 插入，第二个 3 带有新版内容。",
+      "result": "按严格小于排序，最终键序为 1、3，3 处保存新版。若用小于等于，两个方向都判真。"
+    },
+    "misconception": "不一致的比较器可能使重复键被插到另一位置，查询无法找到期望值。",
+    "activity": {
+      "kind": "explain",
+      "task": "有序映射比较器对相等键两次都为真有什么问题",
+      "answer": "违反严格次序，无法可靠插入和查找",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-5-3.read"
+    },
+    "hints": [
+      "单独计算比较 3 与 3 的结果。",
+      "再检查交换参数后的结果是否矛盾。",
+      "按严格小于排序，最终键序为 1、3，3 处保存新版。若用小于等于，两个方向都判真。"
+    ],
+    "originItems": [
+      {
+        "id": "6.5.3-E1",
+        "label": "omap · 有序集合",
+        "pdf": 258,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  },
+  {
+    "key": "6.6",
+    "id": "go-ms-6-6",
+    "sourceId": "ms-cn-2013/6.6",
+    "parent": "go-ms-6",
+    "title": "练习",
+    "mode": "阅读自检",
+    "order": 113,
+    "prerequisite": {
+      "lesson": "go-ms-6-5",
+      "topic": "例子"
+    },
+    "goal": "检查三种类型在修改后能否继续满足约束",
+    "explanation": "三个练习各有一种要维护的条件。字体字段需要在更新时验证，矩形需要实现画图要求，有序切片则需控制插入和改写位置。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "字体大小改成 −1，矩形宽 4 高 3，有序序列 [1,4,7] 的中项要改为 9。",
+      "result": "拒绝非法字号，矩形面积为 12。序列要移除 4 再插入 9，得到 [1,7,9]。"
+    },
+    "misconception": "直接把 4 改成 9 会得到 [1,9,7]，后续二分查找可能漏掉 7。",
+    "activity": {
+      "kind": "explain",
+      "task": "有序切片允许外部任意改中间项能保证二分查找吗",
+      "answer": "可能破坏次序，修改后应重新定位",
+      "reveal": "afterAttempt",
+      "id": "go-ms-6-6.read"
+    },
+    "hints": [
+      "把三类对象的合法条件写在输入旁。",
+      "重点检查修改后的状态，而不仅看创建时。",
+      "拒绝非法字号，矩形面积为 12。序列要移除 4 再插入 9，得到 [1,7,9]。"
+    ],
+    "originItems": [
+      {
+        "id": "6.6-Q1",
+        "label": "font 字段验证",
+        "pdf": 266,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "6.6-Q2",
+        "label": "shaper 支持矩形",
+        "pdf": 266,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "6.6-Q3",
+        "label": "有序切片类型",
+        "pdf": 268,
+        "kind": "bookExercise",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "方法集、接口与结构体只作阅读推演。"
+  }
+]

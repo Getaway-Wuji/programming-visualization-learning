@@ -9,7 +9,16 @@ const lockPath = new URL('content/build/source-lock.json', root);
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const read = (path) => readFileSync(new URL(path, root));
 const productPath = (path) =>
-  (/^(?:content|engine|server|shared|scripts|web\/src)\//.test(path) ||
+  (path === 'web/index.html' ||
+    [
+      'tests/fixtures/go/examples.json',
+      'tests/fixtures/go/judges.json',
+      'tests/fixtures/go/vectors.json',
+      'tests/fixtures/csharp/limits.json',
+      'tests/fixtures/csharp/pairs-1.1.0.json',
+    ].includes(path) ||
+    path.startsWith('web/public/blockly/') ||
+    /^(?:content|engine|server|shared|scripts|web\/src)\//.test(path) ||
     /^(?:package(?:-lock)?\.json|Cargo\.(?:toml|lock)|rust-toolchain\.toml|vite\.config\.ts|\.cargo\/config\.toml)$/.test(
       path,
     )) &&

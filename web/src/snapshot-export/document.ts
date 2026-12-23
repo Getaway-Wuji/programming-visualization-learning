@@ -1,10 +1,6 @@
+export { encodeSnapshot } from './encode';
 import { createSourceIndex, mapSourceLocation } from '../player/source-location';
-import {
-  SNAPSHOT_LIMITS,
-  SnapshotError,
-  type CaptureContext,
-  type SnapshotDocument,
-} from './types';
+import { SnapshotError, type CaptureContext, type SnapshotDocument } from './types';
 
 /** A lease key only in current memory. Never logged, uploaded or persisted. */
 export function captureKey(context: CaptureContext | null): string {
@@ -213,9 +209,4 @@ export function copyCurrentDocument(
   }
   // Copy only this state, step and maps. The complete result/trace never enters the file.
   return structuredClone(document);
-}
-export function encodeSnapshot(document: SnapshotDocument): Uint8Array<ArrayBuffer> {
-  const bytes = new TextEncoder().encode(JSON.stringify(document, null, 2) + '\n');
-  if (bytes.byteLength > SNAPSHOT_LIMITS.jsonBytes) throw new SnapshotError('SNAPSHOT_TOO_LARGE');
-  return bytes;
 }

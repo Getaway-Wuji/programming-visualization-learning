@@ -1,0 +1,890 @@
+[
+  {
+    "key": "1.3.2",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E01",
+      "title": "控制台问候",
+      "source": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        string s = Console.ReadLine();\n        Console.WriteLine(\"你好，\" + s);\n    }\n}",
+      "cases": [
+        {
+          "index": 0,
+          "input": "林\n",
+          "stdout": "你好，林\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "A B\n",
+          "stdout": "你好，A B\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "7\n",
+          "stdout": "你好，7\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "\n",
+          "stdout": "你好，\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J01",
+      "title": "排队号牌",
+      "goal": "保留首零和空格，给整行加方括号",
+      "starter": "using System;\n\nstring s = Console.ReadLine();\n// TODO\n",
+      "reference": "using System;\n\nstring s = Console.ReadLine();\nConsole.WriteLine(\"[\" + s + \"]\");",
+      "equivalent": "using System;\nstring s=Console.ReadLine(); Console.Write(\"[\"); Console.Write(s); Console.WriteLine(\"]\");",
+      "wrong": "using System;\nstring s=Console.ReadLine(); Console.WriteLine(s);",
+      "fixed": "using System;\nConsole.WriteLine(\"[07]\");",
+      "wrongReason": "漏掉两端符号",
+      "require": "read",
+      "cases": [
+        {
+          "index": 0,
+          "input": "07\n",
+          "stdout": "[07]\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n",
+          "stdout": "[0]\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "\n",
+          "stdout": "[]\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "A B\n",
+          "stdout": "[A B]\n",
+          "shown": false
+        }
+      ]
+    }
+  },
+  {
+    "key": "2.1.1",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E02",
+      "title": "负数与相反数",
+      "source": "using System;\n\nint n = int.Parse(Console.ReadLine());\nConsole.WriteLine(-n);",
+      "cases": [
+        {
+          "index": 0,
+          "input": "3\n",
+          "stdout": "-3\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n",
+          "stdout": "0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "-9\n",
+          "stdout": "9\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "999\n",
+          "stdout": "-999\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J02",
+      "title": "找零",
+      "goal": "实收减应收，欠款为负",
+      "starter": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\n// TODO\n",
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(a - b);",
+      "equivalent": "using System;\nint a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); int d=0-b; Console.WriteLine(a+d);",
+      "wrong": "using System;\nint a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); Console.WriteLine(b-a);",
+      "fixed": "using System;\nConsole.WriteLine(\"7\");",
+      "wrongReason": "减数顺序反了",
+      "require": "int-op",
+      "cases": [
+        {
+          "index": 0,
+          "input": "10\n3\n",
+          "stdout": "7\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n0\n",
+          "stdout": "0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "2\n7\n",
+          "stdout": "-5\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "999\n1\n",
+          "stdout": "998\n",
+          "shown": false
+        }
+      ]
+    }
+  },
+  {
+    "key": "2.1.3",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E03",
+      "title": "合计的两种写法",
+      "source": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(\"合计\" + a + b);\nConsole.WriteLine(\"合计\" + (a + b));",
+      "cases": [
+        {
+          "index": 0,
+          "input": "2\n3\n",
+          "stdout": "合计23\n合计5\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n0\n",
+          "stdout": "合计00\n合计0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "-2\n3\n",
+          "stdout": "合计-23\n合计1\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "10\n20\n",
+          "stdout": "合计1020\n合计30\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J03",
+      "title": "净入库标签",
+      "goal": "输出净及入库减出库的结果",
+      "starter": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\n// TODO\n",
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(\"净\" + (a - b));",
+      "equivalent": "using System;\nint a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); int v=a-b; Console.WriteLine(\"净\"+v);",
+      "wrong": "using System;\nint a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); Console.WriteLine(\"净\"+a+(-b));",
+      "fixed": "using System;\nConsole.WriteLine(\"净5\");",
+      "wrongReason": "负号变成了显示字符",
+      "require": "concat",
+      "cases": [
+        {
+          "index": 0,
+          "input": "8\n3\n",
+          "stdout": "净5\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n0\n",
+          "stdout": "净0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "1\n4\n",
+          "stdout": "净-3\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "21\n10\n",
+          "stdout": "净11\n",
+          "shown": false
+        }
+      ]
+    }
+  },
+  {
+    "key": "2.2.1",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E04",
+      "title": "有符号商余",
+      "source": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(a / b);\nConsole.WriteLine(a % b);",
+      "cases": [
+        {
+          "index": 0,
+          "input": "7\n2\n",
+          "stdout": "3\n1\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "-7\n2\n",
+          "stdout": "-3\n-1\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "7\n-2\n",
+          "stdout": "-3\n1\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "0\n3\n",
+          "stdout": "0\n0\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J04",
+      "title": "分钟拆分",
+      "goal": "非负分钟拆小时和剩余分钟，分两行",
+      "starter": "using System;\n\nint n = int.Parse(Console.ReadLine());\n// TODO\n",
+      "reference": "using System;\n\nint n = int.Parse(Console.ReadLine());\nConsole.WriteLine(n / 60);\nConsole.WriteLine(n % 60);",
+      "equivalent": "using System;\nint n=int.Parse(Console.ReadLine()); int h=n/60; Console.WriteLine(h);Console.WriteLine(n-h*60);",
+      "wrong": "using System;\nint n=int.Parse(Console.ReadLine()); Console.WriteLine(n/60);Console.WriteLine(n/60);",
+      "fixed": "using System;\nConsole.WriteLine(\"2\\n5\");",
+      "wrongReason": "第二行也输出商",
+      "require": "divide",
+      "cases": [
+        {
+          "index": 0,
+          "input": "125\n",
+          "stdout": "2\n5\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n",
+          "stdout": "0\n0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "60\n",
+          "stdout": "1\n0\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "59\n",
+          "stdout": "0\n59\n",
+          "shown": false
+        }
+      ]
+    }
+  },
+  {
+    "key": "2.2.2",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E05",
+      "title": "保护除法",
+      "source": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nConsole.WriteLine(b > 0 && a / b >= 2);",
+      "cases": [
+        {
+          "index": 0,
+          "input": "7\n2\n",
+          "stdout": "True\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "2\n0\n",
+          "stdout": "False\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "1\n2\n",
+          "stdout": "False\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "4\n2\n",
+          "stdout": "True\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J05",
+      "title": "票号窗口",
+      "goal": "输出是否在 1 到 30 闭区间",
+      "starter": "using System;\n\nint n = int.Parse(Console.ReadLine());\n// TODO\n",
+      "reference": "using System;\n\nint n = int.Parse(Console.ReadLine());\nConsole.WriteLine(n >= 1 && n <= 30);",
+      "equivalent": "using System;\nint n=int.Parse(Console.ReadLine()); Console.WriteLine(!(n<1 || n>30));",
+      "wrong": "using System;\nint n=int.Parse(Console.ReadLine()); Console.WriteLine(n>=1 || n<=30);",
+      "fixed": "using System;\nConsole.WriteLine(\"True\");",
+      "wrongReason": "或条件总成立",
+      "require": "logical",
+      "cases": [
+        {
+          "index": 0,
+          "input": "6\n",
+          "stdout": "True\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "1\n",
+          "stdout": "True\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "30\n",
+          "stdout": "True\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "31\n",
+          "stdout": "False\n",
+          "shown": false
+        },
+        {
+          "index": 4,
+          "input": "0\n",
+          "stdout": "False\n",
+          "shown": false
+        }
+      ]
+    }
+  },
+  {
+    "key": "2.2.6",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E06",
+      "title": "乘法优先",
+      "source": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nint c = int.Parse(Console.ReadLine());\nConsole.WriteLine(a + b * c);",
+      "cases": [
+        {
+          "index": 0,
+          "input": "2\n3\n4\n",
+          "stdout": "14\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n0\n2\n",
+          "stdout": "0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "2\n3\n0\n",
+          "stdout": "2\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "-2\n1\n5\n",
+          "stdout": "3\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J06",
+      "title": "整箱计价",
+      "goal": "两种单价先合计，再乘相同箱数",
+      "starter": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nint c = int.Parse(Console.ReadLine());\n// TODO\n",
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nint c = int.Parse(Console.ReadLine());\nConsole.WriteLine((a + b) * c);",
+      "equivalent": "using System;\nint a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); int c=int.Parse(Console.ReadLine()); Console.WriteLine(a*c+b*c);",
+      "wrong": "using System;\nint a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); int c=int.Parse(Console.ReadLine()); Console.WriteLine(a+b*c);",
+      "fixed": "using System;\nConsole.WriteLine(\"20\");",
+      "wrongReason": "第一种只计了一箱",
+      "require": "multiply",
+      "cases": [
+        {
+          "index": 0,
+          "input": "2\n3\n4\n",
+          "stdout": "20\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "1\n0\n0\n",
+          "stdout": "0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "0\n3\n5\n",
+          "stdout": "15\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "7\n2\n3\n",
+          "stdout": "27\n",
+          "shown": false
+        }
+      ]
+    }
+  },
+  {
+    "key": "2.3.3",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E07",
+      "title": "副本不变",
+      "source": "using System;\n\nint n = int.Parse(Console.ReadLine());\nint copy = n;\nn = n + 1;\nConsole.WriteLine(copy);\nConsole.WriteLine(n);",
+      "cases": [
+        {
+          "index": 0,
+          "input": "3\n",
+          "stdout": "3\n4\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n",
+          "stdout": "0\n1\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "-1\n",
+          "stdout": "-1\n0\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "20\n",
+          "stdout": "20\n21\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J07",
+      "title": "交换两个编号",
+      "goal": "交换两个整数槽后各输出一行",
+      "starter": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\n// TODO\n",
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nint t = a;\na = b;\nb = t;\nConsole.WriteLine(a);\nConsole.WriteLine(b);",
+      "equivalent": "using System;\nint a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); int t=b; b=a; a=t; Console.WriteLine(a);Console.WriteLine(b);",
+      "wrong": "using System;\nint a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); a=b; b=a; Console.WriteLine(a);Console.WriteLine(b);",
+      "fixed": "using System;\nConsole.WriteLine(\"8\\n3\");",
+      "wrongReason": "第二次读取的已是新值",
+      "require": "swap-two-slots",
+      "cases": [
+        {
+          "index": 0,
+          "input": "3\n8\n",
+          "stdout": "8\n3\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n0\n",
+          "stdout": "0\n0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "-2\n0\n",
+          "stdout": "0\n-2\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "1\n9\n",
+          "stdout": "9\n1\n",
+          "shown": false
+        }
+      ]
+    }
+  },
+  {
+    "key": "2.4.1",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E08",
+      "title": "均摊保护",
+      "source": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nif (b <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    Console.WriteLine(a / b);\n    Console.WriteLine(a % b);\n}",
+      "cases": [
+        {
+          "index": 0,
+          "input": "7\n2\n",
+          "stdout": "3\n1\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "8\n0\n",
+          "stdout": "人数无效\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "2\n3\n",
+          "stdout": "0\n2\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "6\n-1\n",
+          "stdout": "人数无效\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J08",
+      "title": "志愿者物资分配",
+      "goal": "读物资数和人数。非正人数只报错，正常输出带标签商余",
+      "starter": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\n// TODO\n",
+      "reference": "using System;\n\nint a = int.Parse(Console.ReadLine());\nint b = int.Parse(Console.ReadLine());\nif (b <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    Console.WriteLine(\"每人\" + (a / b));\n    Console.WriteLine(\"剩余\" + (a % b));\n}",
+      "equivalent": "using System;\nint a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); if(b>0){int q=a/b; Console.WriteLine(\"每人\"+q);Console.WriteLine(\"剩余\"+(a-b*q));}else{Console.WriteLine(\"人数无效\");}",
+      "wrong": "using System;\nint a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); if(b<=0){Console.WriteLine(\"人数无效\");}else{Console.WriteLine(\"每人\"+(a/b));Console.WriteLine(\"剩余\"+(a/b));}",
+      "fixed": "using System;\nConsole.WriteLine(\"每人3\\n剩余2\");",
+      "wrongReason": "混淆剩余和每人份额",
+      "require": "guard",
+      "cases": [
+        {
+          "index": 0,
+          "input": "17\n5\n",
+          "stdout": "每人3\n剩余2\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n4\n",
+          "stdout": "每人0\n剩余0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "7\n0\n",
+          "stdout": "人数无效\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "4\n-1\n",
+          "stdout": "人数无效\n",
+          "shown": false
+        }
+      ]
+    }
+  },
+  {
+    "key": "2.5.1",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E09",
+      "title": "从一累加",
+      "source": "using System;\n\nint n = int.Parse(Console.ReadLine());\nint s = 0;\nfor (int i = 1; i <= n; i = i + 1)\n{\n    s = s + i;\n}\nConsole.WriteLine(s);",
+      "cases": [
+        {
+          "index": 0,
+          "input": "4\n",
+          "stdout": "10\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n",
+          "stdout": "0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "1\n",
+          "stdout": "1\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "30\n",
+          "stdout": "465\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J09",
+      "title": "数偶数",
+      "goal": "用循环统计 1 到 n 的偶数个数",
+      "starter": "using System;\n\nint n = int.Parse(Console.ReadLine());\n// TODO\n",
+      "reference": "using System;\n\nint n = int.Parse(Console.ReadLine());\nint s = 0;\nfor (int i = 2; i <= n; i = i + 2)\n{\n    s = s + 1;\n}\nConsole.WriteLine(s);",
+      "equivalent": "using System;\nint n=int.Parse(Console.ReadLine()); int i=1; int s=0; while(i<=n){if(i%2==0){s=s+1;} i=i+1;} Console.WriteLine(s);",
+      "wrong": "using System;\nint n=int.Parse(Console.ReadLine()); int s=0; for(int i=2;i<n;i=i+2){s=s+1;} Console.WriteLine(s);",
+      "fixed": "using System;\nConsole.WriteLine(\"2\");",
+      "wrongReason": "遗漏偶数上界",
+      "require": "loop",
+      "cases": [
+        {
+          "index": 0,
+          "input": "5\n",
+          "stdout": "2\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n",
+          "stdout": "0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "2\n",
+          "stdout": "1\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "30\n",
+          "stdout": "15\n",
+          "shown": false
+        }
+      ]
+    }
+  },
+  {
+    "key": "3.2.1",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E10",
+      "title": "共享清单",
+      "source": "using System;\n\nint[] a = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint v = int.Parse(Console.ReadLine());\nint[] b = a;\nb[0] = v;\nConsole.WriteLine(a[0]);\nConsole.WriteLine(b.Length);",
+      "cases": [
+        {
+          "index": 0,
+          "input": "3\n8\n9\n",
+          "stdout": "9\n2\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n8\n0\n",
+          "stdout": "0\n2\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "-2\n7\n1\n",
+          "stdout": "1\n2\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "5\n3\n-4\n",
+          "stdout": "-4\n2\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J10",
+      "title": "独立备份",
+      "goal": "读两个原值、新值、索引。复制两项再改备份指定项，分行输出原对应项和备份两项",
+      "starter": "using System;\n\nint[] a = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint v = int.Parse(Console.ReadLine());\nint pos = int.Parse(Console.ReadLine());\n// TODO\n",
+      "reference": "using System;\n\nint[] a = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint v = int.Parse(Console.ReadLine());\nint pos = int.Parse(Console.ReadLine());\nint[] b = new int[a.Length];\nfor (int i = 0; i < a.Length; i = i + 1)\n{\n    b[i] = a[i];\n}\nb[pos] = v;\nConsole.WriteLine(a[pos]);\nConsole.WriteLine(b[0]);\nConsole.WriteLine(b[1]);",
+      "equivalent": "using System;\nint[] a={int.Parse(Console.ReadLine()),int.Parse(Console.ReadLine())}; int v=int.Parse(Console.ReadLine()); int pos=int.Parse(Console.ReadLine()); int[] b=new int[2]; b[0]=a[0]; b[1]=a[1]; b[pos]=v; Console.WriteLine(a[pos]);Console.WriteLine(b[0]);Console.WriteLine(b[1]);",
+      "wrong": "using System;\nint[] a={int.Parse(Console.ReadLine()),int.Parse(Console.ReadLine())}; int v=int.Parse(Console.ReadLine()); int pos=int.Parse(Console.ReadLine()); int[] b=a; b[pos]=v; Console.WriteLine(a[pos]);Console.WriteLine(b[0]);Console.WriteLine(b[1]);",
+      "fixed": "using System;\nConsole.WriteLine(\"8\\n3\\n9\");",
+      "wrongReason": "直接赋值让原清单也改变",
+      "require": "distinct-write",
+      "cases": [
+        {
+          "index": 0,
+          "input": "3\n8\n9\n1\n",
+          "stdout": "8\n3\n9\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n0\n1\n0\n",
+          "stdout": "0\n1\n0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "4\n4\n4\n1\n",
+          "stdout": "4\n4\n4\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "-1\n6\n0\n0\n",
+          "stdout": "-1\n0\n6\n",
+          "shown": false
+        }
+      ]
+    }
+  },
+  {
+    "key": "4.2.3",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E11",
+      "title": "方法返回差",
+      "source": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        int a = int.Parse(Console.ReadLine());\n        int b = int.Parse(Console.ReadLine());\n        Console.WriteLine(Delta(a, b));\n    }\n\n    static int Delta(int x, int y)\n    {\n        return x - y;\n    }\n}",
+      "cases": [
+        {
+          "index": 0,
+          "input": "8\n3\n",
+          "stdout": "5\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n0\n",
+          "stdout": "0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "1\n4\n",
+          "stdout": "-3\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "9\n-2\n",
+          "stdout": "11\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J11",
+      "title": "取两个数中较大者",
+      "goal": "使用给定纯方法，正确传入两个数并输出较大者",
+      "starter": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        int a = int.Parse(Console.ReadLine());\n        int b = int.Parse(Console.ReadLine());\n        // TODO\n    }\n\n    static int Max(int x, int y)\n    {\n        if (x > y)\n        {\n            return x;\n        }\n        return y;\n    }\n}",
+      "reference": "using System;\n\nclass Program\n{\n    static void Main()\n    {\n        int a = int.Parse(Console.ReadLine());\n        int b = int.Parse(Console.ReadLine());\n        Console.WriteLine(Max(a, b));\n    }\n\n    static int Max(int x, int y)\n    {\n        if (x > y)\n        {\n            return x;\n        }\n        return y;\n    }\n}",
+      "equivalent": "using System;\nclass Program { static void Main() { int a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); Console.WriteLine(Max(b,a)); } static int Max(int x,int y){if(x>y){return x;}return y;} }",
+      "wrong": "using System;\nclass Program { static void Main() { int a=int.Parse(Console.ReadLine()); int b=int.Parse(Console.ReadLine()); Console.WriteLine(Max(a,a)); } static int Max(int x,int y){if(x>y){return x;}return y;} }",
+      "fixed": "using System;\nConsole.WriteLine(\"8\");",
+      "wrongReason": "两次传入首项",
+      "require": "method-return",
+      "cases": [
+        {
+          "index": 0,
+          "input": "2\n8\n",
+          "stdout": "8\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n0\n",
+          "stdout": "0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "-5\n-2\n",
+          "stdout": "-2\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "4\n1\n",
+          "stdout": "4\n",
+          "shown": false
+        }
+      ]
+    }
+  },
+  {
+    "key": "lab2",
+    "origin": "平台原创扩展",
+    "example": {
+      "id": "E12",
+      "title": "社团活动经费清单",
+      "source": "using System;\n\nint[] f = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint n = int.Parse(Console.ReadLine());\nint s = 0;\nfor (int i = 0; i < f.Length; i = i + 1)\n{\n    s = s + f[i];\n}\nif (n <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    Console.WriteLine(\"合计\" + s);\n    Console.WriteLine(\"每人\" + (s / n));\n    Console.WriteLine(\"结余\" + (s % n));\n}",
+      "cases": [
+        {
+          "index": 0,
+          "input": "2\n3\n2\n2\n",
+          "stdout": "合计7\n每人3\n结余1\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n0\n0\n1\n",
+          "stdout": "合计0\n每人0\n结余0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "5\n1\n1\n0\n",
+          "stdout": "人数无效\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "14\n5\n8\n4\n",
+          "stdout": "合计27\n每人6\n结余3\n",
+          "shown": false
+        }
+      ]
+    },
+    "judge": {
+      "id": "J12",
+      "title": "分类均摊差",
+      "goal": "输出合计后均摊减去分项均摊之和，人数非正输出人数无效",
+      "starter": "using System;\n\nint[] f = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint n = int.Parse(Console.ReadLine());\n// TODO\n",
+      "reference": "using System;\n\nint[] f = {\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine()),\n    int.Parse(Console.ReadLine())\n};\nint n = int.Parse(Console.ReadLine());\nif (n <= 0)\n{\n    Console.WriteLine(\"人数无效\");\n}\nelse\n{\n    int s = 0;\n    for (int i = 0; i < f.Length; i = i + 1)\n    {\n        s = s + f[i];\n    }\n    int q = 0;\n    for (int j = 0; j < f.Length; j = j + 1)\n    {\n        q = q + f[j] / n;\n    }\n    Console.WriteLine(s / n - q);\n}",
+      "equivalent": "using System;\nint[] f={int.Parse(Console.ReadLine()),int.Parse(Console.ReadLine()),int.Parse(Console.ReadLine())}; int n=int.Parse(Console.ReadLine()); if(n<=0){Console.WriteLine(\"人数无效\");}else{int r=0; for(int i=0;i<3;i=i+1){r=r+f[i]%n;} Console.WriteLine(r/n);}",
+      "wrong": "using System;\nint[] f={int.Parse(Console.ReadLine()),int.Parse(Console.ReadLine()),int.Parse(Console.ReadLine())}; int n=int.Parse(Console.ReadLine()); if(n<=0){Console.WriteLine(\"人数无效\");}else{int s=0; for(int i=0;i<f.Length;i=i+1){s=s+f[i];} Console.WriteLine(s/n);}",
+      "fixed": "using System;\nConsole.WriteLine(\"1\");",
+      "wrongReason": "忽略分项商之和",
+      "require": "array-loop-guard",
+      "cases": [
+        {
+          "index": 0,
+          "input": "1\n1\n1\n2\n",
+          "stdout": "1\n",
+          "shown": true
+        },
+        {
+          "index": 1,
+          "input": "0\n0\n0\n3\n",
+          "stdout": "0\n",
+          "shown": false
+        },
+        {
+          "index": 2,
+          "input": "2\n4\n6\n0\n",
+          "stdout": "人数无效\n",
+          "shown": false
+        },
+        {
+          "index": 3,
+          "input": "8\n5\n5\n3\n",
+          "stdout": "2\n",
+          "shown": false
+        },
+        {
+          "index": 4,
+          "input": "5\n8\n9\n-2\n",
+          "stdout": "人数无效\n",
+          "shown": false
+        }
+      ]
+    }
+  }
+]

@@ -1,6 +1,8 @@
+import { Link } from 'react-router';
+import { ExecutionButton } from '../components/ExecutionButton';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { PageHeading } from '../components/Ui';
-import { Workbench } from '../workbench/Workbench';
+import { Workbench, type WorkbenchHandle } from '../workbench/Workbench';
 import { DebugSource } from '../debug/DebugSource';
 import { sourceLines } from '../debug/breakpoints';
 import { useLearning } from '../learning/react';
@@ -26,6 +28,8 @@ export default function CustomCodePage() {
     [saveStatus, setSaveStatus] = useState('loading'),
     [saveError, setSaveError] = useState('');
   const editor = useRef<CodeEditorHandle>(null);
+  const observation = useRef<HTMLElement>(null);
+  const bench = useRef<WorkbenchHandle>(null);
   const edits = useRef(0);
   useUnsavedChanges(source !== (savedText ?? initial));
   const lease = useRef(0);
@@ -164,18 +168,22 @@ export default function CustomCodePage() {
       data-status={status}
       data-cursor={view.cursor}
     >
+      <Link className="text-link" to="/courses">
+        返回 C 语言课程目录
+      </Link>
       <PageHeading kicker="自由练习" title="C 代码工作台" />
       <div className="custom-actions">
-        <button
+        <ExecutionButton
+          busy={status === 'running'}
           className="button button-primary"
-          disabled={!sourceValid || !inputValid || status === 'running'}
+          disabled={!sourceValid || !inputValid}
           onClick={() => {
             setEditing(false);
             void controller.execute(source, 'c', values);
           }}
         >
           运行代码
-        </button>
+        </ExecutionButton>
         {status === 'running' && (
           <button className="button" onClick={() => controller.cancel()}>
             取消运行
@@ -214,6 +222,40 @@ export default function CustomCodePage() {
           </button>
         )}
       </div>
+      <div className="custom-actions">
+        <p role="status" data-testid="custom-run-status">
+          {status === 'running'
+            ? '正在执行并检查轨迹……'
+            : status === 'failed'
+              ? snap.error === 'E_DEADLINE'
+                ? '超过 1 秒运行预算（E_DEADLINE）。没有可验证的回放。请检查循环能否结束，或减少输入后重试。'
+                : `运行未完成：${snap.error}。可修改后重新运行。`
+              : result
+                ? terminal?.status === 'completed'
+                  ? '执行完成'
+                  : terminal?.status === 'limited'
+                    ? terminal.code === 'E_STEP_LIMIT'
+                      ? '已用完 20,000 步运行预算。请在回放中检查循环条件和变量更新。'
+                      : '达到运行预算上限'
+                    : '程序停止，请查看执行观察中的诊断'
+                : '运行后，从初始状态逐步查看。'}
+        </p>
+        {(result || status === 'failed') && (
+          <button
+            className="text-link"
+            onClick={() => {
+              if (!result) setEditing(true);
+              bench.current?.reveal(result ? 'second' : 'first');
+              requestAnimationFrame(() => {
+                if (result) observation.current?.focus();
+                else editor.current?.focus();
+              });
+            }}
+          >
+            {result ? '查看执行观察' : '返回代码检查'}
+          </button>
+        )}
+      </div>
       {saveError && (
         <p role="alert">
           {saveError === 'S_REVISION_CONFLICT'
@@ -233,6 +275,7 @@ export default function CustomCodePage() {
         </p>
       </details>
       <Workbench
+        ref={bench}
         kind="practice"
         firstLabel="代码与输入"
         secondLabel="执行观察"
@@ -318,6 +361,7 @@ export default function CustomCodePage() {
         }
         second={
           <section
+            ref={observation}
             className="workbench-panel custom-stage"
             tabIndex={0}
             aria-label="执行观察"
@@ -344,19 +388,7 @@ export default function CustomCodePage() {
                 {view.stepKind ? (memoryStepLabels[view.stepKind] ?? '执行步骤') : '等待运行'}
               </span>
             </header>
-            <p role="status" data-testid="custom-run-status">
-              {status === 'running'
-                ? '正在执行并检查轨迹……'
-                : status === 'failed'
-                  ? `运行未完成：${snap.error}。可修改后重新运行。`
-                  : result
-                    ? terminal?.status === 'completed'
-                      ? '执行完成'
-                      : terminal?.status === 'limited'
-                        ? '达到运行预算上限'
-                        : '程序停止，查看下方诊断'
-                    : '运行后，从初始状态逐步查看。'}
-            </p>
+
             {terminal?.code && (
               <div className="custom-diagnostic" role="alert" data-testid="custom-diagnostic">
                 <strong>{terminal.code}</strong>

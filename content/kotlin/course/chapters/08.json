@@ -1,0 +1,521 @@
+[
+  {
+    "id": "kotlin-lesson-121",
+    "order": 121,
+    "parent": null,
+    "chapter": 8,
+    "kind": "explain",
+    "title": "第 8 章　运算符",
+    "original": "第 8 章　运算符",
+    "translation": null,
+    "number": "8",
+    "navigation": "8",
+    "aliases": [
+      "运算符",
+      "第8章运算符"
+    ],
+    "page": 153,
+    "source": "kt-src-121",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-122",
+      "kotlin-lesson-126",
+      "kotlin-lesson-127",
+      "kotlin-lesson-128",
+      "kotlin-lesson-129",
+      "kotlin-lesson-130",
+      "kotlin-lesson-131"
+    ],
+    "goal": "检验整数计算能否逆转",
+    "prerequisites": [
+      "kotlin-lesson-120"
+    ],
+    "explanation": "运算符把操作数组织成表达式。先看操作数的类型，再看结合方式。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "8-3*2 先算出 6，结果是 2。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "7 和 2 都是 Int，7/2 再乘 2 能还原 7 吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "运算符把操作数组织成表达式。",
+        "8-3*2 先算出 6，结果是 2。"
+      ],
+      "answer": "得到 6。第一次整数除法已经舍去余数。",
+      "pitfall": "第一次整数除法已经舍去余数。"
+    },
+    "limit": "位操作、复合赋值等扩展语法仅供阅读。",
+    "transfer": {
+      "prompt": "比较 x=2 时 x+3*4 与 (x+3)*4，再改为 x=0。哪个输入容易掩盖优先级错误？",
+      "criteria": "全是 Int，乘法默认先算。x 为 2 时结果为 14 和 20，为 0 时同得 12，单测零无法发现问题。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-122",
+        "focus": "区分商和余量"
+      },
+      {
+        "target": "kotlin-lesson-126",
+        "focus": "检查等号归属"
+      },
+      {
+        "target": "kotlin-lesson-127",
+        "focus": "以短路保护除法"
+      },
+      {
+        "target": "kotlin-lesson-128",
+        "focus": "检测指定二进制位"
+      },
+      {
+        "target": "kotlin-lesson-129",
+        "focus": "判断半开端点"
+      },
+      {
+        "target": "kotlin-lesson-130",
+        "focus": "还原逻辑分组"
+      },
+      {
+        "target": "kotlin-lesson-131",
+        "focus": "追踪第二次判断"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-122",
+    "order": 122,
+    "parent": "kotlin-lesson-121",
+    "chapter": 8,
+    "kind": "explain",
+    "title": "8.1　算术运算符",
+    "original": "8.1　算术运算符",
+    "translation": null,
+    "number": "8.1",
+    "navigation": "8.1",
+    "aliases": [
+      "算术运算符",
+      "8.1算术运算符"
+    ],
+    "page": 154,
+    "source": "kt-src-122",
+    "printParent": "kt-src-121",
+    "children": [
+      "kotlin-lesson-123",
+      "kotlin-lesson-124",
+      "kotlin-lesson-125"
+    ],
+    "goal": "区分商和余量",
+    "prerequisites": [
+      "kotlin-lesson-121"
+    ],
+    "explanation": "整除给完整份数，取余保留分不完的量。用商和余数可以验算。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "19 件每组 6 件，分成 3 组还余 1 件。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "17 本书每盒装 5 本，装满几盒还剩几本？",
+      "kind": "课堂讨论",
+      "hints": [
+        "整除给完整份数，取余保留分不完的量。",
+        "19 件每组 6 件，分成 3 组还余 1 件。"
+      ],
+      "answer": "商 3 余 2。把商进一是算所需总盒数，不能当成满盒数。",
+      "pitfall": "把商进一是算所需总盒数，不能当成满盒数。"
+    },
+    "limit": "位操作、复合赋值等扩展语法仅供阅读。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-123",
+        "focus": "判断取负是否写回"
+      },
+      {
+        "target": "kotlin-lesson-124",
+        "focus": "验算负数余数"
+      },
+      {
+        "target": "kotlin-lesson-125",
+        "focus": "展开复合赋值"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-123",
+    "order": 123,
+    "parent": "kotlin-lesson-122",
+    "chapter": 8,
+    "kind": "read-check",
+    "title": "8.1.1　一元运算符",
+    "original": "8.1.1　一元运算符",
+    "translation": null,
+    "number": "8.1.1",
+    "navigation": "8.1.1",
+    "aliases": [
+      "一元运算符",
+      "8.1.1一元运算符"
+    ],
+    "page": 154,
+    "source": "kt-src-123",
+    "printParent": "kt-src-122",
+    "children": [],
+    "goal": "判断取负是否写回",
+    "prerequisites": [
+      "kotlin-lesson-122"
+    ],
+    "explanation": "一元符号只作用于紧跟的操作数。单独求负不会改写原绑定。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "对 false 取逻辑非得到 true。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-123.check",
+      "prompt": "n 为 -6，输出 -n 后再输出 n 会看到什么？",
+      "kind": "解释判断",
+      "hints": [
+        "一元符号只作用于紧跟的操作数。",
+        "对 false 取逻辑非得到 true。"
+      ],
+      "answer": "先 6 后 -6。第一次求值得到新数，未给 n 赋值。",
+      "pitfall": "第一次求值得到新数，未给 n 赋值。"
+    },
+    "limit": "位操作、复合赋值等扩展语法仅供阅读。"
+  },
+  {
+    "id": "kotlin-lesson-124",
+    "order": 124,
+    "parent": "kotlin-lesson-122",
+    "chapter": 8,
+    "kind": "read-check",
+    "title": "8.1.2　二元运算符",
+    "original": "8.1.2　二元运算符",
+    "translation": null,
+    "number": "8.1.2",
+    "navigation": "8.1.2",
+    "aliases": [
+      "二元运算符",
+      "8.1.2二元运算符"
+    ],
+    "page": 154,
+    "source": "kt-src-124",
+    "printParent": "kt-src-122",
+    "children": [],
+    "goal": "验算负数余数",
+    "prerequisites": [
+      "kotlin-lesson-122",
+      "kotlin-lesson-123"
+    ],
+    "explanation": "带符号的商向零截断，余数随被除数。验算时让商乘除数再加余数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "8 除以 -3 的余数为 2，符号与 8 一致。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-124.check",
+      "prompt": "-8 / 3 和 -8 % 3 各是多少？",
+      "kind": "解释判断",
+      "hints": [
+        "带符号的商向零截断，余数随被除数。",
+        "8 除以 -3 的余数为 2，符号与 8 一致。"
+      ],
+      "answer": "商 -2、余 -2。向下取整成 -3 会使余数符号不符。",
+      "pitfall": "向下取整成 -3 会使余数符号不符。"
+    },
+    "limit": "位操作、复合赋值等扩展语法仅供阅读。"
+  },
+  {
+    "id": "kotlin-lesson-125",
+    "order": 125,
+    "parent": "kotlin-lesson-122",
+    "chapter": 8,
+    "kind": "read-check",
+    "title": "8.1.3　算术赋值运算符",
+    "original": "8.1.3　算术赋值运算符",
+    "translation": null,
+    "number": "8.1.3",
+    "navigation": "8.1.3",
+    "aliases": [
+      "算术赋值运算符",
+      "8.1.3算术赋值运算符"
+    ],
+    "page": 155,
+    "source": "kt-src-125",
+    "printParent": "kt-src-122",
+    "children": [],
+    "goal": "展开复合赋值",
+    "prerequisites": [
+      "kotlin-lesson-122",
+      "kotlin-lesson-124"
+    ],
+    "explanation": "复合赋值把计算结果写回目标。对整数变量可先读成普通赋值来推演，本课运行区写展开形式。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "总计 5 再加 4，展开写法 total = total + 4 得 9。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-125.check",
+      "prompt": "x 为 4，执行 x *= 3 + 1 后是多少？",
+      "kind": "解释判断",
+      "hints": [
+        "复合赋值把计算结果写回目标。",
+        "总计 5 再加 4，展开写法 total = total + 4 得 9。"
+      ],
+      "answer": "结果 16。整个右侧先算成 4，不能展开为 x * 3 + 1。",
+      "pitfall": "整个右侧先算成 4，不能展开为 x * 3 + 1。"
+    },
+    "limit": "位操作、复合赋值等扩展语法仅供阅读。"
+  },
+  {
+    "id": "kotlin-lesson-126",
+    "order": 126,
+    "parent": "kotlin-lesson-121",
+    "chapter": 8,
+    "kind": "read-check",
+    "title": "8.2　关系运算符",
+    "original": "8.2　关系运算符",
+    "translation": null,
+    "number": "8.2",
+    "navigation": "8.2",
+    "aliases": [
+      "关系运算符",
+      "8.2关系运算符"
+    ],
+    "page": 157,
+    "source": "kt-src-126",
+    "printParent": "kt-src-121",
+    "children": [],
+    "goal": "检查等号归属",
+    "prerequisites": [
+      "kotlin-lesson-121",
+      "kotlin-lesson-125"
+    ],
+    "explanation": "关系运算产生布尔结果。写边界前先在数轴上标清等号归属。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "票数为 1，tickets >= 1 成立。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-126.check",
+      "prompt": "满 60 分合格，score > 60 在 60 时会怎样？",
+      "kind": "解释判断",
+      "hints": [
+        "关系运算产生布尔结果。",
+        "票数为 1，tickets >= 1 成立。"
+      ],
+      "answer": "会得到 false，错漏临界分数。应包含等号。",
+      "pitfall": "应包含等号。"
+    },
+    "limit": "位操作、复合赋值等扩展语法仅供阅读。"
+  },
+  {
+    "id": "kotlin-lesson-127",
+    "order": 127,
+    "parent": "kotlin-lesson-121",
+    "chapter": 8,
+    "kind": "read-check",
+    "title": "8.3　逻辑运算符",
+    "original": "8.3　逻辑运算符",
+    "translation": null,
+    "number": "8.3",
+    "navigation": "8.3",
+    "aliases": [
+      "逻辑运算符",
+      "8.3逻辑运算符"
+    ],
+    "page": 159,
+    "source": "kt-src-127",
+    "printParent": "kt-src-121",
+    "children": [],
+    "goal": "以短路保护除法",
+    "prerequisites": [
+      "kotlin-lesson-121",
+      "kotlin-lesson-126"
+    ],
+    "explanation": "逻辑与在左边为假时停止，逻辑或在左边为真时停止。把保护条件放在危险计算之前。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "true 后接逻辑或时，右侧的除零表达式被跳过。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-127.check",
+      "prompt": "n 为 0，n != 0 && 8/n > 1 会报除零吗？",
+      "kind": "解释判断",
+      "hints": [
+        "逻辑与在左边为假时停止，逻辑或在左边为真时停止。",
+        "true 后接逻辑或时，右侧的除零表达式被跳过。"
+      ],
+      "answer": "结果为 false，右边没有执行。交换顺序就先触发除零。",
+      "pitfall": "交换顺序就先触发除零。"
+    },
+    "limit": "位操作、复合赋值等扩展语法仅供阅读。"
+  },
+  {
+    "id": "kotlin-lesson-128",
+    "order": 128,
+    "parent": "kotlin-lesson-121",
+    "chapter": 8,
+    "kind": "read-check",
+    "title": "8.4　位运算符",
+    "original": "8.4　位运算符",
+    "translation": null,
+    "number": "8.4",
+    "navigation": "8.4",
+    "aliases": [
+      "位运算符",
+      "8.4位运算符"
+    ],
+    "page": 161,
+    "source": "kt-src-128",
+    "printParent": "kt-src-121",
+    "children": [],
+    "goal": "检测指定二进制位",
+    "prerequisites": [
+      "kotlin-lesson-121",
+      "kotlin-lesson-127"
+    ],
+    "explanation": "位运算独立处理整数的每个二进制位置。掩码可只保留目标位，完整语言用 and 等函数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "5 的低三位 101，用 1 作掩码得到 1。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-128.check",
+      "prompt": "权限 6 的低三位为 110，用 2 作掩码结果是 1 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "位运算独立处理整数的每个二进制位置。",
+        "5 的低三位 101，用 1 作掩码得到 1。"
+      ],
+      "answer": "得到 010 即 2。检测开关应比较结果是否非零。",
+      "pitfall": "检测开关应比较结果是否非零。"
+    },
+    "limit": "位操作、复合赋值等扩展语法仅供阅读。"
+  },
+  {
+    "id": "kotlin-lesson-129",
+    "order": 129,
+    "parent": "kotlin-lesson-121",
+    "chapter": 8,
+    "kind": "read-check",
+    "title": "8.5　其他运算符",
+    "original": "8.5　其他运算符",
+    "translation": null,
+    "number": "8.5",
+    "navigation": "8.5",
+    "aliases": [
+      "其他运算符",
+      "8.5其他运算符"
+    ],
+    "page": 164,
+    "source": "kt-src-129",
+    "printParent": "kt-src-121",
+    "children": [],
+    "goal": "判断半开端点",
+    "prerequisites": [
+      "kotlin-lesson-121",
+      "kotlin-lesson-128"
+    ],
+    "explanation": "成员判断把多个端点比较合成一个条件。区间是否包含终点仍由构造方式决定。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "2 属于 2..4，5 在其范围外。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-129.check",
+      "prompt": "编号 5 在 2 until 5 里吗？",
+      "kind": "解释判断",
+      "hints": [
+        "成员判断把多个端点比较合成一个条件。",
+        "2 属于 2..4，5 在其范围外。"
+      ],
+      "answer": "不在。until 排除了 5，最后一个编号是 4。",
+      "pitfall": "until 排除了 5，最后一个编号是 4。"
+    },
+    "limit": "位操作、复合赋值等扩展语法仅供阅读。"
+  },
+  {
+    "id": "kotlin-lesson-130",
+    "order": 130,
+    "parent": "kotlin-lesson-121",
+    "chapter": 8,
+    "kind": "read-check",
+    "title": "8.6　运算符优先级",
+    "original": "8.6　运算符优先级",
+    "translation": null,
+    "number": "8.6",
+    "navigation": "8.6",
+    "aliases": [
+      "运算符优先级",
+      "8.6运算符优先级"
+    ],
+    "page": 165,
+    "source": "kt-src-130",
+    "printParent": "kt-src-121",
+    "children": [],
+    "goal": "还原逻辑分组",
+    "prerequisites": [
+      "kotlin-lesson-121",
+      "kotlin-lesson-129"
+    ],
+    "explanation": "优先级决定先组合哪些项，求值顺序还要考虑短路。用括号能清楚写出业务分组。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "(2+4)*3 得 18，去掉括号得到 14。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-130.check",
+      "prompt": "true 或 false 与 false 的结果，先算哪一组会不同？",
+      "kind": "解释判断",
+      "hints": [
+        "优先级决定先组合哪些项，求值顺序还要考虑短路。",
+        "(2+4)*3 得 18，去掉括号得到 14。"
+      ],
+      "answer": "默认先算与，整体为真。给前两项加括号再与最后一项才为假。",
+      "pitfall": "给前两项加括号再与最后一项才为假。"
+    },
+    "limit": "位操作、复合赋值等扩展语法仅供阅读。"
+  },
+  {
+    "id": "kotlin-lesson-131",
+    "order": 131,
+    "parent": "kotlin-lesson-121",
+    "chapter": 8,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 166,
+    "source": "kt-src-131",
+    "printParent": "kt-src-121",
+    "children": [],
+    "goal": "追踪第二次判断",
+    "prerequisites": [
+      "kotlin-lesson-121",
+      "kotlin-lesson-130"
+    ],
+    "explanation": "混合表达式可把算术中间值写在比较符下面，再判断是否还需要右边条件。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "余额为 0 时先判断是否大于零，结果是假，逻辑与的第二项可跳过。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-131.check",
+      "prompt": "n=5，n%2==0 或 n>3，第二个比较会执行吗？",
+      "kind": "解释判断",
+      "hints": [
+        "混合表达式可把算术中间值写在比较符下面，再判断是否还需要右边条件。",
+        "余额为 0 时先判断是否大于零，结果是假，逻辑与的第二项可跳过。"
+      ],
+      "answer": "余数 1 使首项为假，所以还要比较 5 与 3，整体为真。",
+      "pitfall": "余数 1 使首项为假，所以还要比较 5 与 3，整体为真。"
+    },
+    "limit": "位操作、复合赋值等扩展语法仅供阅读。"
+  }
+]

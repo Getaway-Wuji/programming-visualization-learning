@@ -1,28 +1,27 @@
-import { useState } from 'react';
+import { ArticleCatalog } from '../course-ui/ArticleCatalog';
 import { Link, Navigate, useParams } from 'react-router';
 import {
   CourseNav,
   CourseReturn,
   CourseLoadState,
-  CourseSearch,
   CourseMode,
   CourseProgress,
   CourseNext,
-  CourseOpenLink,
   CourseResume,
-  useCourseNavigation,
 } from '../course-ui/CourseUi';
 import { useCardExpansion } from '../course-ui/card-expansion';
 import { ReadingEnd } from '../c6-learning/ReadingEnd';
 import { C6TeachingReading } from '../components/C6TeachingReading';
 import { useLearning } from '../learning/react';
-import type { JavaArticle, JavaCourseNode, JavaManifest } from './content-types';
+import type { JavaArticle, JavaCourseNode } from './content-types';
 import { loadJavaArticle, loadJavaManifest } from './repository';
 import { useJavaResource } from './use-resource';
-import { isJavaProgress, javaTopicId, javaExercises } from './identities';
+import { isJavaProgress, javaTopicId } from './identities';
 import { javaLessonIds } from './release.generated';
 import '../python3/python.css';
 import './java.css';
+import { StudioLinks } from '../short-course/Studio';
+import { CourseOutline } from '../course-ui/CourseReader';
 
 const loadIndex = (_: null, signal: AbortSignal) => loadJavaManifest(signal);
 const coursePath = (order: number, id?: string) => '/java/article/' + order + (id ? '/' + id : '');
@@ -33,105 +32,6 @@ export function JavaNavigation() {
 
 export function JavaLoadState({ failed, retry }: { failed: boolean; retry: () => void }) {
   return <CourseLoadState language="Java" failed={failed} retry={retry} />;
-}
-
-function Catalog({ manifest }: { manifest: JavaManifest }) {
-  const navigation = useCourseNavigation('java');
-  const { state } = useLearning();
-  const completed = new Set(
-    state.snapshot?.progress
-      .filter((row) => row.eventType === 'lesson.completed' && isJavaProgress(row))
-      .map((row) => row.subjectRef.id),
-  );
-  const [query, setQuery] = useState('');
-  const keyword = query.trim().toLocaleLowerCase();
-  const leaves = keyword
-    ? (navigation.value?.lessons.filter(([, title]) =>
-        title.toLocaleLowerCase().includes(keyword),
-      ) ?? [])
-    : [];
-  return (
-    <section className="python-catalog course-catalog-panel" aria-label="教材目录">
-      <h2>教材目录</h2>
-      <CourseSearch query={query} change={setQuery} />
-      {manifest.sections.map((section) => {
-        const entries = [
-          ...manifest.chunks
-            .filter((e) => e.parent === section.sourceNodeId)
-            .map((e) => ({
-              order: e.orderInGroup,
-              title: e.titleDisplay,
-              path: coursePath(e.articleSourceOrder),
-              external: false,
-              runnable: Object.values(javaExercises).some(
-                (exercise) => exercise.articleOrder === e.articleSourceOrder,
-              ),
-            })),
-          ...manifest.supplementarySidebarLinks
-            .filter((e) => e.sourceParent === section.sourceNodeId)
-            .map((e) => ({
-              order: e.groupOrder,
-              title: e.title,
-              path: e.url,
-              external: true,
-              runnable: false,
-            })),
-        ]
-          .filter((entry) => entry.title.toLocaleLowerCase().includes(keyword))
-          .sort((a, b) => a.order - b.order);
-        return entries.length ? (
-          <section key={section.sourceNodeId}>
-            <h2>{section.titleOriginal ?? '基础教程'}</h2>
-            <ol className="python-list">
-              {entries.map((e) => (
-                <li
-                  key={e.path}
-                  value={e.order}
-                  data-card-expansion-source={!e.external || undefined}
-                >
-                  {e.external ? (
-                    <a href={e.path} rel="noreferrer">
-                      {e.title}（来源参考）
-                    </a>
-                  ) : (
-                    <>
-                      <CourseOpenLink to={e.path}>{e.title}</CourseOpenLink>
-                      <CourseMode runnable={e.runnable} practice={e.runnable} contains />
-                    </>
-                  )}
-                </li>
-              ))}
-            </ol>
-          </section>
-        ) : null;
-      })}
-      {keyword && leaves.length > 0 && (
-        <section aria-label="匹配小节">
-          <h2>匹配小节</h2>
-          <ul className="python-list">
-            {leaves.map(([id, title, path, mode]) => (
-              <li key={id} data-card-expansion-source>
-                <CourseOpenLink to={path}>{title}</CourseOpenLink>
-                <CourseMode
-                  runnable={mode !== 'reading'}
-                  practice={mode === 'practice'}
-                  completed={completed.has(id)}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {keyword &&
-        leaves.length === 0 &&
-        !manifest.chunks.some((entry) =>
-          entry.titleDisplay.toLocaleLowerCase().includes(keyword),
-        ) &&
-        !manifest.supplementarySidebarLinks.some((entry) =>
-          entry.title.toLocaleLowerCase().includes(keyword),
-        ) && <p role="status">没有匹配的小节。</p>}
-    </section>
-  );
 }
 
 function Tree({ data, order, active }: { data: JavaArticle; order: number; active: string }) {
@@ -200,7 +100,6 @@ function ArticleBody({
   const unread = data.nodes.find(
     (row) => row.leaf && row.status === 'authored' && !completed.has(row.platformRef.id),
   );
-  const [directoryOpen] = useState(() => matchMedia('(min-width: 761px)').matches);
   const node = section ? data.nodes.find((row) => row.platformRef.id === section) : data.nodes[0];
   if (!node)
     return (
@@ -223,10 +122,9 @@ function ArticleBody({
     .find((row) => row.status !== 'context-only');
   return (
     <div className="python-article-grid">
-      <details className="python-directory" open={directoryOpen}>
-        <summary>本篇目录</summary>
+      <CourseOutline current={node.platformRef.id} title="本篇目录">
         <Tree data={data} order={order} active={node.platformRef.id} />
-      </details>
+      </CourseOutline>
       <article className="python-reading" key={node.platformRef.id} ref={panel}>
         <h1 tabIndex={-1}>{node.titleDisplay}</h1>
         {node.leaf && node.status === 'authored' && (
@@ -310,9 +208,11 @@ function Article({ order, section }: { order: number; section?: string }) {
 export default function JavaCoursePage() {
   const { order, section } = useParams();
   const { state } = useLearning();
-  const complete = state.snapshot?.progress.filter(
-    (row) => row.eventType === 'lesson.completed' && isJavaProgress(row),
-  ).length;
+  const completed = new Set(
+    state.snapshot?.progress
+      .filter((row) => row.eventType === 'lesson.completed' && isJavaProgress(row))
+      .map((row) => row.subjectRef.id),
+  );
   const { value, failed, retry } = useJavaResource(null, loadIndex);
   return (
     <section className="python-screen java-screen">
@@ -329,18 +229,18 @@ export default function JavaCoursePage() {
               打开工作台
             </Link>
           </header>
-          <CourseProgress count={complete} total={javaLessonIds.length} label="Java 课程完成进度" />
-          <CourseResume
-            language="java"
-            completed={
-              new Set(
-                state.snapshot?.progress
-                  .filter((row) => row.eventType === 'lesson.completed' && isJavaProgress(row))
-                  .map((row) => row.subjectRef.id),
-              )
-            }
+          <CourseProgress
+            count={state.snapshot ? completed.size : undefined}
+            total={javaLessonIds.length}
+            label="Java 课程完成进度"
           />
-          {value ? <Catalog manifest={value} /> : <JavaLoadState failed={failed} retry={retry} />}
+          <CourseResume language="java" completed={completed} />
+          <StudioLinks language="java" />
+          {value ? (
+            <ArticleCatalog language="java" manifest={value} completed={completed} />
+          ) : (
+            <JavaLoadState failed={failed} retry={retry} />
+          )}
         </>
       )}
     </section>

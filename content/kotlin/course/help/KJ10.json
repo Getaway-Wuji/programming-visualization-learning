@@ -1,0 +1,6 @@
+{
+  "profile": "kotlin-lesson-151.exercise",
+  "why": "在 when 中先分流输入状态，再处理已解析的零、负、正值。确保从 main 真正调用分类函数。",
+  "source": "fun pickup(s: String?): String {\n    val d = s?.toIntOrNull()\n    return when {\n        s == null -> \"未录入\"\n        s == \"\" -> \"未填\"\n        d == null -> \"重填\"\n        d == 0 -> \"现在\"\n        d < 0 -> \"已过时\"\n        else -> \"还有${d}小时\"\n    }\n}\nfun main() {\n    println(pickup(readlnOrNull()))\n}\n",
+  "assistance": "仅在主动查看后显示。求助与判题结果分开记录。"
+}

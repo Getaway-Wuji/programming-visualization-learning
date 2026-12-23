@@ -380,3 +380,31 @@ fn mapping_is_full_document_or_code_only_and_preserves_original_ranges() {
         "unsupported"
     );
 }
+
+#[test]
+fn reserved_stock_needs_the_flag_even_when_stock_exceeds_one() {
+    let source = PROGRAMS
+        .iter()
+        .find(|(name, _)| *name == "nested-if")
+        .unwrap()
+        .1;
+    for (condition, expected) in [("if r == 1:", "passed"), ("if r == n:", "failed")] {
+        let response = judge_request(
+            "py3.practice.nested-if",
+            &source.replace("if r:", condition),
+        );
+        let result = &response["result"];
+        assert_eq!(result["status"], expected);
+        let third = &result["cases"][2];
+        assert_eq!(stdout(&third["packet"]), "reserved\n");
+        assert_eq!(
+            stdout(&third["boundary"]),
+            if expected == "passed" {
+                "reserved\n"
+            } else {
+                "available\n"
+            }
+        );
+        assert_eq!(third["observationMatches"], expected == "passed");
+    }
+}

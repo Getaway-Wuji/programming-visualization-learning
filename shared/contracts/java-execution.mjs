@@ -1,9 +1,9 @@
 // Closed Java EXEC1.7 / STEP1.6 / DIAG1.6 / JUDGE2.2 / EDIT2.2 wire contract.
-const record = (properties) => ({
+const record = (properties, optional = {}) => ({
   type: 'object',
   required: Object.keys(properties),
   additionalProperties: false,
-  properties,
+  properties: { ...properties, ...optional },
 });
 const constant = (value) => ({ const: value });
 const enumeration = (...values) => ({ enum: values });
@@ -105,7 +105,7 @@ export const javaResponseSchema = {
           observationMatches: bool,
           observations: list(record({ seq: positiveCursor, nodeId, tag: constant('print'), value }), 17),
           packet,
-        }), 4),
+        }, { boundary: packet }), 4),
       }),
       variant('edit', {
         ...editIdentity,

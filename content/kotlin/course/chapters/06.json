@@ -1,0 +1,874 @@
+[
+  {
+    "id": "kotlin-lesson-084",
+    "order": 84,
+    "parent": null,
+    "chapter": 6,
+    "kind": "explain",
+    "title": "第 6 章　数据类型",
+    "original": "第 6 章　数据类型",
+    "translation": null,
+    "number": "6",
+    "navigation": "6",
+    "aliases": [
+      "数据类型",
+      "第6章数据类型"
+    ],
+    "page": 118,
+    "source": "kt-src-084",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-085",
+      "kotlin-lesson-086",
+      "kotlin-lesson-091",
+      "kotlin-lesson-094",
+      "kotlin-lesson-099"
+    ],
+    "goal": "为缺失保留位置",
+    "prerequisites": [
+      "kotlin-lesson-083"
+    ],
+    "explanation": "类型限定可保存的值及可用操作。挑选表示方式时先列范围、精度和能否缺失。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "记录可能未报到的分数，Int? 中的 null 表示还没有数值。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "座位号 0 已经有人使用，还能拿 0 表示未知吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "类型限定可保存的值及可用操作。",
+        "记录可能未报到的分数，Int? 中的 null 表示还没有数值。"
+      ],
+      "answer": "会把两种状态合并。用 Int? 可区分 0 和 null。",
+      "pitfall": "用 Int? 可区分 0 和 null。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。",
+    "transfer": {
+      "prompt": "请把输入 7、空行、+、2147483648 的读行与转换结果分两列。",
+      "criteria": "四行都能读到字符串，只有首项转为 7。空行没有数字，单独的正号没有数位，最后一项超出 Int 上界。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-085",
+        "focus": "判断包装值空性"
+      },
+      {
+        "target": "kotlin-lesson-086",
+        "focus": "区分调用语法和装箱"
+      },
+      {
+        "target": "kotlin-lesson-091",
+        "focus": "预测小数截取"
+      },
+      {
+        "target": "kotlin-lesson-094",
+        "focus": "区分读行与解析"
+      },
+      {
+        "target": "kotlin-lesson-099",
+        "focus": "保留缺考状态"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-085",
+    "order": 85,
+    "parent": "kotlin-lesson-084",
+    "chapter": 6,
+    "kind": "read-check",
+    "title": "6.1　回顾Java数据类型",
+    "original": "6.1　回顾Java数据类型",
+    "translation": null,
+    "number": "6.1",
+    "navigation": "6.1",
+    "aliases": [
+      "回顾Java数据类型",
+      "6.1回顾Java数据类型"
+    ],
+    "page": 119,
+    "source": "kt-src-085",
+    "printParent": "kt-src-084",
+    "children": [],
+    "goal": "判断包装值空性",
+    "prerequisites": [
+      "kotlin-lesson-084"
+    ],
+    "explanation": "Java 的原始 int 不容纳 null，包装类 Integer 可以作为空引用。互调要核对空性信息。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Java int 的 0 映射为整数零，不会变成空引用。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-085.check",
+      "prompt": "Java 接口允许 Integer 返回 null，直接按一定有分数处理安全吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Java 的原始 int 不容纳 null，包装类 Integer 可以作为空引用。",
+        "Java int 的 0 映射为整数零，不会变成空引用。"
+      ],
+      "answer": "不安全。应先检查缺失情况，拆箱时才发现会过晚。",
+      "pitfall": "应先检查缺失情况，拆箱时才发现会过晚。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。"
+  },
+  {
+    "id": "kotlin-lesson-086",
+    "order": 86,
+    "parent": "kotlin-lesson-084",
+    "chapter": 6,
+    "kind": "explain",
+    "title": "6.2　Kotlin基本数据类型",
+    "original": "6.2　Kotlin基本数据类型",
+    "translation": null,
+    "number": "6.2",
+    "navigation": "6.2",
+    "aliases": [
+      "Kotlin基本数据类型",
+      "6.2Kotlin基本数据类型"
+    ],
+    "page": 121,
+    "source": "kt-src-086",
+    "printParent": "kt-src-084",
+    "children": [
+      "kotlin-lesson-087",
+      "kotlin-lesson-088",
+      "kotlin-lesson-089",
+      "kotlin-lesson-090"
+    ],
+    "goal": "区分调用语法和装箱",
+    "prerequisites": [
+      "kotlin-lesson-084",
+      "kotlin-lesson-085"
+    ],
+    "explanation": "Kotlin 在源码里用统一的类型和成员访问形式，JVM 后端可为不同位置选择不同表示。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Int 值 7 在源码中能调用转换函数，表达式 7.toString() 得文本 7。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "看到 3 可以调用成员，就能断定每次计算都分配对象吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "Kotlin 在源码里用统一的类型和成员访问形式，JVM 后端可为不同位置选择不同表示。",
+        "Int 值 7 在源码中能调用转换函数，表达式 7.toString() 得文本 7。"
+      ],
+      "answer": "不能。普通 Int 可使用原始表示，装箱还取决于所在位置。",
+      "pitfall": "普通 Int 可使用原始表示，装箱还取决于所在位置。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-087",
+        "focus": "预测越界回绕"
+      },
+      {
+        "target": "kotlin-lesson-088",
+        "focus": "分析小数精度"
+      },
+      {
+        "target": "kotlin-lesson-089",
+        "focus": "区分字符和文本"
+      },
+      {
+        "target": "kotlin-lesson-090",
+        "focus": "写出布尔条件"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-087",
+    "order": 87,
+    "parent": "kotlin-lesson-086",
+    "chapter": 6,
+    "kind": "read-check",
+    "title": "6.2.1　整型类型",
+    "original": "6.2.1　整型类型",
+    "translation": null,
+    "number": "6.2.1",
+    "navigation": "6.2.1",
+    "aliases": [
+      "整型类型",
+      "6.2.1整型类型"
+    ],
+    "page": 121,
+    "source": "kt-src-087",
+    "printParent": "kt-src-086",
+    "children": [],
+    "goal": "预测越界回绕",
+    "prerequisites": [
+      "kotlin-lesson-086"
+    ],
+    "explanation": "选择整数宽度要覆盖中间结果。Int 有符号范围的上界是 2147483647。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "-2147483648 再减 1，按本课回绕规则变成 2147483647。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-087.check",
+      "prompt": "在本课让最大值再加 1，会得到更大的正数吗？",
+      "kind": "解释判断",
+      "hints": [
+        "选择整数宽度要覆盖中间结果。",
+        "-2147483648 再减 1，按本课回绕规则变成 2147483647。"
+      ],
+      "answer": "按 32 位回绕到 -2147483648。只看最终业务值可能低估中间乘积。",
+      "pitfall": "只看最终业务值可能低估中间乘积。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。"
+  },
+  {
+    "id": "kotlin-lesson-088",
+    "order": 88,
+    "parent": "kotlin-lesson-086",
+    "chapter": 6,
+    "kind": "read-check",
+    "title": "6.2.2　浮点类型",
+    "original": "6.2.2　浮点类型",
+    "translation": null,
+    "number": "6.2.2",
+    "navigation": "6.2.2",
+    "aliases": [
+      "浮点类型",
+      "6.2.2浮点类型"
+    ],
+    "page": 123,
+    "source": "kt-src-088",
+    "printParent": "kt-src-086",
+    "children": [],
+    "goal": "分析小数精度",
+    "prerequisites": [
+      "kotlin-lesson-086",
+      "kotlin-lesson-087"
+    ],
+    "explanation": "浮点用有限位表示近似值。很多十进制小数在二进制中无法精确结束。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "用整数分计算 10+20 得 30，金额显示为 0.30 元。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-088.check",
+      "prompt": "以 Double 严格比较 0.1 + 0.2 和 0.3 有何问题？",
+      "kind": "解释判断",
+      "hints": [
+        "浮点用有限位表示近似值。",
+        "用整数分计算 10+20 得 30，金额显示为 0.30 元。"
+      ],
+      "answer": "前者通常是 0.30000000000000004。金额可改用整数分，别直接依赖相等。",
+      "pitfall": "金额可改用整数分，别直接依赖相等。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。"
+  },
+  {
+    "id": "kotlin-lesson-089",
+    "order": 89,
+    "parent": "kotlin-lesson-086",
+    "chapter": 6,
+    "kind": "read-check",
+    "title": "6.2.3　字符类型",
+    "original": "6.2.3　字符类型",
+    "translation": null,
+    "number": "6.2.3",
+    "navigation": "6.2.3",
+    "aliases": [
+      "字符类型",
+      "6.2.3字符类型"
+    ],
+    "page": 124,
+    "source": "kt-src-089",
+    "printParent": "kt-src-086",
+    "children": [],
+    "goal": "区分字符和文本",
+    "prerequisites": [
+      "kotlin-lesson-086",
+      "kotlin-lesson-088"
+    ],
+    "explanation": "Char 表示一个 UTF-16 码元，单引号和双引号给出的类型不同。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "'9' 是字符，9 是整数，表示相同字形却用于不同操作。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-089.check",
+      "prompt": "'A' 和 \"A\" 看起来一样，后者可以直接传给 Char 参数吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Char 表示一个 UTF-16 码元，单引号和双引号给出的类型不同。",
+        "'9' 是字符，9 是整数，表示相同字形却用于不同操作。"
+      ],
+      "answer": "不可以。后者是长度 1 的字符串，需明确取出一个字符。",
+      "pitfall": "后者是长度 1 的字符串，需明确取出一个字符。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。"
+  },
+  {
+    "id": "kotlin-lesson-090",
+    "order": 90,
+    "parent": "kotlin-lesson-086",
+    "chapter": 6,
+    "kind": "read-check",
+    "title": "6.2.4　布尔类型",
+    "original": "6.2.4　布尔类型",
+    "translation": null,
+    "number": "6.2.4",
+    "navigation": "6.2.4",
+    "aliases": [
+      "布尔类型",
+      "6.2.4布尔类型"
+    ],
+    "page": 125,
+    "source": "kt-src-090",
+    "printParent": "kt-src-086",
+    "children": [],
+    "goal": "写出布尔条件",
+    "prerequisites": [
+      "kotlin-lesson-086",
+      "kotlin-lesson-089"
+    ],
+    "explanation": "布尔类型只有 true 和 false。把数量用作条件之前必须说明比较规则。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "余票 2 与条件 seats>0 配合，判断结果为 true。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-090.check",
+      "prompt": "库存为 0，要表示“至少一件”应写什么条件？",
+      "kind": "解释判断",
+      "hints": [
+        "布尔类型只有 true 和 false。",
+        "余票 2 与条件 seats>0 配合，判断结果为 true。"
+      ],
+      "answer": "stock > 0 得 false。直接写 if (stock) 缺少布尔结果。",
+      "pitfall": "直接写 if (stock) 缺少布尔结果。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。"
+  },
+  {
+    "id": "kotlin-lesson-091",
+    "order": 91,
+    "parent": "kotlin-lesson-084",
+    "chapter": 6,
+    "kind": "explain",
+    "title": "6.3　数值类型之间的转换",
+    "original": "6.3　数值类型之间的转换",
+    "translation": null,
+    "number": "6.3",
+    "navigation": "6.3",
+    "aliases": [
+      "数值类型之间的转换",
+      "6.3数值类型之间的转换"
+    ],
+    "page": 127,
+    "source": "kt-src-091",
+    "printParent": "kt-src-084",
+    "children": [
+      "kotlin-lesson-092",
+      "kotlin-lesson-093"
+    ],
+    "goal": "预测小数截取",
+    "prerequisites": [
+      "kotlin-lesson-084",
+      "kotlin-lesson-090"
+    ],
+    "explanation": "数值转换先问目标范围够不够，再问是否容许损失小数部分。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "-3.7 转 Int 得 -3，舍弃小数部分时向零靠近。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "把 3.9 转成整数用于计件，能自动四舍五入成 4 吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "数值转换先问目标范围够不够，再问是否容许损失小数部分。",
+        "-3.7 转 Int 得 -3，舍弃小数部分时向零靠近。"
+      ],
+      "answer": "toInt() 对这个值截向零，得到 3。需要舍入时另选规则。",
+      "pitfall": "需要舍入时另选规则。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-092",
+        "focus": "区分变量和字面量转换"
+      },
+      {
+        "target": "kotlin-lesson-093",
+        "focus": "定位先发生的整除"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-092",
+    "order": 92,
+    "parent": "kotlin-lesson-091",
+    "chapter": 6,
+    "kind": "read-check",
+    "title": "6.3.1　赋值与显式转换",
+    "original": "6.3.1　赋值与显式转换",
+    "translation": null,
+    "number": "6.3.1",
+    "navigation": "6.3.1",
+    "aliases": [
+      "赋值与显式转换",
+      "6.3.1赋值与显式转换"
+    ],
+    "page": 127,
+    "source": "kt-src-092",
+    "printParent": "kt-src-091",
+    "children": [],
+    "goal": "区分变量和字面量转换",
+    "prerequisites": [
+      "kotlin-lesson-091"
+    ],
+    "explanation": "已声明的数值变量赋给另一数值类型时，需要显式表达转换意图。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把 Int 变量 7 调用 toLong() 后得到可传给 Long 参数的值。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-092.check",
+      "prompt": "val n = 4 后写 val m: Long = n 可行吗？",
+      "kind": "解释判断",
+      "hints": [
+        "已声明的数值变量赋给另一数值类型时，需要显式表达转换意图。",
+        "把 Int 变量 7 调用 toLong() 后得到可传给 Long 参数的值。"
+      ],
+      "answer": "不行。用 n.toLong()。能直接把字面量 4 写在 Long 位置并不能推及变量。",
+      "pitfall": "用 n.toLong()。能直接把字面量 4 写在 Long 位置并不能推及变量。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。"
+  },
+  {
+    "id": "kotlin-lesson-093",
+    "order": 93,
+    "parent": "kotlin-lesson-091",
+    "chapter": 6,
+    "kind": "read-check",
+    "title": "6.3.2　数学计算与隐式转换",
+    "original": "6.3.2　数学计算与隐式转换",
+    "translation": null,
+    "number": "6.3.2",
+    "navigation": "6.3.2",
+    "aliases": [
+      "数学计算与隐式转换",
+      "6.3.2数学计算与隐式转换"
+    ],
+    "page": 128,
+    "source": "kt-src-093",
+    "printParent": "kt-src-091",
+    "children": [],
+    "goal": "定位先发生的整除",
+    "prerequisites": [
+      "kotlin-lesson-091",
+      "kotlin-lesson-092"
+    ],
+    "explanation": "混合运算的结果类型由所选运算函数决定。先发生的整数除法不会因后来转换而重算。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "7/2 先求得 3，再转浮点只能得到 3.0。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-093.check",
+      "prompt": "(5 / 2).toDouble() 与 5 / 2.0 差多少？",
+      "kind": "解释判断",
+      "hints": [
+        "混合运算的结果类型由所选运算函数决定。",
+        "7/2 先求得 3，再转浮点只能得到 3.0。"
+      ],
+      "answer": "依次为 2.0 和 2.5。想保留半份，应在除法之前引入浮点数。",
+      "pitfall": "想保留半份，应在除法之前引入浮点数。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。"
+  },
+  {
+    "id": "kotlin-lesson-094",
+    "order": 94,
+    "parent": "kotlin-lesson-084",
+    "chapter": 6,
+    "kind": "explain",
+    "title": "6.4　可空类型",
+    "original": "6.4　可空类型",
+    "translation": null,
+    "number": "6.4",
+    "navigation": "6.4",
+    "aliases": [
+      "可空类型",
+      "6.4可空类型"
+    ],
+    "page": 130,
+    "source": "kt-src-094",
+    "printParent": "kt-src-084",
+    "children": [
+      "kotlin-lesson-095",
+      "kotlin-lesson-096",
+      "kotlin-lesson-097",
+      "kotlin-lesson-098"
+    ],
+    "goal": "区分读行与解析",
+    "prerequisites": [
+      "kotlin-lesson-084",
+      "kotlin-lesson-093"
+    ],
+    "explanation": "可空类型给未提供的值留下明确位置。读取、转换和选择替代值可以分别失败。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "读到文本 \"0\" 可成功转为 0，不需要后备值。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "读到 \"x\" 转整数得到 null，能据此断定已到文件末尾吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "可空类型给未提供的值留下明确位置。",
+        "读到文本 \"0\" 可成功转为 0，不需要后备值。"
+      ],
+      "answer": "不能。解析和读行是两个事件，原行仍能证明有输入。",
+      "pitfall": "解析和读行是两个事件，原行仍能证明有输入。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-095",
+        "focus": "分辨空行和无行"
+      },
+      {
+        "target": "kotlin-lesson-096",
+        "focus": "标记安全调用的跳过段"
+      },
+      {
+        "target": "kotlin-lesson-097",
+        "focus": "判断断言失败位置"
+      },
+      {
+        "target": "kotlin-lesson-098",
+        "focus": "预判下一次读取"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-095",
+    "order": 95,
+    "parent": "kotlin-lesson-094",
+    "chapter": 6,
+    "kind": "run+judge",
+    "title": "6.4.1　可空类型概念",
+    "original": "6.4.1　可空类型概念",
+    "translation": null,
+    "number": "6.4.1",
+    "navigation": "6.4.1",
+    "aliases": [
+      "可空类型概念",
+      "6.4.1可空类型概念"
+    ],
+    "page": 130,
+    "source": "kt-src-095",
+    "printParent": "kt-src-094",
+    "children": [],
+    "goal": "分辨空行和无行",
+    "prerequisites": [
+      "kotlin-lesson-094"
+    ],
+    "explanation": "问号属于类型。String? 可容纳普通文本、空字符串和 null，后两者要分别判断。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "String? 的空串有长度 0，null 则没有可直接读取的长度。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "空白表单提交一个换行和根本没有提交，先检查哪个条件？",
+      "kind": "课堂讨论",
+      "hints": [
+        "问号属于类型。",
+        "String? 的空串有长度 0，null 则没有可直接读取的长度。"
+      ],
+      "answer": "先检查 s == null 区分无行，再用 s == \"\" 认出空行。直接跳到转数会丢失区别。",
+      "pitfall": "直接跳到转数会丢失区别。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-095.example",
+      "key": "KEX03",
+      "title": "有一行吗",
+      "source": "fun main() {\n    val s: String? = readlnOrNull()\n    println(if (s == null) \"EOF\" else \"文本\")\n}\n",
+      "input": "Ada",
+      "stdout": "文本\n",
+      "observe": "EOF 不消耗，空行消耗一个换行",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-095.exercise",
+      "key": "KJ03",
+      "title": "天数输入分类",
+      "task": "只看首行，按顺序区分 EOF、空串、无法转成 Int 的文本及有效数，输出 缺、空、错、数。 运行时须观察到条件分支。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "12",
+      "stdout": "数\n",
+      "caseCount": 4,
+      "hints": [
+        "空行、一个空格、零是三种不同文本。",
+        "先问有没有原始行。只有读到行才区分长度和解析成败。"
+      ],
+      "solution": "help/KJ03.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    },
+    "bridge": {
+      "links": [
+        "kotlin-lesson-094",
+        "kotlin-lesson-104"
+      ],
+      "text": "先把 readlnOrNull() 看成读一行。?.toIntOrNull() 在有文本时尝试转数，?: 只在结果缺失时取备用值。println 把结果写成一行，美元符引入要显示的值。"
+    }
+  },
+  {
+    "id": "kotlin-lesson-096",
+    "order": 96,
+    "parent": "kotlin-lesson-094",
+    "chapter": 6,
+    "kind": "run+judge",
+    "title": "6.4.2　使用安全调用运算符（?.）",
+    "original": "6.4.2　使用安全调用运算符（?.）",
+    "translation": null,
+    "number": "6.4.2",
+    "navigation": "6.4.2",
+    "aliases": [
+      "使用安全调用运算符（?.）",
+      "6.4.2使用安全调用运算符（?.）"
+    ],
+    "page": 130,
+    "source": "kt-src-096",
+    "printParent": "kt-src-094",
+    "children": [],
+    "goal": "标记安全调用的跳过段",
+    "prerequisites": [
+      "kotlin-lesson-094",
+      "kotlin-lesson-095"
+    ],
+    "explanation": "安全调用先算出接收者。姓名缺失时跳过 length，留下 null，后面的 ?: 才提供缺省值。空行仍交给 String 取长。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "输入 Ada 先得到非空文本，?.length 产生 3，备用表达式被跳过。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "输入只有一个 😀，再分别试空行和直接结束。哪次会执行 -1？",
+      "kind": "课堂讨论",
+      "hints": [
+        "安全调用先算出接收者。",
+        "输入 Ada 先得到非空文本，?.length 产生 3，备用表达式被跳过。"
+      ],
+      "answer": "三次依次输出 2、0、-1。表情占两个 UTF-16 码元。仅最后一次没读到行，把长度 0 当缺失会误报空姓名。",
+      "pitfall": "表情占两个 UTF-16 码元。仅最后一次没读到行，把长度 0 当缺失会误报空姓名。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-096.example",
+      "key": "KEX04",
+      "title": "姓名栏长度",
+      "source": "fun main() {\n    val s: String? = readlnOrNull()\n    println(s?.length ?: -1)\n}\n",
+      "input": "Ada",
+      "stdout": "3\n",
+      "observe": "null 跳过 length。空串不执行 -1",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-096.exercise",
+      "key": "KJ04",
+      "title": "门牌是否缺失",
+      "task": "未提供首行输出 ?，否则输出前缀 # 和首行 UTF-16 长度。 运行时须观察到条件分支。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "A",
+      "stdout": "#1\n",
+      "caseCount": 4,
+      "hints": [
+        "试试有行却一个字符也没有的门牌。",
+        "先判断有没有读到行，再在非空分支取 UTF-16 长度。"
+      ],
+      "solution": "help/KJ04.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    },
+    "bridge": {
+      "links": [
+        "kotlin-lesson-094",
+        "kotlin-lesson-104"
+      ],
+      "text": "先把 readlnOrNull() 看成读一行。?.toIntOrNull() 在有文本时尝试转数，?: 只在结果缺失时取备用值。println 把结果写成一行，美元符引入要显示的值。"
+    }
+  },
+  {
+    "id": "kotlin-lesson-097",
+    "order": 97,
+    "parent": "kotlin-lesson-094",
+    "chapter": 6,
+    "kind": "read-check",
+    "title": "6.4.3　非空断言运算符（!!）",
+    "original": "6.4.3　非空断言运算符（!!）",
+    "translation": null,
+    "number": "6.4.3",
+    "navigation": "6.4.3",
+    "aliases": [
+      "非空断言运算符（!!）",
+      "6.4.3非空断言运算符（!!）"
+    ],
+    "page": 131,
+    "source": "kt-src-097",
+    "printParent": "kt-src-094",
+    "children": [],
+    "goal": "判断断言失败位置",
+    "prerequisites": [
+      "kotlin-lesson-094",
+      "kotlin-lesson-096"
+    ],
+    "explanation": "双叹号把非空保证交给程序员。接收者真为空时会抛异常，本课只作阅读。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "非空值 \"AB\" 使用非空断言仍为原文本，断言没有改变内容。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-097.check",
+      "prompt": "昵称缺失时求 name!!.length，能自动得到 0 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "双叹号把非空保证交给程序员。",
+        "非空值 \"AB\" 使用非空断言仍为原文本，断言没有改变内容。"
+      ],
+      "answer": "取长度前就会失败。要允许缺失，可用安全调用并显式给后备值。",
+      "pitfall": "要允许缺失，可用安全调用并显式给后备值。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。"
+  },
+  {
+    "id": "kotlin-lesson-098",
+    "order": 98,
+    "parent": "kotlin-lesson-094",
+    "chapter": 6,
+    "kind": "run+judge",
+    "title": "6.4.4　使用Elvis运算符（?:）",
+    "original": "6.4.4　使用Elvis运算符（?:）",
+    "translation": null,
+    "number": "6.4.4",
+    "navigation": "6.4.4",
+    "aliases": [
+      "使用Elvis运算符（?:）",
+      "6.4.4使用Elvis运算符（?:）"
+    ],
+    "page": 132,
+    "source": "kt-src-098",
+    "printParent": "kt-src-094",
+    "children": [],
+    "goal": "预判下一次读取",
+    "prerequisites": [
+      "kotlin-lesson-094",
+      "kotlin-lesson-097"
+    ],
+    "explanation": "Elvis 只在左侧为 null 时计算右侧。后备项如果读行，会改变下一次输入的位置。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "第一行 x、第二行 8，第一次转数失败后读取第二行，得到 8。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "依次输入 0、7、甲，优先取首个可转的数再读标签，标签是哪行？",
+      "kind": "课堂讨论",
+      "hints": [
+        "Elvis 只在左侧为 null 时计算右侧。",
+        "第一行 x、第二行 8，第一次转数失败后读取第二行，得到 8。"
+      ],
+      "answer": "读到 7。首行已经成功得到 0，后备读取没有发生，甲仍未消费。",
+      "pitfall": "首行已经成功得到 0，后备读取没有发生，甲仍未消费。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-098.example",
+      "key": "KEX05",
+      "title": "无效时才读下一行",
+      "source": "fun main() {\n    val x = readlnOrNull()?.toIntOrNull() ?: readlnOrNull()?.toIntOrNull() ?: -1\n    println(x)\n}\n",
+      "input": "7\n4",
+      "stdout": "7\n",
+      "observe": "首行有效时游标停在第二行前",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-098.exercise",
+      "key": "KJ05",
+      "title": "替补值与余行",
+      "task": "首行解析失败才尝试第二行，均失败取 0。输出取值、斜线及接下来的一行，EOF 用 - 表示。 运行时须观察到Elvis 选择。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "4\n9\n7",
+      "stdout": "4/9\n",
+      "caseCount": 4,
+      "hints": [
+        "让首行是 0，给后两行填上不同的词。",
+        "先在纸上标记下一条未读行。把备用读取放在 Elvis 的右边。"
+      ],
+      "solution": "help/KJ05.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    },
+    "bridge": {
+      "links": [
+        "kotlin-lesson-094",
+        "kotlin-lesson-104"
+      ],
+      "text": "先把 readlnOrNull() 看成读一行。?.toIntOrNull() 在有文本时尝试转数，?: 只在结果缺失时取备用值。println 把结果写成一行，美元符引入要显示的值。"
+    }
+  },
+  {
+    "id": "kotlin-lesson-099",
+    "order": 99,
+    "parent": "kotlin-lesson-084",
+    "chapter": 6,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 133,
+    "source": "kt-src-099",
+    "printParent": "kt-src-084",
+    "children": [],
+    "goal": "保留缺考状态",
+    "prerequisites": [
+      "kotlin-lesson-084",
+      "kotlin-lesson-098"
+    ],
+    "explanation": "判断缺失、转换数字和决定缺省值要按业务顺序拆开。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "给原始文本和解析值分别留一格，\"abc\" 与 null 两格可以同时出现。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-099.check",
+      "prompt": "考试缺考与零分要分别统计，能先用 ?: 0 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "判断缺失、转换数字和决定缺省值要按业务顺序拆开。",
+        "给原始文本和解析值分别留一格，\"abc\" 与 null 两格可以同时出现。"
+      ],
+      "answer": "这样两者都成了 0。应在可空结果尚未合并时记录缺考。",
+      "pitfall": "应在可空结果尚未合并时记录缺考。"
+    },
+    "limit": "类型辨析只作阅读。运行区仅有 Int、Boolean、String 及其可空形式等明确子集。"
+  }
+]

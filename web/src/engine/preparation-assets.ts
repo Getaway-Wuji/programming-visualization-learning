@@ -85,6 +85,27 @@ export async function preparationAssets(engine: PreparationEngine): Promise<Prep
       ]);
       return { store: module.rust2018ModuleStore, workers: [worker.default] };
     }
+    case 'csharp': {
+      const [runtime, worker] = await Promise.all([
+        import('../csharp-course/runtime'),
+        import('./csharp-worker.ts?worker&url'),
+      ]);
+      return { store: runtime.store, workers: [worker.default] };
+    }
+    case 'go': {
+      const [runtime, worker] = await Promise.all([
+        import('../go-course/runtime'),
+        import('./go-worker.ts?worker&url'),
+      ]);
+      return { store: runtime.store, workers: [worker.default] };
+    }
+    case 'kotlin': {
+      const [runtime, worker] = await Promise.all([
+        import('../kotlin-course/runtime'),
+        import('./kotlin-worker.ts?worker&url'),
+      ]);
+      return { store: runtime.store, workers: [worker.default] };
+    }
     case 'mysql': {
       const [module, worker] = await Promise.all([
         import('./mysql-client'),

@@ -1,6 +1,6 @@
 :root[data-appearance] .p05-app #primary-navigation {
   --sidebar-selection-fill: var(--p05-active);
-  --sidebar-selection-edge: color-mix(in srgb, var(--p05-accent) 26%, var(--p05-border));
+  --sidebar-selection-edge: transparent;
   --sidebar-selection-shadow: none;
   position: relative;
   isolation: isolate;
@@ -41,15 +41,19 @@
   left: 0;
   z-index: -1;
   border: 1px solid var(--sidebar-selection-edge);
-  border-radius: 999px;
+  border-radius: var(--appearance-control-radius);
   background: var(--sidebar-selection-fill);
   box-shadow: var(--sidebar-selection-shadow);
   pointer-events: none;
 }
 
 :root[data-appearance] .p05-app #primary-navigation .nav-link {
-  border-radius: 999px;
+  border-radius: var(--appearance-control-radius);
   transition: color 150ms ease;
+}
+
+:root[data-appearance='minimal'] .p05-app #primary-navigation {
+  --sidebar-selection-fill: color-mix(in srgb, var(--p05-accent) 9%, var(--p05-surface));
 }
 
 :root[data-appearance] .p05-app #primary-navigation .nav-link[aria-current='page'] {
@@ -59,8 +63,8 @@
   box-shadow: var(--sidebar-selection-shadow);
 }
 
-:root[data-appearance] .p05-app #primary-navigation .nav-link[aria-current='page']::before {
-  content: none;
+:root[data-appearance='minimal'] .p05-app #primary-navigation .nav-link[aria-current='page'] {
+  color: var(--p05-accent);
 }
 
 @media (min-width: 1101px) and (forced-colors: none) {

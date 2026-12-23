@@ -1,12 +1,15 @@
+import { validateExperiment } from '../short-course/validation';
+import { supportsCourse } from './course-versions';
+import { assertActiveCourseMeta } from './active-course-meta';
 import { courseTransaction, type CourseState, type CourseRecipe } from './c6-course';
-import { assertMysqlMeta, MYSQL_DB_VERSION, MYSQL_STORES } from './mysql-meta';
+import { MYSQL_DB_VERSION, MYSQL_STORES } from './mysql-meta';
 import {
   isMysqlDocument,
   isMysqlLesson,
   isMysqlProgress,
   mysqlExercise,
 } from '../mysql-course/identities';
-import { canonicalMysqlJson, mysqlBytes, validateMysqlSession } from '../engine/mysql-data';
+import { canonicalMysqlJson, mysqlBytes, validateMysqlSession } from '../engine/mysql-state';
 import type { MysqlSession } from '../engine/mysql-types';
 import { assertPublicRef, isSafeUint, isUtcTime, isUuid, validationInternals } from './validation';
 import type { PublicRef } from './model';
@@ -17,6 +20,7 @@ export interface MysqlDraftInput {
   session: MysqlSession;
 }
 export interface MysqlDraft extends MysqlDraftInput {
+  experiment?: import('../short-course/catalog').Experiment;
   draftVersion: '1.0.0';
   generation: string;
   documentId: string;
@@ -113,7 +117,8 @@ export function assertMysqlDraftInput(value: unknown): asserts value is MysqlDra
   }
 }
 export function assertMysqlCourseState({ snapshot, rows }: MysqlCourseState) {
-  assertMysqlMeta(snapshot.meta);
+  assertActiveCourseMeta(snapshot.meta);
+  requireRule(snapshot.meta.dbVersion >= MYSQL_DB_VERSION);
   requireRule(rows.activities.length <= 312 && rows.drafts.length <= 64);
   const revisions = (v: { generation: string; revision: number }) =>
     v.generation === snapshot.meta.generation &&
@@ -131,15 +136,17 @@ export function assertMysqlCourseState({ snapshot, rows }: MysqlCourseState) {
       'updatedAt',
       'source',
       'session',
+      ...(d.experiment ? ['experiment'] : []),
     ]);
     requireRule(
       d.draftVersion === '1.0.0' &&
         revisions(d) &&
-        isMysqlDocument(d.documentId) &&
+        (isMysqlDocument(d.documentId) || !!d.experiment) &&
         isUtcTime(d.updatedAt) &&
         !documents.has(d.documentId),
     );
     documents.add(d.documentId);
+    bytes += validateExperiment('mysql', d.documentId, d.experiment);
     assertMysqlDraftInput({ source: d.source, session: d.session });
     bytes += mysqlBytes(canonicalMysqlJson({ source: d.source, session: d.session }));
   }
@@ -214,6 +221,7 @@ export function mysqlCourseTransaction(
   factory: IDBFactory,
   options?: { generation?: string; revision?: number; prepare?: PrepareMysqlCourse },
 ) {
-  if (db.version !== MYSQL_DB_VERSION) throw new StorageError('S_CONTENT_INCOMPATIBLE');
+  if (!supportsCourse(db.version, MYSQL_DB_VERSION))
+    throw new StorageError('S_CONTENT_INCOMPATIBLE');
   return courseTransaction(db, factory, MYSQL_STORES, assertMysqlCourseState, options);
 }

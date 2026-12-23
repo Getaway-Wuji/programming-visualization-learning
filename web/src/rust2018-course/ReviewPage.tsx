@@ -1,3 +1,5 @@
+import { StudioLinks } from '../short-course/Studio';
+import { supportsCourse } from '../storage/course-versions';
 import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { useLearning } from '../learning/react';
@@ -8,14 +10,14 @@ import { rustExercise } from './identities';
 export default function RustReviewPage() {
   const { service, state } = useLearning();
   const enabled =
-    [14, 15].includes(state.snapshot?.meta.dbVersion ?? 0) && state.recovery?.writable !== false;
+    supportsCourse(state.snapshot?.meta.dbVersion ?? 0, 14) && state.recovery?.writable !== false;
   const epoch = state.sessionEpoch;
   const load = useCallback(
-    async () => (enabled ? (await service.readRustCourse(epoch)).activities : []),
+    async () => (enabled ? await service.readRustCourse(epoch) : null),
     [service, enabled, epoch],
   );
   const result = useJavaResource(`${epoch}:${state.snapshot?.meta.revision}`, load);
-  const rows = (result.value ?? [])
+  const rows = (result.value?.activities ?? [])
     .filter((row) => row.kind === 'exercise')
     .sort((a, b) => b.latestAttempt.at.localeCompare(a.latestAttempt.at));
   return (
@@ -29,6 +31,7 @@ export default function RustReviewPage() {
           返回课程
         </Link>
       </header>
+      <StudioLinks language="rust" drafts={result.value?.drafts} />{' '}
       <section className="rust-sheet" aria-label="本地判题记录">
         <h2>最近提交</h2>
         {!enabled ? (

@@ -1,0 +1,1378 @@
+[
+  {
+    "id": "kotlin-lesson-452",
+    "order": 452,
+    "parent": null,
+    "chapter": 28,
+    "kind": "explain",
+    "title": "第 28 章　项目实战1：开发PetStore宠物商店项目",
+    "original": "第 28 章　项目实战1：开发PetStore宠物商店项目",
+    "translation": null,
+    "number": "28",
+    "navigation": "28",
+    "aliases": [
+      "项目实战1：开发PetStore宠物商店项目",
+      "第28章项目实战1：开发PetStore宠物商店项目"
+    ],
+    "page": 516,
+    "source": "kt-src-452",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-453",
+      "kotlin-lesson-460",
+      "kotlin-lesson-464",
+      "kotlin-lesson-468",
+      "kotlin-lesson-472",
+      "kotlin-lesson-478"
+    ],
+    "goal": "区分购物车与已成交订单",
+    "prerequisites": [
+      "kotlin-lesson-451"
+    ],
+    "explanation": "把宠物商店拆成商品浏览、购物车和持久化几个协作部分。本项目通过虚构商品推演整个订单过程。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "顾客选了单价 6 元的用品两件，购物车小计 12 元，订单仍待确认。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "顾客把两件商品放入购物车后关闭窗口，是否已经成交？",
+      "kind": "课堂讨论",
+      "hints": [
+        "把宠物商店拆成商品浏览、购物车和持久化几个协作部分。",
+        "顾客选了单价 6 元的用品两件，购物车小计 12 元，订单仍待确认。"
+      ],
+      "answer": "不能认定成交。加入购物车和订单确认应有独立的状态变化。",
+      "pitfall": "加入购物车和订单确认应有独立的状态变化。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。",
+    "transfer": {
+      "prompt": "从点击加购到确认购买，画出编号 7、数量 2 的去向，库存只剩 1 时在哪一步拦截？",
+      "criteria": "窗口提交编号和数量，业务层核对可售量，持久层在实际保存时还要保证库存约束。失败返回数量提示，保留购物车且不新增成交记录。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-453",
+        "focus": "补全缺货处理路径"
+      },
+      {
+        "target": "kotlin-lesson-460",
+        "focus": "设计最小商品数据集"
+      },
+      {
+        "target": "kotlin-lesson-464",
+        "focus": "查找资源打包缺口"
+      },
+      {
+        "target": "kotlin-lesson-468",
+        "focus": "区分查询为空与访问失败"
+      },
+      {
+        "target": "kotlin-lesson-472",
+        "focus": "阻止结账重复触发"
+      },
+      {
+        "target": "kotlin-lesson-478",
+        "focus": "识别对源码目录的依赖"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-453",
+    "order": 453,
+    "parent": "kotlin-lesson-452",
+    "chapter": 28,
+    "kind": "explain",
+    "title": "28.1　系统分析与设计",
+    "original": "28.1　系统分析与设计",
+    "translation": null,
+    "number": "28.1",
+    "navigation": "28.1",
+    "aliases": [
+      "系统分析与设计",
+      "28.1系统分析与设计"
+    ],
+    "page": 517,
+    "source": "kt-src-453",
+    "printParent": "kt-src-452",
+    "children": [
+      "kotlin-lesson-454",
+      "kotlin-lesson-455",
+      "kotlin-lesson-456",
+      "kotlin-lesson-457",
+      "kotlin-lesson-458",
+      "kotlin-lesson-459"
+    ],
+    "goal": "补全缺货处理路径",
+    "prerequisites": [
+      "kotlin-lesson-452"
+    ],
+    "explanation": "系统设计先描述顾客要完成的动作，再为每个动作指定数据、检查和失败反馈。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "从搜索到加入购物车的路径至少涉及商品列表、数量检查和反馈。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "顾客从列表点进购物车发现缺货，原型只画了成功页面，漏了什么？",
+      "kind": "课堂讨论",
+      "hints": [
+        "系统设计先描述顾客要完成的动作，再为每个动作指定数据、检查和失败反馈。",
+        "从搜索到加入购物车的路径至少涉及商品列表、数量检查和反馈。"
+      ],
+      "answer": "缺少库存不足的反馈与修改数量入口，失败后也要能继续操作。",
+      "pitfall": "缺少库存不足的反馈与修改数量入口，失败后也要能继续操作。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-454",
+        "focus": "找出只读业务操作"
+      },
+      {
+        "target": "kotlin-lesson-455",
+        "focus": "检验购买数量边界"
+      },
+      {
+        "target": "kotlin-lesson-456",
+        "focus": "保留跨窗口选择"
+      },
+      {
+        "target": "kotlin-lesson-457",
+        "focus": "划分订单头与明细"
+      },
+      {
+        "target": "kotlin-lesson-458",
+        "focus": "统一不同入口的库存检查"
+      },
+      {
+        "target": "kotlin-lesson-459",
+        "focus": "确定清空购物车的时机"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-454",
+    "order": 454,
+    "parent": "kotlin-lesson-453",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.1.1　项目概述",
+    "original": "28.1.1　项目概述",
+    "translation": null,
+    "number": "28.1.1",
+    "navigation": "28.1.1",
+    "aliases": [
+      "项目概述",
+      "28.1.1项目概述"
+    ],
+    "page": 517,
+    "source": "kt-src-454",
+    "printParent": "kt-src-453",
+    "children": [],
+    "goal": "找出只读业务操作",
+    "prerequisites": [
+      "kotlin-lesson-453"
+    ],
+    "explanation": "项目范围要让一条最短购买路径可走通。先列参与者和交付结果，再决定需要哪些窗口。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "访客查看价格后离开，商品库存保持原值。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-454.check",
+      "prompt": "用户只查看商品价格，必须先产生一张订单记录吗？",
+      "kind": "解释判断",
+      "hints": [
+        "项目范围要让一条最短购买路径可走通。",
+        "访客查看价格后离开，商品库存保持原值。"
+      ],
+      "answer": "不需要。浏览是查询，确认购买才需要成交记录。",
+      "pitfall": "浏览是查询，确认购买才需要成交记录。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-455",
+    "order": 455,
+    "parent": "kotlin-lesson-453",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.1.2　需求分析",
+    "original": "28.1.2　需求分析",
+    "translation": null,
+    "number": "28.1.2",
+    "navigation": "28.1.2",
+    "aliases": [
+      "需求分析",
+      "28.1.2需求分析"
+    ],
+    "page": 517,
+    "source": "kt-src-455",
+    "printParent": "kt-src-453",
+    "children": [],
+    "goal": "检验购买数量边界",
+    "prerequisites": [
+      "kotlin-lesson-453",
+      "kotlin-lesson-454"
+    ],
+    "explanation": "把“能购买”写成可验证的条件，覆盖库存刚好够和少一件的两侧。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "剩 1 件时要求购买 2 件，应显示数量不足并保留原库存。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-455.check",
+      "prompt": "库存 2，分别请求 2 和 3，应该给出什么结果？",
+      "kind": "解释判断",
+      "hints": [
+        "把“能购买”写成可验证的条件，覆盖库存刚好够和少一件的两侧。",
+        "剩 1 件时要求购买 2 件，应显示数量不足并保留原库存。"
+      ],
+      "answer": "2 可接受，3 应阻止并说明可用数量。用严格小于会误拒绝前者。",
+      "pitfall": "用严格小于会误拒绝前者。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-456",
+    "order": 456,
+    "parent": "kotlin-lesson-453",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.1.3　原型设计",
+    "original": "28.1.3　原型设计",
+    "translation": null,
+    "number": "28.1.3",
+    "navigation": "28.1.3",
+    "aliases": [
+      "原型设计",
+      "28.1.3原型设计"
+    ],
+    "page": 518,
+    "source": "kt-src-456",
+    "printParent": "kt-src-453",
+    "children": [],
+    "goal": "保留跨窗口选择",
+    "prerequisites": [
+      "kotlin-lesson-453",
+      "kotlin-lesson-455"
+    ],
+    "explanation": "原型要画清用户从哪来、下一步去哪，以及返回时保留什么。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "商品列表选中第 7 项后返回，恢复对应商品比固定滚到顶部更方便。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-456.check",
+      "prompt": "车里已有两件，返回商品列表再进购物车，若没有提交或清空，应看到几件？",
+      "kind": "解释判断",
+      "hints": [
+        "原型要画清用户从哪来、下一步去哪，以及返回时保留什么。",
+        "商品列表选中第 7 项后返回，恢复对应商品比固定滚到顶部更方便。"
+      ],
+      "answer": "仍是两件。窗口重建不应顺便丢掉会话中的购物车。",
+      "pitfall": "窗口重建不应顺便丢掉会话中的购物车。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-457",
+    "order": 457,
+    "parent": "kotlin-lesson-453",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.1.4　数据库设计",
+    "original": "28.1.4　数据库设计",
+    "translation": null,
+    "number": "28.1.4",
+    "navigation": "28.1.4",
+    "aliases": [
+      "数据库设计",
+      "28.1.4数据库设计"
+    ],
+    "page": 519,
+    "source": "kt-src-457",
+    "printParent": "kt-src-453",
+    "children": [],
+    "goal": "划分订单头与明细",
+    "prerequisites": [
+      "kotlin-lesson-453",
+      "kotlin-lesson-456"
+    ],
+    "explanation": "订单头保存订单共用数据，明细保存各商品的数量和成交单价。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "订单 15 的两行明细共用订单号，各自保留不同的商品编号。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-457.check",
+      "prompt": "一笔订单包含三种商品，至少要几条头记录、几条明细？",
+      "kind": "解释判断",
+      "hints": [
+        "订单头保存订单共用数据，明细保存各商品的数量和成交单价。",
+        "订单 15 的两行明细共用订单号，各自保留不同的商品编号。"
+      ],
+      "answer": "一条订单头、三条明细。把三个商品塞进一个名称字段会妨碍统计。",
+      "pitfall": "把三个商品塞进一个名称字段会妨碍统计。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-458",
+    "order": 458,
+    "parent": "kotlin-lesson-453",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.1.5　架构设计",
+    "original": "28.1.5　架构设计",
+    "translation": null,
+    "number": "28.1.5",
+    "navigation": "28.1.5",
+    "aliases": [
+      "架构设计",
+      "28.1.5架构设计"
+    ],
+    "page": 521,
+    "source": "kt-src-458",
+    "printParent": "kt-src-453",
+    "children": [],
+    "goal": "统一不同入口的库存检查",
+    "prerequisites": [
+      "kotlin-lesson-453",
+      "kotlin-lesson-457"
+    ],
+    "explanation": "分层让窗口收集输入，业务逻辑判断是否可买，持久层处理存取。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一个金额计算服务既可供购物车预览，也可供提交前复核。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-458.check",
+      "prompt": "从按钮改成键盘下单，是否需要再写一套库存规则？",
+      "kind": "解释判断",
+      "hints": [
+        "分层让窗口收集输入，业务逻辑判断是否可买，持久层处理存取。",
+        "同一个金额计算服务既可供购物车预览，也可供提交前复核。"
+      ],
+      "answer": "不应重复。两种交互都调用相同业务操作，避免一条路径漏检。",
+      "pitfall": "两种交互都调用相同业务操作，避免一条路径漏检。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-459",
+    "order": 459,
+    "parent": "kotlin-lesson-453",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.1.6　系统设计",
+    "original": "28.1.6　系统设计",
+    "translation": null,
+    "number": "28.1.6",
+    "navigation": "28.1.6",
+    "aliases": [
+      "系统设计",
+      "28.1.6系统设计"
+    ],
+    "page": 523,
+    "source": "kt-src-459",
+    "printParent": "kt-src-453",
+    "children": [],
+    "goal": "确定清空购物车的时机",
+    "prerequisites": [
+      "kotlin-lesson-453",
+      "kotlin-lesson-458"
+    ],
+    "explanation": "用一次结账梳理各层协作。确认成功后才能同步清空购物车和更新界面。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "订单写入确认后再提示成功，页面上的待购件数变为 0。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-459.check",
+      "prompt": "保存明细失败但界面先显示完成，应调整哪一步？",
+      "kind": "解释判断",
+      "hints": [
+        "用一次结账梳理各层协作。",
+        "订单写入确认后再提示成功，页面上的待购件数变为 0。"
+      ],
+      "answer": "把成功提示移到保存确认之后，失败时保留购物车便于修正。",
+      "pitfall": "把成功提示移到保存确认之后，失败时保留购物车便于修正。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-460",
+    "order": 460,
+    "parent": "kotlin-lesson-452",
+    "chapter": 28,
+    "kind": "explain",
+    "title": "28.2　任务1：创建数据库",
+    "original": "28.2　任务1：创建数据库",
+    "translation": null,
+    "number": "28.2",
+    "navigation": "28.2",
+    "aliases": [
+      "任务1：创建数据库",
+      "28.2任务1：创建数据库"
+    ],
+    "page": 525,
+    "source": "kt-src-460",
+    "printParent": "kt-src-452",
+    "children": [
+      "kotlin-lesson-461",
+      "kotlin-lesson-462",
+      "kotlin-lesson-463"
+    ],
+    "goal": "设计最小商品数据集",
+    "prerequisites": [
+      "kotlin-lesson-452",
+      "kotlin-lesson-459"
+    ],
+    "explanation": "先准备可重复的小型数据集，保证查询、关联和价格计算都能独立核对。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "初始商品 A 库存 0，B 库存 2，足以覆盖缺货与可选两种展示。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "只有空商品表，能验证列表映射和金额合计吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "先准备可重复的小型数据集，保证查询、关联和价格计算都能独立核对。",
+        "初始商品 A 库存 0，B 库存 2，足以覆盖缺货与可选两种展示。"
+      ],
+      "answer": "只能测空页面。至少再加入一条标价清楚的商品作对照。",
+      "pitfall": "至少再加入一条标价清楚的商品作对照。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-461",
+        "focus": "比较两处数据库连接"
+      },
+      {
+        "target": "kotlin-lesson-462",
+        "focus": "确定外键依赖顺序"
+      },
+      {
+        "target": "kotlin-lesson-463",
+        "focus": "识别重复装入的初始记录"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-461",
+    "order": 461,
+    "parent": "kotlin-lesson-460",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.2.1　迭代1.1：安装和配置MySQL数据库",
+    "original": "28.2.1　迭代1.1：安装和配置MySQL数据库",
+    "translation": null,
+    "number": "28.2.1",
+    "navigation": "28.2.1",
+    "aliases": [
+      "迭代1.1：安装和配置MySQL数据库",
+      "28.2.1迭代1.1：安装和配置MySQL数据库"
+    ],
+    "page": 525,
+    "source": "kt-src-461",
+    "printParent": "kt-src-460",
+    "children": [],
+    "goal": "比较两处数据库连接",
+    "prerequisites": [
+      "kotlin-lesson-460"
+    ],
+    "explanation": "实例配置完成后，用应用实际准备采用的连接参数确认目标数据库。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "应用连接样例库后查到约定的商品编号 10，说明选中了预期数据集。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-461.check",
+      "prompt": "管理工具能看见商品表，程序却查不到，先比对哪些值？",
+      "kind": "解释判断",
+      "hints": [
+        "实例配置完成后，用应用实际准备采用的连接参数确认目标数据库。",
+        "应用连接样例库后查到约定的商品编号 10，说明选中了预期数据集。"
+      ],
+      "answer": "比对主机、端口、库名和连接身份。两边可能指向不同实例。",
+      "pitfall": "两边可能指向不同实例。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-462",
+    "order": 462,
+    "parent": "kotlin-lesson-460",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.2.2　迭代1.2：编写数据库DDL脚本",
+    "original": "28.2.2　迭代1.2：编写数据库DDL脚本",
+    "translation": null,
+    "number": "28.2.2",
+    "navigation": "28.2.2",
+    "aliases": [
+      "迭代1.2：编写数据库DDL脚本",
+      "28.2.2迭代1.2：编写数据库DDL脚本"
+    ],
+    "page": 525,
+    "source": "kt-src-462",
+    "printParent": "kt-src-460",
+    "children": [],
+    "goal": "确定外键依赖顺序",
+    "prerequisites": [
+      "kotlin-lesson-460",
+      "kotlin-lesson-461"
+    ],
+    "explanation": "DDL 规定表结构与约束。依赖其他表的外键应指向已建立的唯一标识。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先定义订单主键，再让明细的订单号引用该主键。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-462.check",
+      "prompt": "先建立引用商品的明细表，商品表尚不存在，为什么建约束可能失败？",
+      "kind": "解释判断",
+      "hints": [
+        "DDL 规定表结构与约束。",
+        "先定义订单主键，再让明细的订单号引用该主键。"
+      ],
+      "answer": "缺少被引用的目标。先建商品和订单头，再建立明细关联。",
+      "pitfall": "先建商品和订单头，再建立明细关联。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-463",
+    "order": 463,
+    "parent": "kotlin-lesson-460",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.2.3　迭代1.3：插入初始数据到数据库",
+    "original": "28.2.3　迭代1.3：插入初始数据到数据库",
+    "translation": null,
+    "number": "28.2.3",
+    "navigation": "28.2.3",
+    "aliases": [
+      "迭代1.3：插入初始数据到数据库",
+      "28.2.3迭代1.3：插入初始数据到数据库"
+    ],
+    "page": 526,
+    "source": "kt-src-463",
+    "printParent": "kt-src-460",
+    "children": [],
+    "goal": "识别重复装入的初始记录",
+    "prerequisites": [
+      "kotlin-lesson-460",
+      "kotlin-lesson-462"
+    ],
+    "explanation": "准备初始数据要固定标识和预期数量，重复导入后检查是否产生重复商品。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "新增两个编号不同的商品，初始空表应变为两条记录。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-463.check",
+      "prompt": "商品编号 12 已存在，再按同一主键插入一条，会生成第二件吗？",
+      "kind": "解释判断",
+      "hints": [
+        "准备初始数据要固定标识和预期数量，重复导入后检查是否产生重复商品。",
+        "新增两个编号不同的商品，初始空表应变为两条记录。"
+      ],
+      "answer": "普通插入会遇到主键冲突。库存增加应走明确的更新操作。",
+      "pitfall": "库存增加应走明确的更新操作。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-464",
+    "order": 464,
+    "parent": "kotlin-lesson-452",
+    "chapter": 28,
+    "kind": "explain",
+    "title": "28.3　任务2：初始化项目",
+    "original": "28.3　任务2：初始化项目",
+    "translation": null,
+    "number": "28.3",
+    "navigation": "28.3",
+    "aliases": [
+      "任务2：初始化项目",
+      "28.3任务2：初始化项目"
+    ],
+    "page": 527,
+    "source": "kt-src-464",
+    "printParent": "kt-src-452",
+    "children": [
+      "kotlin-lesson-465",
+      "kotlin-lesson-466",
+      "kotlin-lesson-467"
+    ],
+    "goal": "查找资源打包缺口",
+    "prerequisites": [
+      "kotlin-lesson-452",
+      "kotlin-lesson-463"
+    ],
+    "explanation": "初始化时先让最小应用能找到入口、配置和一张样图，再引入窗口间跳转。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "只加载一张商品卡片即可检查文字、图像和点击路径。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "代码能启动，样图在开发目录可见而打包后消失，先排哪条路径？",
+      "kind": "课堂讨论",
+      "hints": [
+        "初始化时先让最小应用能找到入口、配置和一张样图，再引入窗口间跳转。",
+        "只加载一张商品卡片即可检查文字、图像和点击路径。"
+      ],
+      "answer": "检查资源是否被打包及读取方式。机器上的源目录不能当作运行依赖。",
+      "pitfall": "机器上的源目录不能当作运行依赖。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-465",
+        "focus": "声明实际运行依赖"
+      },
+      {
+        "target": "kotlin-lesson-466",
+        "focus": "设计单张图片缺失时的显示"
+      },
+      {
+        "target": "kotlin-lesson-467",
+        "focus": "分离实体和控件依赖"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-465",
+    "order": 465,
+    "parent": "kotlin-lesson-464",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.3.1　迭代2.1：配置项目",
+    "original": "28.3.1　迭代2.1：配置项目",
+    "translation": null,
+    "number": "28.3.1",
+    "navigation": "28.3.1",
+    "aliases": [
+      "迭代2.1：配置项目",
+      "28.3.1迭代2.1：配置项目"
+    ],
+    "page": 527,
+    "source": "kt-src-465",
+    "printParent": "kt-src-464",
+    "children": [],
+    "goal": "声明实际运行依赖",
+    "prerequisites": [
+      "kotlin-lesson-464"
+    ],
+    "explanation": "构建配置要同时覆盖编译与运行使用的模块，并指定实际的应用入口。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "构建配置指定商店启动类后，运行目标可直接打开入口窗口。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-465.check",
+      "prompt": "开发环境使用本机附加库启动成功，打包运行却缺类，缺了哪份信息？",
+      "kind": "解释判断",
+      "hints": [
+        "构建配置要同时覆盖编译与运行使用的模块，并指定实际的应用入口。",
+        "构建配置指定商店启动类后，运行目标可直接打开入口窗口。"
+      ],
+      "answer": "缺少可复现的运行时依赖声明。只调整编辑器搜索路径不能修复包。",
+      "pitfall": "只调整编辑器搜索路径不能修复包。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-466",
+    "order": 466,
+    "parent": "kotlin-lesson-464",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.3.2　迭代2.2：添加资源图片",
+    "original": "28.3.2　迭代2.2：添加资源图片",
+    "translation": null,
+    "number": "28.3.2",
+    "navigation": "28.3.2",
+    "aliases": [
+      "迭代2.2：添加资源图片",
+      "28.3.2迭代2.2：添加资源图片"
+    ],
+    "page": 527,
+    "source": "kt-src-466",
+    "printParent": "kt-src-464",
+    "children": [],
+    "goal": "设计单张图片缺失时的显示",
+    "prerequisites": [
+      "kotlin-lesson-464",
+      "kotlin-lesson-465"
+    ],
+    "explanation": "商品图片适合通过稳定的资源名查找。准备一个缺图时的后备显示能保护整个列表。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "商品编号 20 对应一张包内图片，名称查不到时显示默认图。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-466.check",
+      "prompt": "第三件商品的图片缺失，前两件还应该展示吗？",
+      "kind": "解释判断",
+      "hints": [
+        "商品图片适合通过稳定的资源名查找。",
+        "商品编号 20 对应一张包内图片，名称查不到时显示默认图。"
+      ],
+      "answer": "应该。只给第三件使用缺图占位，不能让单个资源故障中断全部商品读取。",
+      "pitfall": "只给第三件使用缺图占位，不能让单个资源故障中断全部商品读取。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-467",
+    "order": 467,
+    "parent": "kotlin-lesson-464",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.3.3　迭代2.3：添加包",
+    "original": "28.3.3　迭代2.3：添加包",
+    "translation": null,
+    "number": "28.3.3",
+    "navigation": "28.3.3",
+    "aliases": [
+      "迭代2.3：添加包",
+      "28.3.3迭代2.3：添加包"
+    ],
+    "page": 528,
+    "source": "kt-src-467",
+    "printParent": "kt-src-464",
+    "children": [],
+    "goal": "分离实体和控件依赖",
+    "prerequisites": [
+      "kotlin-lesson-464",
+      "kotlin-lesson-466"
+    ],
+    "explanation": "包可按界面、领域对象和数据访问职责划分，依赖方向应尽量清楚。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "界面包引用商品模型，商品模型不必依赖列表窗口。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-467.check",
+      "prompt": "商品实体需要保存名称，是否应该导入购物车窗口来读取文本框？",
+      "kind": "解释判断",
+      "hints": [
+        "包可按界面、领域对象和数据访问职责划分，依赖方向应尽量清楚。",
+        "界面包引用商品模型，商品模型不必依赖列表窗口。"
+      ],
+      "answer": "不应。窗口负责把输入转换为数据，实体不依赖控件。",
+      "pitfall": "窗口负责把输入转换为数据，实体不依赖控件。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-468",
+    "order": 468,
+    "parent": "kotlin-lesson-452",
+    "chapter": 28,
+    "kind": "explain",
+    "title": "28.4　任务3：编写数据持久层代码",
+    "original": "28.4　任务3：编写数据持久层代码",
+    "translation": null,
+    "number": "28.4",
+    "navigation": "28.4",
+    "aliases": [
+      "任务3：编写数据持久层代码",
+      "28.4任务3：编写数据持久层代码"
+    ],
+    "page": 529,
+    "source": "kt-src-468",
+    "printParent": "kt-src-452",
+    "children": [
+      "kotlin-lesson-469",
+      "kotlin-lesson-470",
+      "kotlin-lesson-471"
+    ],
+    "goal": "区分查询为空与访问失败",
+    "prerequisites": [
+      "kotlin-lesson-452",
+      "kotlin-lesson-467"
+    ],
+    "explanation": "持久层把数据库记录转换成业务可使用的对象。查询无结果和访问失败需要分别报告。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "查到 3 行商品后转换成 3 个实体，行数可以作为初步对照。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "查询返回空列表和数据库离线，都显示“已售罄”合理吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "持久层把数据库记录转换成业务可使用的对象。",
+        "查到 3 行商品后转换成 3 个实体，行数可以作为初步对照。"
+      ],
+      "answer": "不合理。离线时库存未知，不能由访问失败推断没有商品。",
+      "pitfall": "离线时库存未知，不能由访问失败推断没有商品。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-469",
+        "focus": "换算商品价格单位"
+      },
+      {
+        "target": "kotlin-lesson-470",
+        "focus": "处理可空说明列"
+      },
+      {
+        "target": "kotlin-lesson-471",
+        "focus": "定义按编号查询未命中的结果"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-469",
+    "order": 469,
+    "parent": "kotlin-lesson-468",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.4.1　迭代3.1：编写实体类",
+    "original": "28.4.1　迭代3.1：编写实体类",
+    "translation": null,
+    "number": "28.4.1",
+    "navigation": "28.4.1",
+    "aliases": [
+      "迭代3.1：编写实体类",
+      "28.4.1迭代3.1：编写实体类"
+    ],
+    "page": 529,
+    "source": "kt-src-469",
+    "printParent": "kt-src-468",
+    "children": [],
+    "goal": "换算商品价格单位",
+    "prerequisites": [
+      "kotlin-lesson-468"
+    ],
+    "explanation": "实体应保留商品标识、价格单位和必要的可空约定。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "单价保存为 399 分，展示应为 3.99 元。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-469.check",
+      "prompt": "一件商品标价 1250 分，界面按元显示，应得到多少？",
+      "kind": "解释判断",
+      "hints": [
+        "实体应保留商品标识、价格单位和必要的可空约定。",
+        "单价保存为 399 分，展示应为 3.99 元。"
+      ],
+      "answer": "应为 12.50 元。若两层都执行换算，金额会缩小一百倍。",
+      "pitfall": "若两层都执行换算，金额会缩小一百倍。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-470",
+    "order": 470,
+    "parent": "kotlin-lesson-468",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.4.2　迭代3.2：创建数据表类",
+    "original": "28.4.2　迭代3.2：创建数据表类",
+    "translation": null,
+    "number": "28.4.2",
+    "navigation": "28.4.2",
+    "aliases": [
+      "迭代3.2：创建数据表类",
+      "28.4.2迭代3.2：创建数据表类"
+    ],
+    "page": 530,
+    "source": "kt-src-470",
+    "printParent": "kt-src-468",
+    "children": [],
+    "goal": "处理可空说明列",
+    "prerequisites": [
+      "kotlin-lesson-468",
+      "kotlin-lesson-469"
+    ],
+    "explanation": "数据表类说明对象字段对应的列名和列类型。重点检查空值约束与实际表是否相符。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "表中库存列是整数，实体映射也以整数接收。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-470.check",
+      "prompt": "说明列在数据库允许为空，映射却要求每行都有文本，会影响哪条记录？",
+      "kind": "解释判断",
+      "hints": [
+        "数据表类说明对象字段对应的列名和列类型。",
+        "表中库存列是整数，实体映射也以整数接收。"
+      ],
+      "answer": "缺少说明的那一行可能读取失败。不能只用字段齐全的样例验收。",
+      "pitfall": "不能只用字段齐全的样例验收。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-471",
+    "order": 471,
+    "parent": "kotlin-lesson-468",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.4.3　迭代3.3：编写DAO类",
+    "original": "28.4.3　迭代3.3：编写DAO类",
+    "translation": null,
+    "number": "28.4.3",
+    "navigation": "28.4.3",
+    "aliases": [
+      "迭代3.3：编写DAO类",
+      "28.4.3迭代3.3：编写DAO类"
+    ],
+    "page": 531,
+    "source": "kt-src-471",
+    "printParent": "kt-src-468",
+    "children": [],
+    "goal": "定义按编号查询未命中的结果",
+    "prerequisites": [
+      "kotlin-lesson-468",
+      "kotlin-lesson-470"
+    ],
+    "explanation": "DAO 把按编号查找、列出商品等操作集中起来。返回的结果应符合调用方的数量预期。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "编号 4 只对应一件商品，按键查询应至多返回一个实体。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-471.check",
+      "prompt": "按唯一编号查 42，库里不存在该商品，适合返回第一条商品代替吗？",
+      "kind": "解释判断",
+      "hints": [
+        "DAO 把按编号查找、列出商品等操作集中起来。",
+        "编号 4 只对应一件商品，按键查询应至多返回一个实体。"
+      ],
+      "answer": "不适合。应明确返回未找到，让界面决定怎样提示。",
+      "pitfall": "应明确返回未找到，让界面决定怎样提示。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-472",
+    "order": 472,
+    "parent": "kotlin-lesson-452",
+    "chapter": 28,
+    "kind": "explain",
+    "title": "28.5　任务4：编写表示层代码",
+    "original": "28.5　任务4：编写表示层代码",
+    "translation": null,
+    "number": "28.5",
+    "navigation": "28.5",
+    "aliases": [
+      "任务4：编写表示层代码",
+      "28.5任务4：编写表示层代码"
+    ],
+    "page": 538,
+    "source": "kt-src-472",
+    "printParent": "kt-src-452",
+    "children": [
+      "kotlin-lesson-473",
+      "kotlin-lesson-474",
+      "kotlin-lesson-475",
+      "kotlin-lesson-476",
+      "kotlin-lesson-477"
+    ],
+    "goal": "阻止结账重复触发",
+    "prerequisites": [
+      "kotlin-lesson-452",
+      "kotlin-lesson-471"
+    ],
+    "explanation": "表示层把用户动作翻译成业务请求，再把结果转换成可见反馈。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "点击加购后按钮进入处理状态，成功时再更新角标。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "结账仍在处理时连点两次，若两个请求都发出会有什么风险？",
+      "kind": "课堂讨论",
+      "hints": [
+        "表示层把用户动作翻译成业务请求，再把结果转换成可见反馈。",
+        "点击加购后按钮进入处理状态，成功时再更新角标。"
+      ],
+      "answer": "可能重复下单。界面要显示处理中，业务层也要识别同一次请求。",
+      "pitfall": "界面要显示处理中，业务层也要识别同一次请求。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-473",
+        "focus": "安排启动依赖"
+      },
+      {
+        "target": "kotlin-lesson-474",
+        "focus": "核实共用窗口退出行为"
+      },
+      {
+        "target": "kotlin-lesson-475",
+        "focus": "避免沿用旧用户身份"
+      },
+      {
+        "target": "kotlin-lesson-476",
+        "focus": "按排序后的编号加购"
+      },
+      {
+        "target": "kotlin-lesson-477",
+        "focus": "重算移除后的合计"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-473",
+    "order": 473,
+    "parent": "kotlin-lesson-472",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.5.1　迭代4.1：编写启动类",
+    "original": "28.5.1　迭代4.1：编写启动类",
+    "translation": null,
+    "number": "28.5.1",
+    "navigation": "28.5.1",
+    "aliases": [
+      "迭代4.1：编写启动类",
+      "28.5.1迭代4.1：编写启动类"
+    ],
+    "page": 538,
+    "source": "kt-src-473",
+    "printParent": "kt-src-472",
+    "children": [],
+    "goal": "安排启动依赖",
+    "prerequisites": [
+      "kotlin-lesson-472"
+    ],
+    "explanation": "启动类负责装配必要服务并安排首个窗口。先核对初始化依赖，再发起界面事件。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "启动入口创建服务后再打开登录窗口，验证动作已有可用依赖。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-473.check",
+      "prompt": "窗口创建时立即加载商品，但数据服务尚未准备好，先改哪一步？",
+      "kind": "解释判断",
+      "hints": [
+        "启动类负责装配必要服务并安排首个窗口。",
+        "启动入口创建服务后再打开登录窗口，验证动作已有可用依赖。"
+      ],
+      "answer": "先完成服务装配或明确等待就绪，避免窗口读取未初始化的引用。",
+      "pitfall": "先完成服务装配或明确等待就绪，避免窗口读取未初始化的引用。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-474",
+    "order": 474,
+    "parent": "kotlin-lesson-472",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.5.2　迭代4.2：编写自定义窗口类——MyFrame",
+    "original": "28.5.2　迭代4.2：编写自定义窗口类——MyFrame",
+    "translation": null,
+    "number": "28.5.2",
+    "navigation": "28.5.2",
+    "aliases": [
+      "迭代4.2：编写自定义窗口类——MyFrame",
+      "28.5.2迭代4.2：编写自定义窗口类——MyFrame"
+    ],
+    "page": 538,
+    "source": "kt-src-474",
+    "printParent": "kt-src-472",
+    "children": [],
+    "goal": "核实共用窗口退出行为",
+    "prerequisites": [
+      "kotlin-lesson-472",
+      "kotlin-lesson-473"
+    ],
+    "explanation": "MyFrame 可以统一窗口尺寸、标题规则和关闭行为。业务内容应由具体窗口负责。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两个列表窗口复用同一标题前缀，各自仍有独立内容区。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-474.check",
+      "prompt": "购物车窗口点关闭导致整个商店退出，先查哪项共用设置？",
+      "kind": "解释判断",
+      "hints": [
+        "MyFrame 可以统一窗口尺寸、标题规则和关闭行为。",
+        "两个列表窗口复用同一标题前缀，各自仍有独立内容区。"
+      ],
+      "answer": "核查基类默认关闭策略。子窗口通常只需释放自身，主窗口另定退出规则。",
+      "pitfall": "子窗口通常只需释放自身，主窗口另定退出规则。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-475",
+    "order": 475,
+    "parent": "kotlin-lesson-472",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.5.3　迭代4.3：用户登录窗口",
+    "original": "28.5.3　迭代4.3：用户登录窗口",
+    "translation": null,
+    "number": "28.5.3",
+    "navigation": "28.5.3",
+    "aliases": [
+      "迭代4.3：用户登录窗口",
+      "28.5.3迭代4.3：用户登录窗口"
+    ],
+    "page": 539,
+    "source": "kt-src-475",
+    "printParent": "kt-src-472",
+    "children": [],
+    "goal": "避免沿用旧用户身份",
+    "prerequisites": [
+      "kotlin-lesson-472",
+      "kotlin-lesson-474"
+    ],
+    "explanation": "登录窗口要区分未填写、验证未通过和服务不可用。通过后再建立当前用户上下文。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "验证成功后显示当前姓名，退出后移除这次会话的信息。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-475.check",
+      "prompt": "验证失败后旧用户姓名仍留在标题栏，说明哪一部分未重置？",
+      "kind": "解释判断",
+      "hints": [
+        "登录窗口要区分未填写、验证未通过和服务不可用。",
+        "验证成功后显示当前姓名，退出后移除这次会话的信息。"
+      ],
+      "answer": "展示状态与当前会话不一致。应清除旧身份提示，不能沿用旧用户购物车。",
+      "pitfall": "应清除旧身份提示，不能沿用旧用户购物车。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-476",
+    "order": 476,
+    "parent": "kotlin-lesson-472",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.5.4　迭代4.4：商品列表窗口",
+    "original": "28.5.4　迭代4.4：商品列表窗口",
+    "translation": null,
+    "number": "28.5.4",
+    "navigation": "28.5.4",
+    "aliases": [
+      "迭代4.4：商品列表窗口",
+      "28.5.4迭代4.4：商品列表窗口"
+    ],
+    "page": 541,
+    "source": "kt-src-476",
+    "printParent": "kt-src-472",
+    "children": [],
+    "goal": "按排序后的编号加购",
+    "prerequisites": [
+      "kotlin-lesson-472",
+      "kotlin-lesson-475"
+    ],
+    "explanation": "商品列表把排序后的可见行映射回商品标识，加入购物车时以标识为准。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "选择书号 15 后重新排序，后续操作仍绑定书号 15。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-476.check",
+      "prompt": "按价格排序后首行由 8 号变成 2 号，点击首行应加入哪件？",
+      "kind": "解释判断",
+      "hints": [
+        "商品列表把排序后的可见行映射回商品标识，加入购物车时以标识为准。",
+        "选择书号 15 后重新排序，后续操作仍绑定书号 15。"
+      ],
+      "answer": "2 号。读取排序前的行号会把 8 号误加入。",
+      "pitfall": "读取排序前的行号会把 8 号误加入。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-477",
+    "order": 477,
+    "parent": "kotlin-lesson-472",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.5.5　迭代4.5：商品购物车窗口",
+    "original": "28.5.5　迭代4.5：商品购物车窗口",
+    "translation": null,
+    "number": "28.5.5",
+    "navigation": "28.5.5",
+    "aliases": [
+      "迭代4.5：商品购物车窗口",
+      "28.5.5迭代4.5：商品购物车窗口"
+    ],
+    "page": 548,
+    "source": "kt-src-477",
+    "printParent": "kt-src-472",
+    "children": [],
+    "goal": "重算移除后的合计",
+    "prerequisites": [
+      "kotlin-lesson-472",
+      "kotlin-lesson-476"
+    ],
+    "explanation": "购物车金额按每一行的数量乘单价再累加。数量变化后应重新计算行金额和合计。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两件 8 元和一件 3 元，合计为 19 元。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-477.check",
+      "prompt": "单价 12 的商品两件，单价 5 的一件，移除一件前者后总额是多少？",
+      "kind": "解释判断",
+      "hints": [
+        "购物车金额按每一行的数量乘单价再累加。",
+        "两件 8 元和一件 3 元，合计为 19 元。"
+      ],
+      "answer": "总额从 29 变成 17。只改数量文字而不更新合计会留下旧值。",
+      "pitfall": "只改数量文字而不更新合计会留下旧值。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-478",
+    "order": 478,
+    "parent": "kotlin-lesson-452",
+    "chapter": 28,
+    "kind": "explain",
+    "title": "28.6　任务5：应用程序打包发布",
+    "original": "28.6　任务5：应用程序打包发布",
+    "translation": null,
+    "number": "28.6",
+    "navigation": "28.6",
+    "aliases": [
+      "任务5：应用程序打包发布",
+      "28.6任务5：应用程序打包发布"
+    ],
+    "page": 554,
+    "source": "kt-src-478",
+    "printParent": "kt-src-452",
+    "children": [
+      "kotlin-lesson-479",
+      "kotlin-lesson-480"
+    ],
+    "goal": "识别对源码目录的依赖",
+    "prerequisites": [
+      "kotlin-lesson-452",
+      "kotlin-lesson-477"
+    ],
+    "explanation": "打包前检查入口、库、图片和外部配置约定，验证时换到没有源码目录的情境。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "在干净目录打开包能看见图片，说明该图片无需原源码绝对路径。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "应用只能在 IDE 的工作目录运行，能当作独立包交付吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "打包前检查入口、库、图片和外部配置约定，验证时换到没有源码目录的情境。",
+        "在干净目录打开包能看见图片，说明该图片无需原源码绝对路径。"
+      ],
+      "answer": "还不能。应找出对本机目录的依赖，按资源和配置的实际用途处理。",
+      "pitfall": "应找出对本机目录的依赖，按资源和配置的实际用途处理。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-479",
+        "focus": "按影响安排缺陷复验"
+      },
+      {
+        "target": "kotlin-lesson-480",
+        "focus": "设计打包后的完整走查"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-479",
+    "order": 479,
+    "parent": "kotlin-lesson-478",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.6.1　迭代5.1：处理TODO和FIXME任务",
+    "original": "28.6.1　迭代5.1：处理TODO和FIXME任务",
+    "translation": null,
+    "number": "28.6.1",
+    "navigation": "28.6.1",
+    "aliases": [
+      "迭代5.1：处理TODO和FIXME任务",
+      "28.6.1迭代5.1：处理TODO和FIXME任务"
+    ],
+    "page": 554,
+    "source": "kt-src-479",
+    "printParent": "kt-src-478",
+    "children": [],
+    "goal": "按影响安排缺陷复验",
+    "prerequisites": [
+      "kotlin-lesson-478"
+    ],
+    "explanation": "把遗留标记按用户影响分级，先为缺陷写出可复现的操作。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把“价格错误”复现为单价 5、数量 3、合计应为 15，便于回归。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-479.check",
+      "prompt": "一项是调整颜色，一项是数量改为零后金额不变，先核哪项？",
+      "kind": "解释判断",
+      "hints": [
+        "把遗留标记按用户影响分级，先为缺陷写出可复现的操作。",
+        "把“价格错误”复现为单价 5、数量 3、合计应为 15，便于回归。"
+      ],
+      "answer": "先复现错误金额。删除 FIXME 文字不会修复结算逻辑。",
+      "pitfall": "删除 FIXME 文字不会修复结算逻辑。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  },
+  {
+    "id": "kotlin-lesson-480",
+    "order": 480,
+    "parent": "kotlin-lesson-478",
+    "chapter": 28,
+    "kind": "read-check",
+    "title": "28.6.2　迭代5.2：打包",
+    "original": "28.6.2　迭代5.2：打包",
+    "translation": null,
+    "number": "28.6.2",
+    "navigation": "28.6.2",
+    "aliases": [
+      "迭代5.2：打包",
+      "28.6.2迭代5.2：打包"
+    ],
+    "page": 554,
+    "source": "kt-src-480",
+    "printParent": "kt-src-478",
+    "children": [],
+    "goal": "设计打包后的完整走查",
+    "prerequisites": [
+      "kotlin-lesson-478",
+      "kotlin-lesson-479"
+    ],
+    "explanation": "用交付包复走最短路径，并检查出错时是否有可理解的提示。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "发布包用样例用户进入商品页并读到两条商品，验证了入口和一次数据访问。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-480.check",
+      "prompt": "包能打开登录页就算打包完整吗？",
+      "kind": "解释判断",
+      "hints": [
+        "用交付包复走最短路径，并检查出错时是否有可理解的提示。",
+        "发布包用样例用户进入商品页并读到两条商品，验证了入口和一次数据访问。"
+      ],
+      "answer": "还需核对商品图片、数据库连接和购物车合计。缺失资源常到后面才被加载。",
+      "pitfall": "缺失资源常到后面才被加载。"
+    },
+    "limit": "项目为纸面设计演练，不连接商店和数据库。"
+  }
+]

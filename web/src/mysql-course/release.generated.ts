@@ -2,7 +2,7 @@
 export const mysqlCourseRelease = {
   file: 'manifest-1.0.0.json',
   bytes: 135583,
-  sha256: 'ecc2f5eb0a1a7b9f80b8317d95e22c49682cba0f895b1df9cd21194e7597e18c',
+  sha256: 'a182c4df218112d0a690152c90c31a74881bc15fd2c13ee3b1eaaaccd485bc6d',
 } as const;
 export const mysqlLessonIds = [
   'mysql.lesson.1.1.1',

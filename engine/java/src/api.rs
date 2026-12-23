@@ -192,6 +192,8 @@ impl Packet {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Case {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    boundary: Option<Packet>,
     case_key: usize,
     observation_matches: bool,
     observations: Vec<Observation>,
@@ -480,6 +482,7 @@ fn success<'a>(
                     Vec::new()
                 };
                 cases.push(Case {
+                    boundary: None,
                     case_key: index + 1,
                     stdout_matches,
                     observation_matches,
@@ -490,6 +493,25 @@ fn success<'a>(
                     result = "incomplete";
                     break;
                 }
+            }
+            if result == "passed" && profile.id == "java.practice.credit-branch" {
+                // Keep the original negative replay. Check the integer right
+                // next to zero against the same branch and execution budget.
+                let extra = runtime::run(program, typed, "-1", meter, usage);
+                let matches = extra.fault.is_none()
+                    && extra.stdout == "欠缺\n"
+                    && observes(&profile.id, 0, &extra);
+                let packet = Packet::new(Some(extra.trace), extra.fault);
+                if !matches {
+                    result = if matches!(packet.terminal.status, "limited" | "cancelled") {
+                        "incomplete"
+                    } else {
+                        "failed"
+                    };
+                    cases[0].observation_matches = false;
+                    cases[0].observations.clear();
+                }
+                cases[0].boundary = Some(packet);
             }
             Output::Judge {
                 judge_version: JUDGE,
@@ -537,7 +559,7 @@ fn observes(profile: &str, index: usize, execution: &Run) -> bool {
         Some("narrow-to-int") => count(NARROW),
         Some("short-circuit") if index == 0 => count(AND_SHORT),
         Some("short-circuit") => count(AND_RIGHT | DIV),
-        Some("credit-branch") => count(BRANCH),
+        Some("credit-branch") => count(INT_IF_ELSE),
         Some("odd-total") if index == 0 => {
             execution.while_test_inputs & 1 != 0 && execution.printed.len() == 1
         }

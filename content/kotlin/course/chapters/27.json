@@ -1,0 +1,380 @@
+[
+  {
+    "id": "kotlin-lesson-444",
+    "order": 444,
+    "parent": null,
+    "chapter": 27,
+    "kind": "explain",
+    "title": "第 27 章　注解",
+    "original": "第 27 章　注解",
+    "translation": null,
+    "number": "27",
+    "navigation": "27",
+    "aliases": [
+      "注解",
+      "第27章注解"
+    ],
+    "page": 507,
+    "source": "kt-src-444",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-445",
+      "kotlin-lesson-446",
+      "kotlin-lesson-451"
+    ],
+    "goal": "明确注解由谁处理",
+    "prerequisites": [
+      "kotlin-lesson-443"
+    ],
+    "explanation": "注解把结构化说明附在声明或使用位置。只有读取这些信息的工具或程序才会赋予它业务作用。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "标记字段标题为“编号”，表格生成器读到该信息后才会显示这个列名。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "字段标了“必填”，却没有任何校验逻辑，空值一定被拒绝吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "注解把结构化说明附在声明或使用位置。",
+        "标记字段标题为“编号”，表格生成器读到该信息后才会显示这个列名。"
+      ],
+      "answer": "不会自动拒绝。还需要处理该注解的机制。",
+      "pitfall": "还需要处理该注解的机制。"
+    },
+    "limit": "不处理 JVM 注解。",
+    "transfer": {
+      "prompt": "想运行时读到属性标签，注解仅保留到源码且写在字段上，读取器只看 getter，有几处不符？",
+      "criteria": "两处。保留期不够，运行时信息已丢失。即使延长保留期，也要统一字段与访问方法的目标。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-445",
+        "focus": "判断保留阶段"
+      },
+      {
+        "target": "kotlin-lesson-446",
+        "focus": "选择注解参数"
+      },
+      {
+        "target": "kotlin-lesson-451",
+        "focus": "分析空扫描结果"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-445",
+    "order": 445,
+    "parent": "kotlin-lesson-444",
+    "chapter": 27,
+    "kind": "read-check",
+    "title": "27.1　元注解",
+    "original": "27.1　元注解",
+    "translation": null,
+    "number": "27.1",
+    "navigation": "27.1",
+    "aliases": [
+      "元注解",
+      "27.1元注解"
+    ],
+    "page": 508,
+    "source": "kt-src-445",
+    "printParent": "kt-src-444",
+    "children": [],
+    "goal": "判断保留阶段",
+    "prerequisites": [
+      "kotlin-lesson-444"
+    ],
+    "explanation": "元注解写在注解类上，用于限定允许的位置和保留阶段等规则。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "限制标记只用于类，编译阶段就能识别误标函数的行为。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-445.check",
+      "prompt": "一个标记只在源码中保留，运行时扫描为什么看不到？",
+      "kind": "解释判断",
+      "hints": [
+        "元注解写在注解类上，用于限定允许的位置和保留阶段等规则。",
+        "限制标记只用于类，编译阶段就能识别误标函数的行为。"
+      ],
+      "answer": "编译后没有留下运行时可读的标记，需要核实 Retention。",
+      "pitfall": "编译后没有留下运行时可读的标记，需要核实 Retention。"
+    },
+    "limit": "不处理 JVM 注解。"
+  },
+  {
+    "id": "kotlin-lesson-446",
+    "order": 446,
+    "parent": "kotlin-lesson-444",
+    "chapter": 27,
+    "kind": "explain",
+    "title": "27.2　自定义注解",
+    "original": "27.2　自定义注解",
+    "translation": null,
+    "number": "27.2",
+    "navigation": "27.2",
+    "aliases": [
+      "自定义注解",
+      "27.2自定义注解"
+    ],
+    "page": 510,
+    "source": "kt-src-446",
+    "printParent": "kt-src-444",
+    "children": [
+      "kotlin-lesson-447",
+      "kotlin-lesson-448",
+      "kotlin-lesson-449",
+      "kotlin-lesson-450"
+    ],
+    "goal": "选择注解参数",
+    "prerequisites": [
+      "kotlin-lesson-444",
+      "kotlin-lesson-445"
+    ],
+    "explanation": "自定义注解先决定要描述什么，再选择稳定、易读取的参数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "列说明保存文字“姓名”和显示顺序 2，读取器能同时得到两项。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "用一个标签说明列标题和顺序，只保存标题能可靠确定先后吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "自定义注解先决定要描述什么，再选择稳定、易读取的参数。",
+        "列说明保存文字“姓名”和显示顺序 2，读取器能同时得到两项。"
+      ],
+      "answer": "不能。需要独立的顺序参数，避免依赖扫描返回顺序。",
+      "pitfall": "需要独立的顺序参数，避免依赖扫描返回顺序。"
+    },
+    "limit": "不处理 JVM 注解。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-447",
+        "focus": "区分静态元数据与动态输入"
+      },
+      {
+        "target": "kotlin-lesson-448",
+        "focus": "验证注解适用位置"
+      },
+      {
+        "target": "kotlin-lesson-449",
+        "focus": "对齐扫描与标记目标"
+      },
+      {
+        "target": "kotlin-lesson-450",
+        "focus": "补全未标记项的显示规则"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-447",
+    "order": 447,
+    "parent": "kotlin-lesson-446",
+    "chapter": 27,
+    "kind": "read-check",
+    "title": "27.2.1　声明注解",
+    "original": "27.2.1　声明注解",
+    "translation": null,
+    "number": "27.2.1",
+    "navigation": "27.2.1",
+    "aliases": [
+      "声明注解",
+      "27.2.1声明注解"
+    ],
+    "page": 510,
+    "source": "kt-src-447",
+    "printParent": "kt-src-446",
+    "children": [],
+    "goal": "区分静态元数据与动态输入",
+    "prerequisites": [
+      "kotlin-lesson-446"
+    ],
+    "explanation": "annotation class 的构造参数描述元数据，值受编译期规则限制。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "用常量 3 作为顺序参数，工具读取后把该列安排在第三位。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-447.check",
+      "prompt": "把当前输入框的即时文字当作源码注解参数可行吗？",
+      "kind": "解释判断",
+      "hints": [
+        "annotation class 的构造参数描述元数据，值受编译期规则限制。",
+        "用常量 3 作为顺序参数，工具读取后把该列安排在第三位。"
+      ],
+      "answer": "不行。注解应携带静态约定，运行时数据留给普通属性。",
+      "pitfall": "注解应携带静态约定，运行时数据留给普通属性。"
+    },
+    "limit": "不处理 JVM 注解。"
+  },
+  {
+    "id": "kotlin-lesson-448",
+    "order": 448,
+    "parent": "kotlin-lesson-446",
+    "chapter": 27,
+    "kind": "read-check",
+    "title": "27.2.2　案例：使用元注解",
+    "original": "27.2.2　案例：使用元注解",
+    "translation": null,
+    "number": "27.2.2",
+    "navigation": "27.2.2",
+    "aliases": [
+      "案例：使用元注解",
+      "27.2.2案例：使用元注解"
+    ],
+    "page": 511,
+    "source": "kt-src-448",
+    "printParent": "kt-src-446",
+    "children": [],
+    "goal": "验证注解适用位置",
+    "prerequisites": [
+      "kotlin-lesson-446",
+      "kotlin-lesson-447"
+    ],
+    "explanation": "目标与保留策略可以组合。允许写在函数上和运行时能读到是两条独立条件。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "只在源代码中保留的函数标记可以供源码工具检查。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-448.check",
+      "prompt": "标记限函数且运行时保留，把它用于一个类会成功吗？",
+      "kind": "解释判断",
+      "hints": [
+        "目标与保留策略可以组合。",
+        "只在源代码中保留的函数标记可以供源码工具检查。"
+      ],
+      "answer": "目标不匹配，编译时就被拒绝。延长保留期不会扩大适用目标。",
+      "pitfall": "延长保留期不会扩大适用目标。"
+    },
+    "limit": "不处理 JVM 注解。"
+  },
+  {
+    "id": "kotlin-lesson-449",
+    "order": 449,
+    "parent": "kotlin-lesson-446",
+    "chapter": 27,
+    "kind": "read-check",
+    "title": "27.2.3　注解目标声明",
+    "original": "27.2.3　注解目标声明",
+    "translation": null,
+    "number": "27.2.3",
+    "navigation": "27.2.3",
+    "aliases": [
+      "注解目标声明",
+      "27.2.3注解目标声明"
+    ],
+    "page": 512,
+    "source": "kt-src-449",
+    "printParent": "kt-src-446",
+    "children": [],
+    "goal": "对齐扫描与标记目标",
+    "prerequisites": [
+      "kotlin-lesson-446",
+      "kotlin-lesson-448"
+    ],
+    "explanation": "Kotlin 属性在 JVM 上可对应字段和访问器。使用位置目标能指定标记最终落在哪一处。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "使用 getter 目标时，需要到对应的访问方法查找注解。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-449.check",
+      "prompt": "工具只扫描字段，标记却放在 getter 上，能读到吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Kotlin 属性在 JVM 上可对应字段和访问器。",
+        "使用 getter 目标时，需要到对应的访问方法查找注解。"
+      ],
+      "answer": "按字段扫描会漏掉它。两端要约定同一个位置。",
+      "pitfall": "两端要约定同一个位置。"
+    },
+    "limit": "不处理 JVM 注解。"
+  },
+  {
+    "id": "kotlin-lesson-450",
+    "order": 450,
+    "parent": "kotlin-lesson-446",
+    "chapter": 27,
+    "kind": "read-check",
+    "title": "27.2.4　案例：读取运行时注解信息",
+    "original": "27.2.4　案例：读取运行时注解信息",
+    "translation": null,
+    "number": "27.2.4",
+    "navigation": "27.2.4",
+    "aliases": [
+      "案例：读取运行时注解信息",
+      "27.2.4案例：读取运行时注解信息"
+    ],
+    "page": 513,
+    "source": "kt-src-450",
+    "printParent": "kt-src-446",
+    "children": [],
+    "goal": "补全未标记项的显示规则",
+    "prerequisites": [
+      "kotlin-lesson-446",
+      "kotlin-lesson-449"
+    ],
+    "explanation": "运行时读取先定位声明，再筛选所需注解并取参数。未标注时要有缺省策略。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "读取类上的显示名后，原本的技术类名可换成中文标题。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-450.check",
+      "prompt": "三项属性只有两项有显示标题，如何让第三项也出现？",
+      "kind": "解释判断",
+      "hints": [
+        "运行时读取先定位声明，再筛选所需注解并取参数。",
+        "读取类上的显示名后，原本的技术类名可换成中文标题。"
+      ],
+      "answer": "没有注解时使用属性名等后备文字。不能只遍历查到标记的两项。",
+      "pitfall": "不能只遍历查到标记的两项。"
+    },
+    "limit": "不处理 JVM 注解。"
+  },
+  {
+    "id": "kotlin-lesson-451",
+    "order": 451,
+    "parent": "kotlin-lesson-444",
+    "chapter": 27,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 515,
+    "source": "kt-src-451",
+    "printParent": "kt-src-444",
+    "children": [],
+    "goal": "分析空扫描结果",
+    "prerequisites": [
+      "kotlin-lesson-444",
+      "kotlin-lesson-450"
+    ],
+    "explanation": "验证注解功能要同时试有标记、没有标记和标记放错位置的声明。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一项有标题、一项无标题，扫描结果应能区分这两种状态。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-451.check",
+      "prompt": "扫描总是得到空列表，能推断所有类都没有注解吗？",
+      "kind": "解释判断",
+      "hints": [
+        "验证注解功能要同时试有标记、没有标记和标记放错位置的声明。",
+        "一项有标题、一项无标题，扫描结果应能区分这两种状态。"
+      ],
+      "answer": "不能。还要核实扫描对象、保留时机和目标位置。",
+      "pitfall": "还要核实扫描对象、保留时机和目标位置。"
+    },
+    "limit": "不处理 JVM 注解。"
+  }
+]

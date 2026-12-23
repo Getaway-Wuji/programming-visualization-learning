@@ -1,0 +1,24 @@
+[package]
+name="c-viz-go"
+version="1.0.0"
+edition="2024"
+rust-version="1.99"
+publish=false
+[workspace]
+resolver="3"
+[lib]
+crate-type=["cdylib","rlib"]
+[dependencies]
+serde={version="=1.0.229", features=["derive"]}
+serde_json={version="=1.0.154",features=["raw_value"]}
+num-bigint="=0.4.8"
+num-traits="=0.2.19"
+unicode-general-category="=1.1.0"
+sha2="=0.10.9"
+wasm-bindgen="=0.2.129"
+[profile.release]
+opt-level=3
+lto=true
+codegen-units=1
+panic="abort"
+strip="debuginfo"

@@ -2,13 +2,44 @@ import { useEffect, useState, type Ref } from 'react';
 import { Link } from 'react-router';
 import { useLearning } from './react';
 import { CourseOpenLink } from '../course-ui/CourseUi';
+import { Icon } from '../components/Icon';
 import {
   completedLanguageLessons,
   languages,
+  readingPosition,
   loadLanguageNavigation,
   type LanguageNavigation,
   type TextLanguage,
 } from './languages';
+
+export function ReadingProgress({
+  label,
+  count,
+  total,
+}: {
+  label: string;
+  count: number | undefined;
+  total: number;
+}) {
+  return (
+    <>
+      <div className="home-progress-heading">
+        <span>
+          <Icon name="book" />
+          阅读进度
+        </span>
+        <span className="muted">
+          {count === undefined
+            ? '正在确认学习进度'
+            : `${count} / ${total} 个小节${label === 'C' ? '已完成' : '已阅读'}`}
+        </span>
+      </div>
+      {count !== undefined && (
+        <progress value={count} max={total} aria-label={`${label} 课程完成进度`} />
+      )}
+    </>
+  );
+}
 
 export function LanguageStudyCard({
   language,
@@ -41,7 +72,12 @@ export function LanguageStudyCard({
   const metadata = languages.find((item) => item.id === language)!;
   const index = resource?.language === language ? resource.index : undefined;
   const completed = completedLanguageLessons(state.snapshot, language);
-  const next = index?.lessons.find(([id]) => !completed.has(id));
+  const { next, firstUnread, started } = readingPosition(
+    index?.lessons ?? [],
+    ([id]) => id,
+    completed,
+    state.snapshot?.progress ?? [],
+  );
   return (
     <section
       className="card c6-next-section"
@@ -49,19 +85,16 @@ export function LanguageStudyCard({
       data-card-expansion-source
       ref={panelRef}
     >
-      <p className="muted">
-        {completed.size} / {index?.lessons.length ?? metadata.total} 个小节已阅读
-      </p>
-      <progress
-        value={completed.size}
-        max={index?.lessons.length ?? metadata.total}
-        aria-label={`${metadata.label} 课程完成进度`}
+      <ReadingProgress
+        label={metadata.label}
+        count={state.snapshot ? completed.size : undefined}
+        total={index?.lessons.length ?? metadata.total}
       />
       {index ? (
         <>
           <h2>{next?.[1] ?? '本语言小节已全部阅读'}</h2>
           <CourseOpenLink className="button button-primary" to={next?.[2] ?? metadata.directory}>
-            {next ? (completed.size ? '继续阅读' : '开始阅读') : '回顾课程'}
+            {next ? (started ? '继续阅读' : '开始阅读') : '回顾课程'}
           </CourseOpenLink>
         </>
       ) : resource?.language === language && resource.failed ? (
@@ -81,6 +114,11 @@ export function LanguageStudyCard({
         <p role="status">正在读取学习导航…</p>
       )}
       <div className="c6-home-practice-shortcuts inline-actions">
+        {firstUnread && firstUnread !== next && (
+          <Link className="text-link" to={firstUnread[2]}>
+            从最早未读处补齐
+          </Link>
+        )}
         <Link className="text-link" to={metadata.directory}>
           查看目录
         </Link>

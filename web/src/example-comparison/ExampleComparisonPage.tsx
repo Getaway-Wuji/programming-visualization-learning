@@ -7,6 +7,7 @@ import { examples, findExample, parseExampleInput, type ExampleSpec } from '../e
 import { CustomViews } from '../custom-code/Views';
 import { SortSource } from '../algorithms/SortSource';
 import { ExamplePairController } from './controller';
+import { ZeroQuestion } from './ZeroQuestion';
 import { solutionsFor, samplesFor } from './content';
 import type { AdvancedState } from '../engine/advanced-protocol';
 import '../advanced-course/advanced-course.css';
@@ -83,6 +84,7 @@ function Workspace({ spec }: { spec: ExampleSpec }) {
     setSample(key);
   };
   const choices = solutionsFor(spec);
+  const moveZeroes = spec.id === 'example.cpp.move-zeroes';
   const outcome = {
     equal: '两份程序的最终答案一致。',
     rejected: '两份程序均拒绝了不满足唯一解承诺的输入。',
@@ -204,6 +206,20 @@ function Workspace({ spec }: { spec: ExampleSpec }) {
         <p id="solutions-help" role={!parsed.valid ? 'alert' : undefined}>
           {parsed.valid ? spec.platformConstraints : parsed.issue}
         </p>
+        {moveZeroes && (
+          <div className="inline-actions">
+            {['8 -3 8', '0 8 0 -3 8', '0 0 0'].map((values) => (
+              <button
+                type="button"
+                className="button button-small"
+                key={values}
+                onClick={() => change(values, target)}
+              >
+                填入 {values}
+              </button>
+            ))}
+          </div>
+        )}
       </form>
       <section
         className="solution-controls"
@@ -310,6 +326,14 @@ function Workspace({ spec }: { spec: ExampleSpec }) {
           两份运行共用1秒截止，顺序占用单执行槽，不自动重试。统一步号不代表相同算法阶段；短侧保持真实末态。播放速度与动画时长不代表算法效率。
         </p>
       </section>
+      {moveZeroes && snap.phase === 'settled' && snap.outcome === 'equal' && (
+        <ZeroQuestion
+          key={snap.groupId}
+          lanes={snap.lanes}
+          seek={(n) => controller.seek(n)}
+          cursor={snap.cursor}
+        />
+      )}
       <div className="solution-lanes">
         {snap.lanes.map((lane, i) => {
           const solution = solutionsFor(spec)[swapped ? 1 - i : i],

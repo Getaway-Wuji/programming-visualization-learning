@@ -123,6 +123,7 @@ export interface PythonPacket {
   trace: PythonTrace | null;
 }
 export interface PythonCase {
+  boundary?: PythonPacket;
   caseKey: number;
   stdoutMatches: boolean;
   observationMatches: boolean;

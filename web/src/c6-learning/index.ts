@@ -6,9 +6,21 @@ import { c6LearningRelease } from './release.generated';
 
 const loadedIndexes = new WeakSet<object>();
 const validatedIndexes = new WeakSet<object>();
-const sourceNodes = new WeakMap<C6LearningIndex, ReadonlySet<string>>();
+export interface C6RecordIdentities {
+  readonly packageRef: C6LearningIndex['packageRef'];
+  readonly lessonIds: ReadonlySet<string>;
+  readonly nodes: ReadonlySet<string>;
+  readonly exercises: ReadonlyMap<string, { nodeId: string; profileId: string }>;
+}
+
+const recordCatalogs = new WeakMap<C6LearningIndex, C6RecordIdentities>();
+export function c6RecordIdentities(index: C6LearningIndex): C6RecordIdentities {
+  const catalog = recordCatalogs.get(index);
+  check(catalog);
+  return catalog;
+}
 export function isC6SourceNode(index: C6LearningIndex, nodeId: string): boolean {
-  return sourceNodes.get(index)?.has(nodeId) ?? false;
+  return recordCatalogs.get(index)?.nodes.has(nodeId) ?? false;
 }
 export function isLoadedC6LearningIndex(index: C6LearningIndex): boolean {
   return loadedIndexes.has(index);
@@ -306,7 +318,14 @@ export function validateC6LearningIndex(
   }
   const result = freeze(value as C6LearningIndex);
   validatedIndexes.add(result);
-  sourceNodes.set(result, new Set(navigation.keys()));
+  recordCatalogs.set(result, {
+    packageRef: result.packageRef,
+    lessonIds: new Set(result.lessons.map(([id]) => id)),
+    nodes: new Set(navigation.keys()),
+    exercises: new Map(
+      result.exercises.map(([id, nodeId, , profileId]) => [id, { nodeId, profileId }]),
+    ),
+  });
   return result;
 }
 

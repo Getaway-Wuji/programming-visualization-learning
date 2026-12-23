@@ -1,0 +1,89 @@
+.studio-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem clamp(1rem, 2.5vw, 2.4rem);
+  padding: 1.15rem clamp(0.9rem, 2.2vw, 1.45rem) 0.5rem;
+  border: 1px solid var(--appearance-panel-border, var(--p05-border));
+  border-radius: var(--appearance-panel-radius, 0.8rem);
+  background: var(--appearance-panel-fill, var(--p05-surface));
+  box-shadow: var(--appearance-panel-shadow, none);
+}
+.studio-index > :is(h2, p, details, div:last-of-type) {
+  flex: 0 1 100%;
+  margin: 0;
+}
+.studio-index > p {
+  color: var(--p05-muted);
+  font-size: 0.91rem;
+  line-height: 1.6;
+}
+.studio-index > div:has(strong) {
+  display: grid;
+  flex: 1 1 17rem;
+  min-width: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+}
+.studio-index strong {
+  grid-column: 1 / -1;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+}
+.studio-index a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--p05-accent);
+  font-size: 0.905rem;
+}
+.studio-index > div:has(strong) a {
+  justify-content: center;
+  background: var(--p05-raised);
+  border-block: 1px solid var(--p05-border);
+  border-inline-end: 1px solid var(--p05-border);
+}
+.studio-index > div:has(strong) a:first-of-type {
+  border-inline-start: 1px solid var(--p05-border);
+  border-radius: 0.45rem 0 0 0.45rem;
+}
+.studio-index > div:has(strong) a:last-of-type {
+  border-radius: 0 0.45rem 0.45rem 0;
+}
+.studio-index a:is(:hover, :focus-visible) {
+  position: relative;
+  background: var(--p05-active);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.studio-work p {
+  margin-block: 0.25rem 0.75rem;
+}
+.studio-work {
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+}
+.studio-work summary,
+.studio-index summary {
+  padding-block: 0.55rem;
+  cursor: pointer;
+}
+.studio-work pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.studio-work .python-actions {
+  margin-block: 0.45rem;
+}
+.studio-work .python-actions button[aria-pressed='true'] {
+  outline: 2px solid currentColor;
+}
+@media (max-width: 800px) {
+  .studio-work {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-work .python-task {
+    padding: 0.65rem;
+  }
+  .studio-work .python-task > p:first-child {
+    margin-top: 0;
+  }
+}

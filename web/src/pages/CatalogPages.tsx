@@ -111,8 +111,6 @@ export function CoursePage() {
 export function CasesPage() {
   return (
     <div data-page-id="PAGE-05">
-      <Breadcrumbs items={[{ label: '学习首页', to: '/' }, { label: '算法与演示' }]} />
-      <PageHeading kicker="看懂程序怎样执行" title="算法与演示" />
       <VisualLabCatalog />
     </div>
   );

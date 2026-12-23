@@ -84,13 +84,16 @@ export function MysqlResultTable({ result }: { result: MysqlResult }) {
 export function MysqlDatabaseTables({
   state,
   historical,
+  compact = false,
 }: {
   state: MysqlState;
   historical: boolean;
+  compact?: boolean;
 }) {
   const [selected, setSelected] = useState('');
   const tables = state.session.database.tables;
   const table = tables.find((table) => table.name === selected) ?? tables[0];
+  const Schema = compact ? 'details' : 'section';
   return (
     <section
       className="mysql-sheet mysql-database"
@@ -98,7 +101,7 @@ export function MysqlDatabaseTables({
       data-testid="mysql-database"
     >
       <div className="mysql-title">
-        <h2>数据库表格</h2>
+        <h2>{compact ? '试跑库' : '数据库表格'}</h2>
         <span className="mysql-muted">
           {historical ? '回放步骤' : '当前数据库'} · {tables.length} 张表
         </span>
@@ -167,8 +170,8 @@ export function MysqlDatabaseTables({
                 <p className="mysql-muted">{table.name} 当前为 0 行，表结构仍然存在。</p>
               )}
             </div>
-            <section className="mysql-schema" aria-label="字段类型与约束">
-              <h3>字段与约束</h3>
+            <Schema className="mysql-schema" aria-label="字段类型与约束">
+              {compact ? <summary>字段与约束</summary> : <h3>字段与约束</h3>}
               <dl>
                 {table.columns.map((col) => (
                   <div key={col.name}>
@@ -191,7 +194,7 @@ export function MysqlDatabaseTables({
                   </div>
                 ))}
               </dl>
-            </section>
+            </Schema>
           </div>
         </>
       ) : (

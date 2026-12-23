@@ -167,13 +167,22 @@ export async function loadEditorialCourseAssets({
   }
 
   const legacy = await readEdition(legacyRelease, false);
+  const engine = JSON.parse(
+    await readFile(new URL(`content/build/${language}-engine-0.1.0.json`, root), 'utf8'),
+  );
   let active;
   for (const revision of revisions) {
     const edition = await readEdition(revision.release, true);
-    if (revision.file === current.releaseFile) active = edition;
+    // The current package is paired with the rebuilt judge. Historical
+    // releases must keep their original binary binding and all other fields.
+    const expected = manifestIdentity(legacy.manifest);
+    if (revision.file === current.releaseFile) {
+      active = edition;
+      expected.engine = { ...expected.engine, buildSha256: engine.wasmSha256 };
+    }
     assert.deepEqual(
       manifestIdentity(edition.manifest),
-      manifestIdentity(legacy.manifest),
+      expected,
       'Editorial release must preserve the complete course identity',
     );
     for (const entry of edition.manifest.chunks) {

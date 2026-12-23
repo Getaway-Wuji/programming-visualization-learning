@@ -48,7 +48,19 @@ export function presentDiagnostic(diagnostic: DisplayDiagnostic, source: Diagnos
           : null
       : null;
   const file = source.language === 'cpp' ? 'main.cpp' : 'main.c';
-  const copy = diagnosticMessage(diagnostic.code, diagnostic.details?.expected);
+  const call = range && source.text.slice(range.utf16Range.start, range.utf16Range.end);
+  const copy =
+    source.language === 'c' &&
+    diagnostic.code === 'E_ARGUMENTS' &&
+    call &&
+    /^scanf\s*\(\s*"%d\s*%d"/.test(call)
+      ? {
+          summary: '本课的 scanf 一次只读一个整数',
+          explanation: '标准 C 可以一次读入多个整数。本课的教学子集只接受一个整数和对应的地址。',
+          action:
+            '请拆成两行，例如先 scanf("%d", &x); 再 scanf("%d", &y);。把 x 和 y 换成已声明的变量，输入的两个数用空格隔开。',
+        }
+      : diagnosticMessage(diagnostic.code, diagnostic.details?.expected);
   const blocks = range
     ? (source.blockMap ?? []).filter(
         ({ byteRange }) =>

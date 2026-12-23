@@ -1,0 +1,1019 @@
+[
+  {
+    "id": "top",
+    "source": "using System;\n// 空格\nvar a=2; Console.WriteLine(a);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "2\n",
+    "assertion": "入口 top，a 为 int"
+  },
+  {
+    "id": "entry",
+    "source": "using System;\nclass Program { static void Main() { Console.WriteLine(true); }  }",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "True\n",
+    "assertion": "Main 不转写为顶层"
+  },
+  {
+    "id": "namespace",
+    "source": "using System;\nnamespace School { class Program { static void Main() { Console.WriteLine(1); }  } }",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "1\n",
+    "assertion": "可执行，命名空间仅代码"
+  },
+  {
+    "id": "mixed",
+    "source": "using System;\nint x=1; class Program { static void Main() {  }  }",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_ENTRY",
+    "stdout": null,
+    "assertion": "定位 E_ENTRY，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "missing",
+    "source": "using System;\nclass Program { static void Start(){} }",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_ENTRY",
+    "stdout": null,
+    "assertion": "定位 E_ENTRY，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "args",
+    "source": "using System;\nclass Program { static void Main(string[] args){} }",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_ENTRY",
+    "stdout": null,
+    "assertion": "定位 E_ENTRY，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "parse",
+    "source": "using System;\nint a=;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_SYNTAX",
+    "stdout": null,
+    "assertion": "分号处"
+  },
+  {
+    "id": "lex",
+    "source": "using System;\nstring t=\"\\q\";",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_ESCAPE",
+    "stdout": null,
+    "assertion": "定位 E_ESCAPE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "name",
+    "source": "using System;\nConsole.WriteLine(a);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_NAME",
+    "stdout": null,
+    "assertion": "定位 E_NAME，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "scope",
+    "source": "using System;\n{int x=1;} Console.WriteLine(x);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_NAME",
+    "stdout": null,
+    "assertion": "定位 E_NAME，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "shadow",
+    "source": "using System;\nint x=1; {int x=2;}",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_DUPLICATE",
+    "stdout": null,
+    "assertion": "定位 E_DUPLICATE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "unassigned",
+    "source": "using System;\nint x; Console.WriteLine(x);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_ASSIGN",
+    "stdout": null,
+    "assertion": "标出读取的 x"
+  },
+  {
+    "id": "both",
+    "source": "using System;\nint x; if(Console.ReadLine()==\"a\"){x=3;}else{x=4;} Console.WriteLine(x);",
+    "input": "a",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "3\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "one",
+    "source": "using System;\nint x; if(Console.ReadLine()==\"a\"){x=3;} Console.WriteLine(x);",
+    "input": "a",
+    "stage": "static",
+    "diagnostic": "E_ASSIGN",
+    "stdout": null,
+    "assertion": "定位 E_ASSIGN，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "unreached",
+    "source": "using System;\nif(false){int x=true;}",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_TYPE",
+    "stdout": null,
+    "assertion": "未进入分支仍查类型"
+  },
+  {
+    "id": "infer",
+    "source": "using System;\nvar b=false; var t=\"a\"; var a=new int[2]; Console.WriteLine(t+b+a.Length);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "aFalse2\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "noinit",
+    "source": "using System;\nvar x;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_INFER",
+    "stdout": null,
+    "assertion": "定位 E_INFER，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "varnull",
+    "source": "using System;\nvar x=null;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_INFER",
+    "stdout": null,
+    "assertion": "定位 E_INFER，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "type",
+    "source": "using System;\nvar x=1; x=\"1\";",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_TYPE",
+    "stdout": null,
+    "assertion": "定位 E_TYPE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "condition",
+    "source": "using System;\nif(1){}",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_TYPE",
+    "stdout": null,
+    "assertion": "定位 E_TYPE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "priority",
+    "source": "using System;\nConsole.WriteLine(2+3*4);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "14\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "left",
+    "source": "using System;\nConsole.WriteLine(\"合计\"+2+3);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "合计23\n",
+    "assertion": "源表达式树两次 string 拼接，先合计2"
+  },
+  {
+    "id": "paren",
+    "source": "using System;\nConsole.WriteLine(\"合计\"+(2+3));",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "合计5\n",
+    "assertion": "先 int 5 后 string"
+  },
+  {
+    "id": "escapes",
+    "source": "using System;\nConsole.WriteLine(\"a\\t\\\"\\\\\\n中\");",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "a\t\"\\\n中\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "empty-string",
+    "source": "using System;\nConsole.WriteLine(\"\"+3);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "3\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "str-null",
+    "source": "using System;\nstring s=null; Console.WriteLine(\"a\"+s);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "a\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "str-eq",
+    "source": "using System;\nstring s=Console.ReadLine(); Console.WriteLine(s==\"中文\");",
+    "input": "中文\n",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "True\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "str-order",
+    "source": "using System;\nConsole.WriteLine(\"b\"<\"c\");",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_TYPE",
+    "stdout": null,
+    "assertion": "定位 E_TYPE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "cond",
+    "source": "using System;\nint a=2; Console.WriteLine(a>1 ? a : 3);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "2\n",
+    "assertion": "仅取真支"
+  },
+  {
+    "id": "cond-bad",
+    "source": "using System;\nConsole.WriteLine(true ? 2 : \"3\");",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_TYPE",
+    "stdout": null,
+    "assertion": "定位 E_TYPE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "and",
+    "source": "using System;\nbool x=false; Console.WriteLine(x && int.Parse(Console.ReadLine())>0);",
+    "input": "?",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "False\n",
+    "assertion": "输入游标不变"
+  },
+  {
+    "id": "or",
+    "source": "using System;\nbool x=true; Console.WriteLine(x || int.Parse(Console.ReadLine())>0);",
+    "input": "?",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "True\n",
+    "assertion": "输入游标不变"
+  },
+  {
+    "id": "xor-type",
+    "source": "using System;\nConsole.WriteLine(1 && true);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_TYPE",
+    "stdout": null,
+    "assertion": "定位 E_TYPE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "quo",
+    "source": "using System;\nConsole.WriteLine(7/2);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "3\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "rem",
+    "source": "using System;\nConsole.WriteLine(7%2);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "1\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "neg-quo",
+    "source": "using System;\nConsole.WriteLine(-7/2);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "-3\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "neg-rem",
+    "source": "using System;\nConsole.WriteLine(-7%2);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "-1\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "neg-div",
+    "source": "using System;\nConsole.WriteLine(7/-2);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "-3\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "neg-mod",
+    "source": "using System;\nConsole.WriteLine(7%-2);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "1\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "max",
+    "source": "using System;\nConsole.WriteLine(2147483647);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "2147483647\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "min",
+    "source": "using System;\nConsole.WriteLine(-2147483648);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "-2147483648\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "constant-wrap",
+    "source": "using System;\nConsole.WriteLine(unchecked(2147483647+1));",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "-2147483648\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "constant-zero",
+    "source": "using System;\nConsole.WriteLine(1/0);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_CONST_ZERO",
+    "stdout": null,
+    "assertion": "定位 E_CONST_ZERO，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "constant-zero-rem",
+    "source": "using System;\nConsole.WriteLine(1%0);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_CONST_ZERO",
+    "stdout": null,
+    "assertion": "定位 E_CONST_ZERO，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "constant-over",
+    "source": "using System;\nConsole.WriteLine(2147483647+1);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_CONST_OVER",
+    "stdout": null,
+    "assertion": "定位 E_CONST_OVER，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "literal",
+    "source": "using System;\nint a=2147483648;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_INT_RANGE",
+    "stdout": null,
+    "assertion": "定位 E_INT_RANGE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "wrap",
+    "source": "using System;\nint a=2147483647; Console.WriteLine(a+1);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "-2147483648\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "checked",
+    "source": "using System;\nint a=2147483647; Console.WriteLine(checked(a+1));",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_OVERFLOW",
+    "stdout": null,
+    "assertion": "定位 E_OVERFLOW，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "checked-neg",
+    "source": "using System;\nint a=-2147483648; Console.WriteLine(checked(-a));",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_OVERFLOW",
+    "stdout": null,
+    "assertion": "定位 E_OVERFLOW，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "checked-mul",
+    "source": "using System;\nint a=50000; Console.WriteLine(checked(a*a));",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_OVERFLOW",
+    "stdout": null,
+    "assertion": "定位 E_OVERFLOW，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "nested",
+    "source": "using System;\nint a=-2147483648; Console.WriteLine(checked(unchecked(a-1)));",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "2147483647\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "zero",
+    "source": "using System;\nint z=0; Console.WriteLine(1);Console.WriteLine(7/z);",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_ZERO",
+    "stdout": null,
+    "assertion": "保留第一行 1 和 LF，未提交失败输出"
+  },
+  {
+    "id": "zero-rem",
+    "source": "using System;\nint z=0; Console.WriteLine(7%z);",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_ZERO",
+    "stdout": null,
+    "assertion": "定位 E_ZERO，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "min-div",
+    "source": "using System;\nint a=-2147483648; Console.WriteLine(unchecked(a/-1));",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_OVERFLOW",
+    "stdout": null,
+    "assertion": "定位 E_OVERFLOW，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "min-rem",
+    "source": "using System;\nint a=-2147483648; Console.WriteLine(a%-1);",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_OVERFLOW",
+    "stdout": null,
+    "assertion": "定位 E_OVERFLOW，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "blank",
+    "source": "using System;\nConsole.WriteLine(Console.ReadLine()==\"\");",
+    "input": "\n",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "True\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "eof",
+    "source": "using System;\nConsole.WriteLine(Console.ReadLine()==null);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "True\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "lines",
+    "source": "using System;\nConsole.WriteLine(Console.ReadLine());Console.WriteLine(Console.ReadLine());Console.WriteLine(Console.ReadLine());",
+    "input": "a\rb\r\nc",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "a\nb\nc\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "signed",
+    "source": "using System;\nint n=int.Parse(Console.ReadLine()); Console.WriteLine(n);",
+    "input": " \t-0012 \n",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "-12\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "plus",
+    "source": "using System;\nint n=int.Parse(Console.ReadLine()); Console.WriteLine(n);",
+    "input": "+7",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "7\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "parse-null",
+    "source": "using System;\nint n=int.Parse(Console.ReadLine()); ",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_PARSE_NULL",
+    "stdout": null,
+    "assertion": "定位 E_PARSE_NULL，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "parse-blank",
+    "source": "using System;\nint n=int.Parse(Console.ReadLine()); ",
+    "input": "\n",
+    "stage": "run",
+    "diagnostic": "E_FORMAT",
+    "stdout": null,
+    "assertion": "定位 E_FORMAT，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "parse-tail",
+    "source": "using System;\nint n=int.Parse(Console.ReadLine()); ",
+    "input": "12x\n",
+    "stage": "run",
+    "diagnostic": "E_FORMAT",
+    "stdout": null,
+    "assertion": "定位 E_FORMAT，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "parse-max",
+    "source": "using System;\nint n=int.Parse(Console.ReadLine()); Console.WriteLine(n);",
+    "input": "2147483647",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "2147483647\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "parse-over",
+    "source": "using System;\nint n=int.Parse(Console.ReadLine()); ",
+    "input": "2147483648",
+    "stage": "run",
+    "diagnostic": "E_PARSE_OVER",
+    "stdout": null,
+    "assertion": "定位 E_PARSE_OVER，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "parse-minus",
+    "source": "using System;\nint n=int.Parse(Console.ReadLine()); Console.WriteLine(n);",
+    "input": "-2147483648",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "-2147483648\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "parse-under",
+    "source": "using System;\nint n=int.Parse(Console.ReadLine()); ",
+    "input": "-2147483649",
+    "stage": "run",
+    "diagnostic": "E_PARSE_OVER",
+    "stdout": null,
+    "assertion": "定位 E_PARSE_OVER，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "write",
+    "source": "using System;\nConsole.Write(\"甲\"); Console.WriteLine(false);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "甲False\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "alias",
+    "source": "using System;\nint[] a={3,8}; int[] b=a; b[0]=9; Console.WriteLine(a[0]);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "9\n",
+    "assertion": "两个槽同一对象，写步 3→9，逆步均为 3"
+  },
+  {
+    "id": "copy",
+    "source": "using System;\nint[] a={3,8}; int[] b=new int[a.Length]; for(int i=0;i<a.Length;i=i+1){b[i]=a[i];} b[0]=9; Console.WriteLine(a[0]);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "3\n",
+    "assertion": "两个对象不同，复制循环两次，b[1]=8"
+  },
+  {
+    "id": "scalar",
+    "source": "using System;\nint a=3; int b=a; b=9; Console.WriteLine(a);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "3\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "empty-array",
+    "source": "using System;\nint[] a=new int[0]; Console.WriteLine(a.Length);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "0\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "defaults",
+    "source": "using System;\nint[] a=new int[3]; Console.WriteLine(a[2]);",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "0\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "length",
+    "source": "using System;\nint[] a={7}; Console.WriteLine(a[a.Length]);",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_INDEX",
+    "stdout": null,
+    "assertion": "定位 E_INDEX，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "index-neg",
+    "source": "using System;\nint[] a={7}; a[-1]=2;",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_INDEX",
+    "stdout": null,
+    "assertion": "原对象第零项仍为 7"
+  },
+  {
+    "id": "null",
+    "source": "using System;\nint[] a=null; Console.WriteLine(a.Length);",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_NULL",
+    "stdout": null,
+    "assertion": "定位 E_NULL，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "null-index",
+    "source": "using System;\nint[] a=null; Console.WriteLine(a[0]);",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_NULL",
+    "stdout": null,
+    "assertion": "定位 E_NULL，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "length-set",
+    "source": "using System;\nint[] a={7}; a.Length=3;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_READONLY",
+    "stdout": null,
+    "assertion": "定位 E_READONLY，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "negative-size",
+    "source": "using System;\nint a=-1; int[] x=new int[a];",
+    "input": "",
+    "stage": "run",
+    "diagnostic": "E_SIZE",
+    "stdout": null,
+    "assertion": "定位 E_SIZE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "const-size",
+    "source": "using System;\nint[] x=new int[-1];",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_SIZE_CONST",
+    "stdout": null,
+    "assertion": "定位 E_SIZE_CONST，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "nullable",
+    "source": "using System;\nstring? a=null;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_NULLABLE",
+    "stdout": null,
+    "assertion": "定位 E_NULLABLE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "nullable-value",
+    "source": "using System;\nint? a=null;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_NULLABLE",
+    "stdout": null,
+    "assertion": "定位 E_NULLABLE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "index-bool",
+    "source": "using System;\nint[] a={7}; Console.WriteLine(a[true]);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_TYPE",
+    "stdout": null,
+    "assertion": "定位 E_TYPE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "return",
+    "source": "using System;\nclass Program { static void Main() { Console.WriteLine(D(3)); } static int D(int x){return x*2;} }",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "6\n",
+    "assertion": "参数 3，结果 6，退出栈帧可逆"
+  },
+  {
+    "id": "rebind",
+    "source": "using System;\nclass Program { static void Main() { int[] a={3}; Set(a); Console.WriteLine(a[0]); } static void Set(int[] x){x[0]=9; x=new int[1]; x[0]=2;} }",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "9\n",
+    "assertion": "调用时槽独立对象共享，重绑后分离"
+  },
+  {
+    "id": "order",
+    "source": "using System;\nclass Program { static void Main() { Console.WriteLine(D(int.Parse(Console.ReadLine()),int.Parse(Console.ReadLine()))); } static int D(int x,int y){return x-y;} }",
+    "input": "8\n3\n",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "5\n",
+    "assertion": "参数从左到右求值"
+  },
+  {
+    "id": "bad-call",
+    "source": "using System;\nclass Program { static void Main() { Console.WriteLine(Delta(7)); } static int Delta(int x,int y){return x-y;} }",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_CALL",
+    "stdout": null,
+    "assertion": "定位 E_CALL，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "return-type",
+    "source": "using System;\nclass Program { static void Main() { Console.WriteLine(D()); } static int D(){return true;} }",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_TYPE",
+    "stdout": null,
+    "assertion": "定位 E_TYPE，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "no-return",
+    "source": "using System;\nclass Program { static void Main() { Console.WriteLine(D()); } static int D(){} }",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_RETURN",
+    "stdout": null,
+    "assertion": "定位 E_RETURN，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "cycle",
+    "source": "using System;\nclass Program { static void Main() { Console.WriteLine(D()); } static int D(){return D();} }",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_RECURSION",
+    "stdout": null,
+    "assertion": "定位 E_RECURSION，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "early-out",
+    "source": "using System;\nint i=0; while(i<5){i=i+1; if(i==1){continue;} if(i==3){break;} Console.WriteLine(i);}",
+    "input": "",
+    "stage": "ok",
+    "diagnostic": null,
+    "stdout": "2\n",
+    "assertion": "输出逐字相等，正逆恢复"
+  },
+  {
+    "id": "bad-break",
+    "source": "using System;\nbreak;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_FLOW",
+    "stdout": null,
+    "assertion": "定位 E_FLOW，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "bad-continue",
+    "source": "using System;\ncontinue;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_FLOW",
+    "stdout": null,
+    "assertion": "定位 E_FLOW，拒绝通过，不留伪造终态"
+  },
+  {
+    "id": "infinite",
+    "source": "using System;\nwhile(true){}",
+    "input": "",
+    "stage": "limit",
+    "diagnostic": "E_STEP_LIMIT",
+    "stdout": null,
+    "assertion": "每轮有条件步，受共享上限约束，空循环不能挂起。L3 单元固定时钟，浏览器另测截止"
+  },
+  {
+    "id": "span",
+    "source": "using System;\n// 中🙂\r\nint n;\r\nConsole.WriteLine(n);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_ASSIGN",
+    "stdout": null,
+    "assertion": "保留 CRLF，输出参数 n 在 4 行 19 列，检查 UTF-8 原字节半开区间"
+  },
+  {
+    "id": "deny-file",
+    "source": "using System;\nSystem.IO.File.ReadAllText(\"a\");",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_FILE",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 FILE，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-process",
+    "source": "using System;\nSystem.Diagnostics.Process.Start(\"x\");",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_PROCESS",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 PROCESS，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-other",
+    "source": "using System;\nSystem.Math.Abs(-2);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_LIBRARY",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 LIBRARY，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-ui",
+    "source": "using System;\nSystem.Windows.Forms.Application.Run();",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_UI",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 UI，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-async",
+    "source": "using System;\nasync void Start(){}",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_ASYNC",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 ASYNC，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-thread",
+    "source": "using System;\nSystem.Threading.Thread.Sleep(1);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_THREAD",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 THREAD，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-network",
+    "source": "using System;\nnew System.Net.Http.HttpClient();",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_NETWORK",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 NETWORK，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-reflection",
+    "source": "using System;\ntypeof(int);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_REFLECTION",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 REFLECTION，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-package",
+    "source": "using System;\nusing Vendor;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_PACKAGE",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 PACKAGE，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-decimal",
+    "source": "using System;\ndecimal a=1m;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_NUMBER",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 NUMBER，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-float",
+    "source": "using System;\ndouble x=0.5;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_NUMBER",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 NUMBER，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-char",
+    "source": "using System;\nchar x='x';",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_CHAR",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 CHAR，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-multi",
+    "source": "using System;\nint[,] a=new int[1,2];",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_ARRAY",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 ARRAY，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-key",
+    "source": "using System;\nConsole.ReadKey();",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_LIBRARY",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 LIBRARY，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-try",
+    "source": "using System;\ntry{}finally{}",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_EXCEPTION",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 EXCEPTION，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-const",
+    "source": "using System;\nconst int x=1;",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_CONST",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 CONST，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-switch",
+    "source": "using System;\nswitch(1){}",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_SWITCH",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 SWITCH，不给宿主求值，无通过记录"
+  },
+  {
+    "id": "deny-ref",
+    "source": "using System;\nint x=1; M(ref x);",
+    "input": "",
+    "stage": "static",
+    "diagnostic": "E_UNSUPPORTED_REF",
+    "stdout": null,
+    "assertion": "解释拒绝的功能 REF，不给宿主求值，无通过记录"
+  }
+]

@@ -1,0 +1,1230 @@
+{
+  "mysql.exercise.transaction": {
+    "index": 0,
+    "session": {
+      "database": {
+        "tables": [
+          {
+            "name": "students",
+            "columns": [
+              {
+                "name": "id",
+                "type": "int",
+                "length": null,
+                "nullable": false,
+                "primaryKey": true,
+                "unique": true,
+                "defaultValue": null
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "length": 64,
+                "nullable": false,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              },
+              {
+                "name": "dept_id",
+                "type": "int",
+                "length": null,
+                "nullable": true,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              },
+              {
+                "name": "score",
+                "type": "int",
+                "length": null,
+                "nullable": true,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              }
+            ],
+            "rows": [
+              {
+                "id": 1,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 3
+                  },
+                  {
+                    "kind": "text",
+                    "value": "周岚"
+                  },
+                  {
+                    "kind": "null"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ]
+              },
+              {
+                "id": 2,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "text",
+                    "value": "林安"
+                  },
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "int",
+                    "value": 69
+                  }
+                ]
+              },
+              {
+                "id": 3,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 4
+                  },
+                  {
+                    "kind": "text",
+                    "value": "苏宁"
+                  },
+                  {
+                    "kind": "int",
+                    "value": 99
+                  },
+                  {
+                    "kind": "int",
+                    "value": 59
+                  }
+                ]
+              },
+              {
+                "id": 4,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 2
+                  },
+                  {
+                    "kind": "text",
+                    "value": "陈禾"
+                  },
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "int",
+                    "value": 70
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "departments",
+            "columns": [
+              {
+                "name": "id",
+                "type": "int",
+                "length": null,
+                "nullable": false,
+                "primaryKey": true,
+                "unique": true,
+                "defaultValue": null
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "length": 64,
+                "nullable": false,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              }
+            ],
+            "rows": [
+              {
+                "id": 5,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 3
+                  },
+                  {
+                    "kind": "text",
+                    "value": "设计"
+                  }
+                ]
+              },
+              {
+                "id": 6,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "text",
+                    "value": "计算机"
+                  }
+                ]
+              },
+              {
+                "id": 7,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 2
+                  },
+                  {
+                    "kind": "text",
+                    "value": "数学"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "nextRowId": 8
+      },
+      "transaction": {
+        "active": false,
+        "base": null
+      }
+    },
+    "expectedResult": {
+      "kind": "query",
+      "columns": [
+        "id",
+        "score"
+      ],
+      "rows": [
+        [
+          {
+            "kind": "int",
+            "value": 1
+          },
+          {
+            "kind": "int",
+            "value": 69
+          }
+        ],
+        [
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "int",
+            "value": 70
+          }
+        ],
+        [
+          {
+            "kind": "int",
+            "value": 3
+          },
+          {
+            "kind": "null"
+          }
+        ],
+        [
+          {
+            "kind": "int",
+            "value": 4
+          },
+          {
+            "kind": "int",
+            "value": 59
+          }
+        ]
+      ],
+      "affectedRows": 0,
+      "matchedRows": 0
+    },
+    "expectedDatabase": {
+      "tables": [
+        {
+          "name": "students",
+          "columns": [
+            {
+              "name": "id",
+              "type": "int",
+              "length": null,
+              "nullable": false,
+              "primaryKey": true,
+              "unique": true,
+              "defaultValue": null
+            },
+            {
+              "name": "name",
+              "type": "varchar",
+              "length": 64,
+              "nullable": false,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            },
+            {
+              "name": "dept_id",
+              "type": "int",
+              "length": null,
+              "nullable": true,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            },
+            {
+              "name": "score",
+              "type": "int",
+              "length": null,
+              "nullable": true,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            }
+          ],
+          "rows": [
+            [
+              {
+                "kind": "int",
+                "value": 3
+              },
+              {
+                "kind": "text",
+                "value": "周岚"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "text",
+                "value": "林安"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "int",
+                "value": 69
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 4
+              },
+              {
+                "kind": "text",
+                "value": "苏宁"
+              },
+              {
+                "kind": "int",
+                "value": 99
+              },
+              {
+                "kind": "int",
+                "value": 59
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 2
+              },
+              {
+                "kind": "text",
+                "value": "陈禾"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "int",
+                "value": 70
+              }
+            ]
+          ]
+        },
+        {
+          "name": "departments",
+          "columns": [
+            {
+              "name": "id",
+              "type": "int",
+              "length": null,
+              "nullable": false,
+              "primaryKey": true,
+              "unique": true,
+              "defaultValue": null
+            },
+            {
+              "name": "name",
+              "type": "varchar",
+              "length": 64,
+              "nullable": false,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            }
+          ],
+          "rows": [
+            [
+              {
+                "kind": "int",
+                "value": 3
+              },
+              {
+                "kind": "text",
+                "value": "设计"
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "text",
+                "value": "计算机"
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 2
+              },
+              {
+                "kind": "text",
+                "value": "数学"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "expectedTransactionActive": false,
+    "ordered": true,
+    "checkColumnNames": true,
+    "requiredFeatures": [
+      "begin",
+      "update",
+      "rollback",
+      "select",
+      "transaction-write"
+    ]
+  },
+  "mysql.exercise.update": {
+    "index": 0,
+    "session": {
+      "database": {
+        "tables": [
+          {
+            "name": "students",
+            "columns": [
+              {
+                "name": "id",
+                "type": "int",
+                "length": null,
+                "nullable": false,
+                "primaryKey": true,
+                "unique": true,
+                "defaultValue": null
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "length": 64,
+                "nullable": false,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              },
+              {
+                "name": "dept_id",
+                "type": "int",
+                "length": null,
+                "nullable": true,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              },
+              {
+                "name": "score",
+                "type": "int",
+                "length": null,
+                "nullable": true,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              }
+            ],
+            "rows": [
+              {
+                "id": 1,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 3
+                  },
+                  {
+                    "kind": "text",
+                    "value": "周岚"
+                  },
+                  {
+                    "kind": "null"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ]
+              },
+              {
+                "id": 2,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "text",
+                    "value": "林安"
+                  },
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "int",
+                    "value": 69
+                  }
+                ]
+              },
+              {
+                "id": 3,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 4
+                  },
+                  {
+                    "kind": "text",
+                    "value": "苏宁"
+                  },
+                  {
+                    "kind": "int",
+                    "value": 99
+                  },
+                  {
+                    "kind": "int",
+                    "value": 59
+                  }
+                ]
+              },
+              {
+                "id": 4,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 2
+                  },
+                  {
+                    "kind": "text",
+                    "value": "陈禾"
+                  },
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "int",
+                    "value": 70
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "departments",
+            "columns": [
+              {
+                "name": "id",
+                "type": "int",
+                "length": null,
+                "nullable": false,
+                "primaryKey": true,
+                "unique": true,
+                "defaultValue": null
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "length": 64,
+                "nullable": false,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              }
+            ],
+            "rows": [
+              {
+                "id": 5,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 3
+                  },
+                  {
+                    "kind": "text",
+                    "value": "设计"
+                  }
+                ]
+              },
+              {
+                "id": 6,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "text",
+                    "value": "计算机"
+                  }
+                ]
+              },
+              {
+                "id": 7,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 2
+                  },
+                  {
+                    "kind": "text",
+                    "value": "数学"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "nextRowId": 8
+      },
+      "transaction": {
+        "active": false,
+        "base": null
+      }
+    },
+    "expectedResult": {
+      "kind": "mutation",
+      "columns": [],
+      "rows": [],
+      "affectedRows": 1,
+      "matchedRows": 1
+    },
+    "expectedDatabase": {
+      "tables": [
+        {
+          "name": "students",
+          "columns": [
+            {
+              "name": "id",
+              "type": "int",
+              "length": null,
+              "nullable": false,
+              "primaryKey": true,
+              "unique": true,
+              "defaultValue": null
+            },
+            {
+              "name": "name",
+              "type": "varchar",
+              "length": 64,
+              "nullable": false,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            },
+            {
+              "name": "dept_id",
+              "type": "int",
+              "length": null,
+              "nullable": true,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            },
+            {
+              "name": "score",
+              "type": "int",
+              "length": null,
+              "nullable": true,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            }
+          ],
+          "rows": [
+            [
+              {
+                "kind": "int",
+                "value": 3
+              },
+              {
+                "kind": "text",
+                "value": "周岚"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "text",
+                "value": "林安"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "int",
+                "value": 69
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 4
+              },
+              {
+                "kind": "text",
+                "value": "苏宁"
+              },
+              {
+                "kind": "int",
+                "value": 99
+              },
+              {
+                "kind": "int",
+                "value": 59
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 2
+              },
+              {
+                "kind": "text",
+                "value": "陈禾"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "int",
+                "value": 75
+              }
+            ]
+          ]
+        },
+        {
+          "name": "departments",
+          "columns": [
+            {
+              "name": "id",
+              "type": "int",
+              "length": null,
+              "nullable": false,
+              "primaryKey": true,
+              "unique": true,
+              "defaultValue": null
+            },
+            {
+              "name": "name",
+              "type": "varchar",
+              "length": 64,
+              "nullable": false,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            }
+          ],
+          "rows": [
+            [
+              {
+                "kind": "int",
+                "value": 3
+              },
+              {
+                "kind": "text",
+                "value": "设计"
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "text",
+                "value": "计算机"
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 2
+              },
+              {
+                "kind": "text",
+                "value": "数学"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "expectedTransactionActive": false,
+    "ordered": true,
+    "checkColumnNames": true,
+    "requiredFeatures": [
+      "update",
+      "filter"
+    ]
+  },
+  "mysql.exercise.filter": {
+    "index": 0,
+    "session": {
+      "database": {
+        "tables": [
+          {
+            "name": "students",
+            "columns": [
+              {
+                "name": "id",
+                "type": "int",
+                "length": null,
+                "nullable": false,
+                "primaryKey": true,
+                "unique": true,
+                "defaultValue": null
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "length": 64,
+                "nullable": false,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              },
+              {
+                "name": "dept_id",
+                "type": "int",
+                "length": null,
+                "nullable": true,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              },
+              {
+                "name": "score",
+                "type": "int",
+                "length": null,
+                "nullable": true,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              }
+            ],
+            "rows": [
+              {
+                "id": 1,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 3
+                  },
+                  {
+                    "kind": "text",
+                    "value": "周岚"
+                  },
+                  {
+                    "kind": "null"
+                  },
+                  {
+                    "kind": "null"
+                  }
+                ]
+              },
+              {
+                "id": 2,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "text",
+                    "value": "林安"
+                  },
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "int",
+                    "value": 69
+                  }
+                ]
+              },
+              {
+                "id": 3,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 4
+                  },
+                  {
+                    "kind": "text",
+                    "value": "苏宁"
+                  },
+                  {
+                    "kind": "int",
+                    "value": 99
+                  },
+                  {
+                    "kind": "int",
+                    "value": 59
+                  }
+                ]
+              },
+              {
+                "id": 4,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 2
+                  },
+                  {
+                    "kind": "text",
+                    "value": "陈禾"
+                  },
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "int",
+                    "value": 70
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "departments",
+            "columns": [
+              {
+                "name": "id",
+                "type": "int",
+                "length": null,
+                "nullable": false,
+                "primaryKey": true,
+                "unique": true,
+                "defaultValue": null
+              },
+              {
+                "name": "name",
+                "type": "varchar",
+                "length": 64,
+                "nullable": false,
+                "primaryKey": false,
+                "unique": false,
+                "defaultValue": null
+              }
+            ],
+            "rows": [
+              {
+                "id": 5,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 3
+                  },
+                  {
+                    "kind": "text",
+                    "value": "设计"
+                  }
+                ]
+              },
+              {
+                "id": 6,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 1
+                  },
+                  {
+                    "kind": "text",
+                    "value": "计算机"
+                  }
+                ]
+              },
+              {
+                "id": 7,
+                "values": [
+                  {
+                    "kind": "int",
+                    "value": 2
+                  },
+                  {
+                    "kind": "text",
+                    "value": "数学"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "nextRowId": 8
+      },
+      "transaction": {
+        "active": false,
+        "base": null
+      }
+    },
+    "expectedResult": {
+      "kind": "query",
+      "columns": [
+        "id",
+        "name"
+      ],
+      "rows": [
+        [
+          {
+            "kind": "int",
+            "value": 2
+          },
+          {
+            "kind": "text",
+            "value": "陈禾"
+          }
+        ]
+      ],
+      "affectedRows": 0,
+      "matchedRows": 0
+    },
+    "expectedDatabase": {
+      "tables": [
+        {
+          "name": "students",
+          "columns": [
+            {
+              "name": "id",
+              "type": "int",
+              "length": null,
+              "nullable": false,
+              "primaryKey": true,
+              "unique": true,
+              "defaultValue": null
+            },
+            {
+              "name": "name",
+              "type": "varchar",
+              "length": 64,
+              "nullable": false,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            },
+            {
+              "name": "dept_id",
+              "type": "int",
+              "length": null,
+              "nullable": true,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            },
+            {
+              "name": "score",
+              "type": "int",
+              "length": null,
+              "nullable": true,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            }
+          ],
+          "rows": [
+            [
+              {
+                "kind": "int",
+                "value": 3
+              },
+              {
+                "kind": "text",
+                "value": "周岚"
+              },
+              {
+                "kind": "null"
+              },
+              {
+                "kind": "null"
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "text",
+                "value": "林安"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "int",
+                "value": 69
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 4
+              },
+              {
+                "kind": "text",
+                "value": "苏宁"
+              },
+              {
+                "kind": "int",
+                "value": 99
+              },
+              {
+                "kind": "int",
+                "value": 59
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 2
+              },
+              {
+                "kind": "text",
+                "value": "陈禾"
+              },
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "int",
+                "value": 70
+              }
+            ]
+          ]
+        },
+        {
+          "name": "departments",
+          "columns": [
+            {
+              "name": "id",
+              "type": "int",
+              "length": null,
+              "nullable": false,
+              "primaryKey": true,
+              "unique": true,
+              "defaultValue": null
+            },
+            {
+              "name": "name",
+              "type": "varchar",
+              "length": 64,
+              "nullable": false,
+              "primaryKey": false,
+              "unique": false,
+              "defaultValue": null
+            }
+          ],
+          "rows": [
+            [
+              {
+                "kind": "int",
+                "value": 3
+              },
+              {
+                "kind": "text",
+                "value": "设计"
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 1
+              },
+              {
+                "kind": "text",
+                "value": "计算机"
+              }
+            ],
+            [
+              {
+                "kind": "int",
+                "value": 2
+              },
+              {
+                "kind": "text",
+                "value": "数学"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "expectedTransactionActive": false,
+    "ordered": true,
+    "checkColumnNames": true,
+    "requiredFeatures": [
+      "select",
+      "filter",
+      "order"
+    ]
+  }
+}

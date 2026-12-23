@@ -1,0 +1,450 @@
+[
+  {
+    "id": "go.e01",
+    "node": "1.3",
+    "title": "计时牌",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    lap := 9\n    lap = n\n    fmt.Println(lap)\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "9",
+        "stdout": "9\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "12",
+        "stdout": "12\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "0",
+        "stdout": "0\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "75",
+        "stdout": "75\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e02",
+    "node": "2.2",
+    "title": "达标区间",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    fmt.Println(n < 60)\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "59",
+        "stdout": "true\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "60",
+        "stdout": "false\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "61",
+        "stdout": "false\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "0",
+        "stdout": "true\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e03",
+    "node": "3.4",
+    "title": "字节窗",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var i int\n    fmt.Scan(&i)\n    s := \"Go!A\"\n    fmt.Println(len(s), int(s[i]))\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "0",
+        "stdout": "4 71\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "1",
+        "stdout": "4 111\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "2",
+        "stdout": "4 33\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "3",
+        "stdout": "4 65\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e04",
+    "node": "3.5.2",
+    "title": "分秒牌",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var s int\n    fmt.Scan(&s)\n    fmt.Printf(\"%d秒\\n\", s)\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "0",
+        "stdout": "0秒\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "1",
+        "stdout": "1秒\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "59",
+        "stdout": "59秒\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "120",
+        "stdout": "120秒\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e05",
+    "node": "4.1",
+    "title": "交换计时",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var x int\n    fmt.Scan(&x)\n    var y int\n    fmt.Scan(&y)\n    a := x\n    a = y\n    fmt.Println(x, a)\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "2 5",
+        "stdout": "2 5\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "1 1",
+        "stdout": "1 1\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "-1 2",
+        "stdout": "-1 2\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "0 -5",
+        "stdout": "0 -5\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e06",
+    "node": "4.2.1",
+    "title": "复查窗口",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var i int\n    fmt.Scan(&i)\n    var v int\n    fmt.Scan(&v)\n    a := [4]int{4, v, 8, 9}\n    b := a[1:3]\n    fmt.Println(b[i], len(b), cap(b))\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "0 7",
+        "stdout": "7 2 3\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "1 7",
+        "stdout": "8 2 3\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "0 -4",
+        "stdout": "-4 2 3\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "0 0",
+        "stdout": "0 2 3\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e07",
+    "node": "4.2.2",
+    "title": "严格达标",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var a int\n    fmt.Scan(&a)\n    var b int\n    fmt.Scan(&b)\n    var c int\n    fmt.Scan(&c)\n    xs := [3]int{a, b, c}\n    sum := 0\n    for _, v := range xs {\n        sum = sum + v\n    }\n    fmt.Println(sum)\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "1 2 3",
+        "stdout": "6\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "0 0 0",
+        "stdout": "0\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "9 9 9",
+        "stdout": "27\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "60 59 61",
+        "stdout": "180\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e08",
+    "node": "4.2.3",
+    "title": "谁改了原表",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var v int\n    fmt.Scan(&v)\n    a := [2]int{3, 8}\n    b := a[:]\n    c := b[:1]\n    c[0] = v\n    fmt.Println(a[0], b[0])\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "9",
+        "stdout": "9 9\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "3",
+        "stdout": "3 3\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "0",
+        "stdout": "0 0\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "-2",
+        "stdout": "-2 -2\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e09",
+    "node": "5.1.1",
+    "title": "码点刻度",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    fmt.Println(int('中') + n)\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "0",
+        "stdout": "20013\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "1",
+        "stdout": "20014\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "-1",
+        "stdout": "20012\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "10",
+        "stdout": "20023\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e10",
+    "node": "5.2.1",
+    "title": "快慢标记",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var x int\n    fmt.Scan(&x)\n    var y int\n    fmt.Scan(&y)\n    if x < y {\n        fmt.Println(x)\n    } else {\n        fmt.Println(y)\n    }\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "1 8",
+        "stdout": "1\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "8 1",
+        "stdout": "1\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "7 7",
+        "stdout": "7\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "-2 0",
+        "stdout": "-2\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e11",
+    "node": "5.3",
+    "title": "逐圈累加",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    x := 0\n    for i := 0; i < n; i++ {\n        x = x + 2\n    }\n    fmt.Println(x)\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "0",
+        "stdout": "0\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "1",
+        "stdout": "2\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "3",
+        "stdout": "6\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "7",
+        "stdout": "14\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e12",
+    "node": "5.6.1.1",
+    "title": "两次交接",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc show(a int, b int) {\n    fmt.Println(a, b)\n}\n\nfunc main() {\n    var x int\n    fmt.Scan(&x)\n    var y int\n    fmt.Scan(&y)\n    show(pair(x, y))\n}\n\nfunc pair(a int, b int) (int, int) {\n    return a + b, a - b\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "2 5",
+        "stdout": "7 -3\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "5 2",
+        "stdout": "7 3\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "0 0",
+        "stdout": "0 0\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "-1 3",
+        "stdout": "2 -4\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e13",
+    "node": "5.6.4",
+    "title": "递归折半",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    fmt.Println(fact(n))\n}\n\nfunc fact(n int) int {\n    if n == 0 {\n        return 1\n    }\n    return n * fact(n - 1)\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "0",
+        "stdout": "1\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "1",
+        "stdout": "1\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "3",
+        "stdout": "6\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "5",
+        "stdout": "120\n",
+        "consumeAll": true
+      }
+    ]
+  },
+  {
+    "id": "go.e14",
+    "node": "5.8",
+    "title": "操场圈速记录器",
+    "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var a int\n    fmt.Scan(&a)\n    var b int\n    fmt.Scan(&b)\n    var c int\n    fmt.Scan(&c)\n    var t int\n    fmt.Scan(&t)\n    xs := [3]int{a, b, c}\n    fmt.Println(fast(xs, t))\n}\n\nfunc fast(xs [3]int, target int) int {\n    n := 0\n    for i := 0; i < len(xs); i++ {\n        if xs[i] < target {\n            n++\n        }\n    }\n    return n\n}\n",
+    "cases": [
+      {
+        "index": 0,
+        "input": "59 60 61 60",
+        "stdout": "1\n",
+        "consumeAll": true
+      },
+      {
+        "index": 1,
+        "input": "1 2 3 9",
+        "stdout": "3\n",
+        "consumeAll": true
+      },
+      {
+        "index": 2,
+        "input": "10 10 10 10",
+        "stdout": "0\n",
+        "consumeAll": true
+      },
+      {
+        "index": 3,
+        "input": "9 15 12 14",
+        "stdout": "2\n",
+        "consumeAll": true
+      }
+    ]
+  }
+]

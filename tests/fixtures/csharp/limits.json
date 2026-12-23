@@ -1,0 +1,334 @@
+{
+  "language": "csharp",
+  "edition": "9",
+  "version": "1.0.0",
+  "meter": "UTF-8 canonical JSON, binary KiB and MiB",
+  "cases": 4,
+  "checkpointEvery": 128,
+  "bounds": [
+    {
+      "key": "sourceBytes",
+      "limit": 32768,
+      "inclusive": true,
+      "failure": "E_SOURCE_LIMIT",
+      "probe": "用 ASCII 空格右补 top，跨界再用两字节字符验证按字节计量",
+      "points": [
+        32767,
+        32768,
+        32769
+      ]
+    },
+    {
+      "key": "requestBytes",
+      "limit": 65536,
+      "inclusive": true,
+      "failure": "E_REQUEST_LIMIT",
+      "probe": "在注释放转义反斜杠，分别独测规范序列化和解码后源码长度",
+      "points": [
+        65535,
+        65536,
+        65537
+      ]
+    },
+    {
+      "key": "inputBytes",
+      "limit": 256,
+      "inclusive": true,
+      "failure": "E_INPUT_LIMIT",
+      "probe": "单组 ASCII 或中文加空格，ReadLine 消费，禁止截断",
+      "points": [
+        255,
+        256,
+        257
+      ]
+    },
+    {
+      "key": "identifierChars",
+      "limit": 64,
+      "inclusive": true,
+      "failure": "E_NAME_LIMIT",
+      "probe": "相同前缀名称逐字增长，名称按 ASCII 计",
+      "points": [
+        63,
+        64,
+        65
+      ]
+    },
+    {
+      "key": "tokens",
+      "limit": 8192,
+      "inclusive": true,
+      "failure": "E_TOKEN_LIMIT",
+      "probe": "平铺短声明与赋值，计非空白非注释 token，不含 EOF",
+      "points": [
+        8191,
+        8192,
+        8193
+      ]
+    },
+    {
+      "key": "syntaxDepth",
+      "limit": 64,
+      "inclusive": true,
+      "failure": "E_DEPTH_LIMIT",
+      "probe": "单独递增括号嵌套、块嵌套与扁平左结合树，根计 1",
+      "points": [
+        63,
+        64,
+        65
+      ]
+    },
+    {
+      "key": "evaluationDepth",
+      "limit": 256,
+      "inclusive": true,
+      "failure": "E_EVAL_LIMIT",
+      "probe": "调用链中每层嵌套待求值运算节点，记录活跃求值上下文",
+      "points": [
+        255,
+        256,
+        257
+      ]
+    },
+    {
+      "key": "methods",
+      "limit": 32,
+      "inclusive": true,
+      "failure": "E_METHOD_LIMIT",
+      "probe": "含 Main 或隐式入口，无参独立方法列表，最后项多一",
+      "points": [
+        31,
+        32,
+        33
+      ]
+    },
+    {
+      "key": "parameters",
+      "limit": 8,
+      "inclusive": true,
+      "failure": "E_PARAM_LIMIT",
+      "probe": "独立方法定义及相同元数调用，超限定义先报",
+      "points": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "key": "frames",
+      "limit": 32,
+      "inclusive": true,
+      "failure": "E_STACK_LIMIT",
+      "probe": "含入口的无递归调用链，超过 32 先受方法数拦截，栈守卫另做单元注入",
+      "points": [
+        31,
+        32,
+        33
+      ]
+    },
+    {
+      "key": "arrayLength",
+      "limit": 262144,
+      "inclusive": true,
+      "failure": "E_ARRAY_LIMIT",
+      "probe": "new int[n] 在分配前验证，实际可用还受存活槽限制，单独验证长度计量器",
+      "points": [
+        262143,
+        262144,
+        262145
+      ]
+    },
+    {
+      "key": "liveBytes",
+      "limit": 1048576,
+      "inclusive": true,
+      "failure": "E_MEMORY_LIMIT",
+      "probe": "聚合槽、数组、临时量和字符串，分配前核剩余量，超出不发布",
+      "points": [
+        1048575,
+        1048576,
+        1048577
+      ]
+    },
+    {
+      "key": "objects",
+      "limit": 4096,
+      "inclusive": true,
+      "failure": "E_OBJECT_LIMIT",
+      "probe": "累计新建数组含空数组，预算计量器直接覆盖跨组余量",
+      "points": [
+        4095,
+        4096,
+        4097
+      ]
+    },
+    {
+      "key": "steps",
+      "limit": 20000,
+      "inclusive": true,
+      "failure": "E_STEP_LIMIT",
+      "probe": "while(true){} 配固定时钟，单独核最后一步和失败前缀",
+      "points": [
+        19999,
+        20000,
+        20001
+      ]
+    },
+    {
+      "key": "fuel",
+      "limit": 1000000,
+      "inclusive": true,
+      "failure": "E_FUEL_LIMIT",
+      "probe": "词法、求值与编码分别注入剩余 fuel 检验非教学步骤也扣减",
+      "points": [
+        999999,
+        1000000,
+        1000001
+      ]
+    },
+    {
+      "key": "outputBytes",
+      "limit": 16384,
+      "inclusive": true,
+      "failure": "E_OUTPUT_LIMIT",
+      "probe": "整行写入跨界，原前缀不变，四组共享累计量",
+      "points": [
+        16383,
+        16384,
+        16385
+      ]
+    },
+    {
+      "key": "traceBytes",
+      "limit": 8388608,
+      "inclusive": true,
+      "failure": "E_TRACE_LIMIT",
+      "probe": "逐步增大检查点数据，含初态与恢复资料，预提交失败",
+      "points": [
+        8388607,
+        8388608,
+        8388609
+      ]
+    },
+    {
+      "key": "resultBytes",
+      "limit": 16777216,
+      "inclusive": true,
+      "failure": "E_RESULT_LIMIT",
+      "probe": "规范回包含所有元数据与 usage，较小限额先触发时用编码器隔离测试",
+      "points": [
+        16777215,
+        16777216,
+        16777217
+      ]
+    },
+    {
+      "key": "wasmPages",
+      "limit": 2048,
+      "inclusive": true,
+      "failure": "E_WASM_LIMIT",
+      "probe": "核验产物最大页，内存增长失败可恢复，trap 只报适配失败",
+      "points": [
+        2047,
+        2048,
+        2049
+      ]
+    },
+    {
+      "key": "deadlineMs",
+      "limit": 1000,
+      "inclusive": false,
+      "failure": "E_DEADLINE",
+      "probe": "999 仍可接纳，1000 及之后失效，真浏览器测挂起恢复和迟到回包",
+      "points": [
+        999,
+        1000,
+        1001
+      ]
+    },
+    {
+      "key": "cancelMs",
+      "limit": 100,
+      "inclusive": true,
+      "failure": "取消响应不合格",
+      "probe": "有效前台取消到可重新运行",
+      "points": [
+        99,
+        100,
+        101
+      ]
+    },
+    {
+      "key": "backupBytes",
+      "limit": 50331648,
+      "inclusive": true,
+      "failure": "S_QUOTA",
+      "probe": "含背景资源的最终包字节数",
+      "points": [
+        50331647,
+        50331648,
+        50331649
+      ]
+    },
+    {
+      "key": "backupRows",
+      "limit": 100000,
+      "inclusive": true,
+      "failure": "S_RECORD_INVALID",
+      "probe": "所有表合计，验证原档不变，若先触发单表限额另测计量器",
+      "points": [
+        99999,
+        100000,
+        100001
+      ]
+    },
+    {
+      "key": "exportJsonBytes",
+      "limit": 2097152,
+      "inclusive": true,
+      "failure": "拒绝导出",
+      "probe": "含当前状态的规范 JSON",
+      "points": [
+        2097151,
+        2097152,
+        2097153
+      ]
+    },
+    {
+      "key": "exportPngBytes",
+      "limit": 8388608,
+      "inclusive": true,
+      "failure": "拒绝导出",
+      "probe": "PNG 与嵌入后产物均核，拒绝残片",
+      "points": [
+        8388607,
+        8388608,
+        8388609
+      ]
+    },
+    {
+      "key": "exportZipBytes",
+      "limit": 12582912,
+      "inclusive": true,
+      "failure": "拒绝导出",
+      "probe": "三份导出文件的 ZIP 最终字节",
+      "points": [
+        12582911,
+        12582912,
+        12582913
+      ]
+    },
+    {
+      "key": "exportMs",
+      "limit": 5000,
+      "inclusive": false,
+      "failure": "导出超时",
+      "probe": "到期不再下载，过期游标同样中止",
+      "points": [
+        4999,
+        5000,
+        5001
+      ]
+    }
+  ]
+}

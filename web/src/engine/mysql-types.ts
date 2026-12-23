@@ -112,6 +112,7 @@ export interface MysqlCaseResult {
   diagnostic: MysqlDiagnostic | null;
 }
 export interface MysqlResponse {
+  boundary?: MysqlReplay;
   version: '1.0.0';
   language: 'mysql';
   dialect: '8.0';

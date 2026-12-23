@@ -1,68 +1,82 @@
-import { useState } from 'react';
+import type { ComponentProps } from 'react';
 import { Link } from 'react-router';
+import { CatalogFilters, useCatalogFilters } from '../components/CatalogFilters';
+import { Icon } from '../components/Icon';
 import { paths } from '../navigation';
 import { visualCategories, visualModules } from './catalog';
 import './lab.css';
 
+const categoryIcons = new Map<string, ComponentProps<typeof Icon>['name']>([
+  ['排序算法', 'chart'],
+  ['查找算法', 'search'],
+  ['数据结构', 'layers'],
+  ['树与图', 'tree'],
+  ['动态规划', 'blocks'],
+  ['经典算法', 'target'],
+]);
+
 export function VisualLabCatalog() {
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('全部');
+  const model = useCatalogFilters(['q', 'category']);
+  const category =
+    visualCategories.find((name) => name === model.filters.get('category')) ?? '全部';
+  const keyword = model.query.trim().toLowerCase();
   const visible = visualModules.filter(
     (s) =>
       (category === '全部' || s.category === category) &&
-      `${s.title} ${s.description}`.toLowerCase().includes(query.trim().toLowerCase()),
+      `${s.title} ${s.description} ${s.category}`.toLowerCase().includes(keyword),
   );
+
   return (
-    <section className="lab-catalog" aria-label="算法可视化目录">
-      <div className="lab-catalog-heading">
-        <h2>
-          算法可视化 <span className="muted">C++ · {visualModules.length} 个模块</span>
-        </h2>
-        <label>
-          查找算法
-          <input
-            type="search"
-            placeholder="例如：红黑树、背包、排序"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-      </div>
-      <div className="lab-categories" aria-label="算法分类">
+    <section className="course-frame catalog-browser lab-catalog" aria-label="算法可视化目录">
+      <header className="catalog-heading">
+        <h1 tabIndex={-1}>算法与演示</h1>
+        <span className="muted">C++ 可视化</span>
+      </header>
+      <CatalogFilters
+        model={model}
+        groupLabel="算法分类"
+        searchLabel="查找算法"
+        placeholder="搜索算法，如红黑树、背包"
+        result={visible.length ? `共 ${visible.length} 个算法模块` : '没有找到匹配的算法。'}
+      >
         {['全部', ...visualCategories].map((name) => (
           <button
+            type="button"
             key={name}
-            className="button button-small"
             aria-pressed={category === name}
-            onClick={() => setCategory(name)}
+            onClick={() => model.choose('category', name === '全部' ? '' : name)}
           >
             {name}
           </button>
         ))}
-      </div>
+      </CatalogFilters>
       <div className="lab-category-grid">
-        {visualCategories
-          .filter((name) => visible.some((s) => s.category === name))
-          .map((name) => (
+        {visualCategories.map((name) => {
+          const items = visible.filter((item) => item.category === name);
+          if (!items.length) return null;
+          return (
             <section className="card lab-category" key={name}>
-              <h3>{name}</h3>
+              <h2>
+                <Icon name={categoryIcons.get(name) ?? 'code'} />
+                {name}
+                <span className="muted">{items.length} 个</span>
+              </h2>
               <ul>
-                {visible
-                  .filter((s) => s.category === name)
-                  .map((spec) => (
-                    <li key={spec.slug}>
-                      <Link to={paths.algorithmLab(spec.slug)}>
-                        <strong>{spec.title}</strong>
-                        <span className="muted">{spec.description}</span>
-                        <span aria-hidden="true">→</span>
-                      </Link>
-                    </li>
-                  ))}
+                {items.map((spec) => (
+                  <li key={spec.slug}>
+                    <Link to={paths.algorithmLab(spec.slug)}>
+                      <strong>{spec.title}</strong>
+                      <span className="muted">{spec.description}</span>
+                      <span className="lab-complexity">{spec.complexity}</span>
+                      <Icon name="chevron" />
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </section>
-          ))}
+          );
+        })}
       </div>
-      {!visible.length && <p>没有找到匹配的算法。</p>}
     </section>
   );
 }

@@ -16,6 +16,7 @@ export default tseslint.config(
       'web/src/generated/**',
       'web/src/**/*.generated.*',
       'content/engines/**',
+      'tests/**',
       '项目文档/**',
     ],
   },

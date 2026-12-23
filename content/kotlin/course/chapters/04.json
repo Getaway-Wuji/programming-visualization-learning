@@ -1,0 +1,885 @@
+[
+  {
+    "id": "kotlin-lesson-050",
+    "order": 50,
+    "parent": null,
+    "chapter": 4,
+    "kind": "explain",
+    "title": "第 4 章　Kotlin语法基础",
+    "original": "第 4 章　Kotlin语法基础",
+    "translation": null,
+    "number": "4",
+    "navigation": "4",
+    "aliases": [
+      "Kotlin语法基础",
+      "第4章Kotlin语法基础"
+    ],
+    "page": 87,
+    "source": "kt-src-050",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-051",
+      "kotlin-lesson-054",
+      "kotlin-lesson-058",
+      "kotlin-lesson-059",
+      "kotlin-lesson-062",
+      "kotlin-lesson-066"
+    ],
+    "goal": "跟踪同名变量",
+    "prerequisites": [
+      "kotlin-lesson-049"
+    ],
+    "explanation": "语法把名字、值和作用域组织成程序。读代码时先圈出声明，再沿引用查找它们。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先声明 total=2，再用它计算 total+5，引用沿当前作用域找到 2。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "外层 n 为 4，内层另声明 n 为 9，退出内层再输出哪个？",
+      "kind": "课堂讨论",
+      "hints": [
+        "语法把名字、值和作用域组织成程序。",
+        "先声明 total=2，再用它计算 total+5，引用沿当前作用域找到 2。"
+      ],
+      "answer": "输出 4。内层同名声明只在自己的范围内遮住外层。",
+      "pitfall": "内层同名声明只在自己的范围内遮住外层。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。",
+    "transfer": {
+      "prompt": "给 var n = 4 再写 n = 5。只改一处，分别制造名字错误和写入错误。",
+      "criteria": "把后一个 n 改成 m 会找不到名字。保持两个名字一致而把 var 改成 val，则在第二次写入处失败。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-051",
+        "focus": "拆分声明中的词"
+      },
+      {
+        "target": "kotlin-lesson-054",
+        "focus": "推断重赋值类型"
+      },
+      {
+        "target": "kotlin-lesson-058",
+        "focus": "划清注释起点"
+      },
+      {
+        "target": "kotlin-lesson-059",
+        "focus": "判断右侧能否给值"
+      },
+      {
+        "target": "kotlin-lesson-062",
+        "focus": "区分同名类型"
+      },
+      {
+        "target": "kotlin-lesson-066",
+        "focus": "按名称和权限排错"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-051",
+    "order": 51,
+    "parent": "kotlin-lesson-050",
+    "chapter": 4,
+    "kind": "explain",
+    "title": "4.1　标识符和关键字",
+    "original": "4.1　标识符和关键字",
+    "translation": null,
+    "number": "4.1",
+    "navigation": "4.1",
+    "aliases": [
+      "标识符和关键字",
+      "4.1标识符和关键字"
+    ],
+    "page": 88,
+    "source": "kt-src-051",
+    "printParent": "kt-src-050",
+    "children": [
+      "kotlin-lesson-052",
+      "kotlin-lesson-053"
+    ],
+    "goal": "拆分声明中的词",
+    "prerequisites": [
+      "kotlin-lesson-050"
+    ],
+    "explanation": "词法分析先把字符分成词。一个关键词片段嵌在更长的合法名字里，通常仍算一个标识符。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "var count = 1 中 var 引出声明，count 是新名字。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "val value = 8 中有几个声明关键字？",
+      "kind": "课堂讨论",
+      "hints": [
+        "词法分析先把字符分成词。",
+        "var count = 1 中 var 引出声明，count 是新名字。"
+      ],
+      "answer": "只有开头的 val。value 是完整名字，不能按前缀再拆一次。",
+      "pitfall": "value 是完整名字，不能按前缀再拆一次。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-052",
+        "focus": "区分大小写"
+      },
+      {
+        "target": "kotlin-lesson-053",
+        "focus": "避让关键字"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-052",
+    "order": 52,
+    "parent": "kotlin-lesson-051",
+    "chapter": 4,
+    "kind": "read-check",
+    "title": "4.1.1　标识符",
+    "original": "4.1.1　标识符",
+    "translation": null,
+    "number": "4.1.1",
+    "navigation": "4.1.1",
+    "aliases": [
+      "标识符",
+      "4.1.1标识符"
+    ],
+    "page": 88,
+    "source": "kt-src-052",
+    "printParent": "kt-src-051",
+    "children": [],
+    "goal": "区分大小写",
+    "prerequisites": [
+      "kotlin-lesson-051"
+    ],
+    "explanation": "名字区分大小写。本课可执行名字用英文字母或下划线开头，数字可在后面。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "_row3 可以作为本课标识符，单独的下划线不行。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-052.check",
+      "prompt": "已有 book2，再写 Book2 会自动指向同一个值吗？",
+      "kind": "解释判断",
+      "hints": [
+        "名字区分大小写。",
+        "_row3 可以作为本课标识符，单独的下划线不行。"
+      ],
+      "answer": "不会。大小写不同就要分别查找。2book 又会在开头碰到数字限制。",
+      "pitfall": "大小写不同就要分别查找。2book 又会在开头碰到数字限制。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。"
+  },
+  {
+    "id": "kotlin-lesson-053",
+    "order": 53,
+    "parent": "kotlin-lesson-051",
+    "chapter": 4,
+    "kind": "read-check",
+    "title": "4.1.2　关键字",
+    "original": "4.1.2　关键字",
+    "translation": null,
+    "number": "4.1.2",
+    "navigation": "4.1.2",
+    "aliases": [
+      "关键字",
+      "4.1.2关键字"
+    ],
+    "page": 88,
+    "source": "kt-src-053",
+    "printParent": "kt-src-051",
+    "children": [],
+    "goal": "避让关键字",
+    "prerequisites": [
+      "kotlin-lesson-051",
+      "kotlin-lesson-052"
+    ],
+    "explanation": "硬关键字占用特定语法位置。完整语言可在部分场合用反引号转义，本课运行区不接受此扩展。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "whenDay 是完整名字，可以与条件关键字 when 区分。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-053.check",
+      "prompt": "val when = 3 为什么在名字位置就失败？",
+      "kind": "解释判断",
+      "hints": [
+        "硬关键字占用特定语法位置。",
+        "whenDay 是完整名字，可以与条件关键字 when 区分。"
+      ],
+      "answer": "when 会开启条件结构。改叫 dueDay 能避开这个冲突。",
+      "pitfall": "改叫 dueDay 能避开这个冲突。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。"
+  },
+  {
+    "id": "kotlin-lesson-054",
+    "order": 54,
+    "parent": "kotlin-lesson-050",
+    "chapter": 4,
+    "kind": "explain",
+    "title": "4.2　常量和变量",
+    "original": "4.2　常量和变量",
+    "translation": null,
+    "number": "4.2",
+    "navigation": "4.2",
+    "aliases": [
+      "常量和变量",
+      "4.2常量和变量"
+    ],
+    "page": 90,
+    "source": "kt-src-054",
+    "printParent": "kt-src-050",
+    "children": [
+      "kotlin-lesson-055",
+      "kotlin-lesson-056",
+      "kotlin-lesson-057"
+    ],
+    "goal": "推断重赋值类型",
+    "prerequisites": [
+      "kotlin-lesson-050",
+      "kotlin-lesson-053"
+    ],
+    "explanation": "声明决定名字能否重新绑定，初值参与类型推断。更新前先比较变量与新值的类型。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "var n=1 后写 n=8，值变而类型不变。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "var tickets = 6 之后能写 tickets = \"7\" 吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "声明决定名字能否重新绑定，初值参与类型推断。",
+        "var n=1 后写 n=8，值变而类型不变。"
+      ],
+      "answer": "不能。var 开放重赋值，推断出的 Int 仍约束后续写入。",
+      "pitfall": "var 开放重赋值，推断出的 Int 仍约束后续写入。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-055",
+        "focus": "复原更新前库存"
+      },
+      {
+        "target": "kotlin-lesson-056",
+        "focus": "区分只读与编译期常量"
+      },
+      {
+        "target": "kotlin-lesson-057",
+        "focus": "依据写入次数选声明"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-055",
+    "order": 55,
+    "parent": "kotlin-lesson-054",
+    "chapter": 4,
+    "kind": "run+judge",
+    "title": "4.2.1　变量",
+    "original": "4.2.1　变量",
+    "translation": null,
+    "number": "4.2.1",
+    "navigation": "4.2.1",
+    "aliases": [
+      "变量",
+      "4.2.1变量"
+    ],
+    "page": 90,
+    "source": "kt-src-055",
+    "printParent": "kt-src-054",
+    "children": [],
+    "goal": "复原更新前库存",
+    "prerequisites": [
+      "kotlin-lesson-054"
+    ],
+    "explanation": "每次赋值先算右边，再替换左边。记库存时要分清旧总数和本次增量。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "初值 8 加入两件后变 10，撤销赋值恢复 8。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "第一批是 -3，第二批加 2，向后撤销一次写入会读到几？",
+      "kind": "课堂讨论",
+      "hints": [
+        "每次赋值先算右边，再替换左边。",
+        "初值 8 加入两件后变 10，撤销赋值恢复 8。"
+      ],
+      "answer": "新总数为 -1，撤销后为 -3。把等号当数学恒等式会误读自增量。",
+      "pitfall": "把等号当数学恒等式会误读自增量。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-055.example",
+      "key": "KEX01",
+      "title": "两次入库",
+      "source": "fun main() {\n    var total = readlnOrNull()?.toIntOrNull() ?: 0\n    total = total + 2\n    println(total)\n}\n",
+      "input": "1",
+      "stdout": "3\n",
+      "observe": "撤销赋值后 total 恢复输入",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-055.exercise",
+      "key": "KJ01",
+      "title": "还书后还欠几册",
+      "task": "两行依次为借出和归还的数量，分别在 0 到 99 内。输出前者减后者，可为负。 运行时须观察到变量改写和算术。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "5\n2",
+      "stdout": "3\n",
+      "caseCount": 4,
+      "hints": [
+        "试试归还量比借出量多的情况。",
+        "先记借出数，再用同一个变量记录扣除后的差。"
+      ],
+      "solution": "help/KJ01.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    },
+    "bridge": {
+      "links": [
+        "kotlin-lesson-094",
+        "kotlin-lesson-104"
+      ],
+      "text": "先把 readlnOrNull() 看成读一行。?.toIntOrNull() 在有文本时尝试转数，?: 只在结果缺失时取备用值。println 把结果写成一行，美元符引入要显示的值。"
+    }
+  },
+  {
+    "id": "kotlin-lesson-056",
+    "order": 56,
+    "parent": "kotlin-lesson-054",
+    "chapter": 4,
+    "kind": "run+judge",
+    "title": "4.2.2　常量和只读变量",
+    "original": "4.2.2　常量和只读变量",
+    "translation": null,
+    "number": "4.2.2",
+    "navigation": "4.2.2",
+    "aliases": [
+      "常量和只读变量",
+      "4.2.2常量和只读变量"
+    ],
+    "page": 90,
+    "source": "kt-src-056",
+    "printParent": "kt-src-054",
+    "children": [],
+    "goal": "区分只读与编译期常量",
+    "prerequisites": [
+      "kotlin-lesson-054",
+      "kotlin-lesson-055"
+    ],
+    "explanation": "val 只允许初始化一次，值可以到运行时才知道。const val 还要求编译期可确定并受声明位置限制。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "读到名额 4 后 val first 保留 4，另一个变量可更新为 5。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "从输入读到名额 5，保留 first 后把 now 加 1，first 跟着变吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "val 只允许初始化一次，值可以到运行时才知道。",
+        "读到名额 4 后 val first 保留 4，另一个变量可更新为 5。"
+      ],
+      "answer": "first 仍为 5，now 为 6。运行时读入的数不能仅因声明为 val 就当成编译期常量。",
+      "pitfall": "运行时读入的数不能仅因声明为 val 就当成编译期常量。"
+    },
+    "limit": "只有下方可编辑示例和判题使用 Kotlin 1.9 教学子集。其余代码供阅读。",
+    "demo": {
+      "id": "kotlin-lesson-056.example",
+      "key": "KEX02",
+      "title": "锁定原始名额",
+      "source": "fun main() {\n    val first = readlnOrNull()?.toIntOrNull() ?: 0\n    var now = first\n    now = now + 1\n    println(\"$first/$now\")\n}\n",
+      "input": "4",
+      "stdout": "4/5\n",
+      "observe": "第一项绑定只读，后续改写 now 不改 first",
+      "origin": "平台原创"
+    },
+    "practice": {
+      "id": "kotlin-lesson-056.exercise",
+      "key": "KJ02",
+      "title": "保留原价",
+      "task": "输入 0 到 100 的整数，输出原价和降到一半后的整数价，用斜线分隔。 运行时须观察到算术运算。",
+      "starter": "fun main() {\n    // 在这里写出你的解法\n}\n",
+      "input": "9",
+      "stdout": "9/4\n",
+      "caseCount": 4,
+      "hints": [
+        "奇数原价无法整分，先考虑 7 元。",
+        "保留输入原价，用整数除法另算半价。"
+      ],
+      "solution": "help/KJ02.json",
+      "order": [
+        "先试写",
+        "请求反例",
+        "请求观察提示",
+        "主动查看讲解与解法"
+      ]
+    },
+    "bridge": {
+      "links": [
+        "kotlin-lesson-094",
+        "kotlin-lesson-104"
+      ],
+      "text": "先把 readlnOrNull() 看成读一行。?.toIntOrNull() 在有文本时尝试转数，?: 只在结果缺失时取备用值。println 把结果写成一行，美元符引入要显示的值。"
+    }
+  },
+  {
+    "id": "kotlin-lesson-057",
+    "order": 57,
+    "parent": "kotlin-lesson-054",
+    "chapter": 4,
+    "kind": "read-check",
+    "title": "4.2.3　使用var还是val？",
+    "original": "4.2.3　使用var还是val？",
+    "translation": null,
+    "number": "4.2.3",
+    "navigation": "4.2.3",
+    "aliases": [
+      "使用var还是val？",
+      "4.2.3使用var还是val？"
+    ],
+    "page": 91,
+    "source": "kt-src-057",
+    "printParent": "kt-src-054",
+    "children": [],
+    "goal": "依据写入次数选声明",
+    "prerequisites": [
+      "kotlin-lesson-054",
+      "kotlin-lesson-056"
+    ],
+    "explanation": "从数据流选修饰符。只接收一次的票价可以只读，多次累计的金额需要重新写入。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "固定单价 3 用 val，合计从 0 更新到 6 用 var。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-057.check",
+      "prompt": "把循环内 total = total + fee 的 total 改成 val，哪里先失败？",
+      "kind": "解释判断",
+      "hints": [
+        "从数据流选修饰符。",
+        "固定单价 3 用 val，合计从 0 更新到 6 用 var。"
+      ],
+      "answer": "编译时在赋值处失败。若每轮只读 fee，fee 可以继续用 val。",
+      "pitfall": "若每轮只读 fee，fee 可以继续用 val。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。"
+  },
+  {
+    "id": "kotlin-lesson-058",
+    "order": 58,
+    "parent": "kotlin-lesson-050",
+    "chapter": 4,
+    "kind": "read-check",
+    "title": "4.3　注释",
+    "original": "4.3　注释",
+    "translation": null,
+    "number": "4.3",
+    "navigation": "4.3",
+    "aliases": [
+      "注释",
+      "4.3注释"
+    ],
+    "page": 92,
+    "source": "kt-src-058",
+    "printParent": "kt-src-050",
+    "children": [],
+    "goal": "划清注释起点",
+    "prerequisites": [
+      "kotlin-lesson-050",
+      "kotlin-lesson-057"
+    ],
+    "explanation": "行注释到行尾结束，字符串里的两个斜线仍是内容。完整语言还支持块注释。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "print(1) // print(2) 只执行第一项，输出 1。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-058.check",
+      "prompt": "println(\"//\") 后再跟 // 说明，屏幕保留什么？",
+      "kind": "解释判断",
+      "hints": [
+        "行注释到行尾结束，字符串里的两个斜线仍是内容。",
+        "print(1) // print(2) 只执行第一项，输出 1。"
+      ],
+      "answer": "输出两个斜线。只有引号外的标记能让余下字符成为注释。",
+      "pitfall": "只有引号外的标记能让余下字符成为注释。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。"
+  },
+  {
+    "id": "kotlin-lesson-059",
+    "order": 59,
+    "parent": "kotlin-lesson-050",
+    "chapter": 4,
+    "kind": "explain",
+    "title": "4.4　语句与表达式",
+    "original": "4.4　语句与表达式",
+    "translation": null,
+    "number": "4.4",
+    "navigation": "4.4",
+    "aliases": [
+      "语句与表达式",
+      "4.4语句与表达式"
+    ],
+    "page": 94,
+    "source": "kt-src-059",
+    "printParent": "kt-src-050",
+    "children": [
+      "kotlin-lesson-060",
+      "kotlin-lesson-061"
+    ],
+    "goal": "判断右侧能否给值",
+    "prerequisites": [
+      "kotlin-lesson-050",
+      "kotlin-lesson-058"
+    ],
+    "explanation": "判断一段代码能否放进赋值右边，要看它是否产生所需类型的值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "val fare=3*2 用乘积给变量初值，之后可输出 6。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "val x = if (true) 2 else 4 可行，换成 n = 2 呢？",
+      "kind": "课堂讨论",
+      "hints": [
+        "判断一段代码能否放进赋值右边，要看它是否产生所需类型的值。",
+        "val fare=3*2 用乘积给变量初值，之后可输出 6。"
+      ],
+      "answer": "条件表达式给出 2，普通赋值是语句，不能借来产生这个 Int。",
+      "pitfall": "条件表达式给出 2，普通赋值是语句，不能借来产生这个 Int。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-060",
+        "focus": "分隔同行动作"
+      },
+      {
+        "target": "kotlin-lesson-061",
+        "focus": "按业务组合计算"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-060",
+    "order": 60,
+    "parent": "kotlin-lesson-059",
+    "chapter": 4,
+    "kind": "read-check",
+    "title": "4.4.1　语句",
+    "original": "4.4.1　语句",
+    "translation": null,
+    "number": "4.4.1",
+    "navigation": "4.4.1",
+    "aliases": [
+      "语句",
+      "4.4.1语句"
+    ],
+    "page": 94,
+    "source": "kt-src-060",
+    "printParent": "kt-src-059",
+    "children": [],
+    "goal": "分隔同行动作",
+    "prerequisites": [
+      "kotlin-lesson-059"
+    ],
+    "explanation": "语句按顺序改变状态。换行或分号可以划分相邻的独立动作。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两条独立输出用分号隔开，先输出甲再输出乙。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-060.check",
+      "prompt": "同一行写 print(1) print(2) 少了什么？",
+      "kind": "解释判断",
+      "hints": [
+        "语句按顺序改变状态。",
+        "两条独立输出用分号隔开，先输出甲再输出乙。"
+      ],
+      "answer": "两次调用之间需要分隔。补分号后依次输出 12，空格本身不代表语句结束。",
+      "pitfall": "补分号后依次输出 12，空格本身不代表语句结束。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。"
+  },
+  {
+    "id": "kotlin-lesson-061",
+    "order": 61,
+    "parent": "kotlin-lesson-059",
+    "chapter": 4,
+    "kind": "read-check",
+    "title": "4.4.2　表达式",
+    "original": "4.4.2　表达式",
+    "translation": null,
+    "number": "4.4.2",
+    "navigation": "4.4.2",
+    "aliases": [
+      "表达式",
+      "4.4.2表达式"
+    ],
+    "page": 94,
+    "source": "kt-src-061",
+    "printParent": "kt-src-059",
+    "children": [],
+    "goal": "按业务组合计算",
+    "prerequisites": [
+      "kotlin-lesson-059",
+      "kotlin-lesson-060"
+    ],
+    "explanation": "表达式的子项依优先级组合，括号可显式改变组合方式。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "(4+1)*2 先合并括号内的 5，结果为 10。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-061.check",
+      "prompt": "每票 2 元另收 3 元，共 4 人，2+3*4 能表示每人都收费吗？",
+      "kind": "解释判断",
+      "hints": [
+        "表达式的子项依优先级组合，括号可显式改变组合方式。",
+        "(4+1)*2 先合并括号内的 5，结果为 10。"
+      ],
+      "answer": "算出 14，目标是 (2+3)*4 得 20。错在只把 3 乘了人数。",
+      "pitfall": "错在只把 3 乘了人数。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。"
+  },
+  {
+    "id": "kotlin-lesson-062",
+    "order": 62,
+    "parent": "kotlin-lesson-050",
+    "chapter": 4,
+    "kind": "explain",
+    "title": "4.5　包",
+    "original": "4.5　包",
+    "translation": null,
+    "number": "4.5",
+    "navigation": "4.5",
+    "aliases": [
+      "包",
+      "4.5包"
+    ],
+    "page": 96,
+    "source": "kt-src-062",
+    "printParent": "kt-src-050",
+    "children": [
+      "kotlin-lesson-063",
+      "kotlin-lesson-064",
+      "kotlin-lesson-065"
+    ],
+    "goal": "区分同名类型",
+    "prerequisites": [
+      "kotlin-lesson-050",
+      "kotlin-lesson-061"
+    ],
+    "explanation": "包把声明置于可区分的名字空间，导入让特定文件可以写短名。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两个工具包各有 openBook，可给其中之一取短别名避免冲突。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "两个包都有 Ticket，调用点怎样明确选售票模块？",
+      "kind": "课堂讨论",
+      "hints": [
+        "包把声明置于可区分的名字空间，导入让特定文件可以写短名。",
+        "两个工具包各有 openBook，可给其中之一取短别名避免冲突。"
+      ],
+      "answer": "使用 sales.Ticket 或导入别名。仅靠文件夹名无法替编译器消除同名歧义。",
+      "pitfall": "仅靠文件夹名无法替编译器消除同名歧义。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-063",
+        "focus": "选择完整限定名"
+      },
+      {
+        "target": "kotlin-lesson-064",
+        "focus": "从声明推导包名"
+      },
+      {
+        "target": "kotlin-lesson-065",
+        "focus": "判断别名作用域"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-063",
+    "order": 63,
+    "parent": "kotlin-lesson-062",
+    "chapter": 4,
+    "kind": "read-check",
+    "title": "4.5.1　包作用",
+    "original": "4.5.1　包作用",
+    "translation": null,
+    "number": "4.5.1",
+    "navigation": "4.5.1",
+    "aliases": [
+      "包作用",
+      "4.5.1包作用"
+    ],
+    "page": 96,
+    "source": "kt-src-063",
+    "printParent": "kt-src-062",
+    "children": [],
+    "goal": "选择完整限定名",
+    "prerequisites": [
+      "kotlin-lesson-062"
+    ],
+    "explanation": "包名参与声明的完整身份。不同模块可以保留相同短名，但使用时要明确来源。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "sales.Order 和 library.Order 可以表示不同类型。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-063.check",
+      "prompt": "east.Bus 和 west.Bus 各有一个 create，业务要求西线，选哪一个？",
+      "kind": "解释判断",
+      "hints": [
+        "包名参与声明的完整身份。",
+        "sales.Order 和 library.Order 可以表示不同类型。"
+      ],
+      "answer": "选择 west.Bus.create 对应的声明。短名相同不说明两者共享状态。",
+      "pitfall": "短名相同不说明两者共享状态。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。"
+  },
+  {
+    "id": "kotlin-lesson-064",
+    "order": 64,
+    "parent": "kotlin-lesson-062",
+    "chapter": 4,
+    "kind": "read-check",
+    "title": "4.5.2　包定义",
+    "original": "4.5.2　包定义",
+    "translation": null,
+    "number": "4.5.2",
+    "navigation": "4.5.2",
+    "aliases": [
+      "包定义",
+      "4.5.2包定义"
+    ],
+    "page": 96,
+    "source": "kt-src-064",
+    "printParent": "kt-src-062",
+    "children": [],
+    "goal": "从声明推导包名",
+    "prerequisites": [
+      "kotlin-lesson-062",
+      "kotlin-lesson-063"
+    ],
+    "explanation": "package 放在文件前部，对整个文件中的顶层声明生效。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "package shop 中的 Book 在包外可写成 shop.Book。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-064.check",
+      "prompt": "文件位于 src/a，首行写 package b，顶层函数 pay 的完整名字是什么？",
+      "kind": "解释判断",
+      "hints": [
+        "package 放在文件前部，对整个文件中的顶层声明生效。",
+        "package shop 中的 Book 在包外可写成 shop.Book。"
+      ],
+      "answer": "b.pay。目录布局宜和包一致，名字仍取自声明。",
+      "pitfall": "目录布局宜和包一致，名字仍取自声明。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。"
+  },
+  {
+    "id": "kotlin-lesson-065",
+    "order": 65,
+    "parent": "kotlin-lesson-062",
+    "chapter": 4,
+    "kind": "read-check",
+    "title": "4.5.3　包引入",
+    "original": "4.5.3　包引入",
+    "translation": null,
+    "number": "4.5.3",
+    "navigation": "4.5.3",
+    "aliases": [
+      "包引入",
+      "4.5.3包引入"
+    ],
+    "page": 98,
+    "source": "kt-src-065",
+    "printParent": "kt-src-062",
+    "children": [],
+    "goal": "判断别名作用域",
+    "prerequisites": [
+      "kotlin-lesson-062",
+      "kotlin-lesson-064"
+    ],
+    "explanation": "import 在当前文件缩短引用路径，别名能保留两个同名类型。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "import a.Tag as Label 后本文件可用 Label 表示该类型。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-065.check",
+      "prompt": "把 east.Bus 导入为 EastBus，另一个文件也能直接用 EastBus 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "import 在当前文件缩短引用路径，别名能保留两个同名类型。",
+        "import a.Tag as Label 后本文件可用 Label 表示该类型。"
+      ],
+      "answer": "不能。别名只在发出导入的文件内生效，未改变原类型名称。",
+      "pitfall": "别名只在发出导入的文件内生效，未改变原类型名称。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。"
+  },
+  {
+    "id": "kotlin-lesson-066",
+    "order": 66,
+    "parent": "kotlin-lesson-050",
+    "chapter": 4,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 100,
+    "source": "kt-src-066",
+    "printParent": "kt-src-050",
+    "children": [],
+    "goal": "按名称和权限排错",
+    "prerequisites": [
+      "kotlin-lesson-050",
+      "kotlin-lesson-065"
+    ],
+    "explanation": "排查基础错误时，先看名字能否解析，再看是否可写，最后检查表达式类型。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "var age = 8 后引用 age 能命中，引用 ages 进入名称错误。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-066.check",
+      "prompt": "val seats = 5 后写 Seats = 4，统一大小写能完全修好吗？",
+      "kind": "解释判断",
+      "hints": [
+        "排查基础错误时，先看名字能否解析，再看是否可写，最后检查表达式类型。",
+        "var age = 8 后引用 age 能命中，引用 ages 进入名称错误。"
+      ],
+      "answer": "只能消除未定义引用。随后仍会遇到 val 重赋值，需要重新考虑数据设计。",
+      "pitfall": "随后仍会遇到 val 重赋值，需要重新考虑数据设计。"
+    },
+    "limit": "聚焦源码阅读。包与导入不在执行范围。"
+  }
+]

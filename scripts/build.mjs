@@ -16,6 +16,11 @@ runNode('scripts/build-java-wasm.mjs');
 runNode('scripts/build-cpp-course-wasm.mjs');
 runNode('scripts/build-rust2018-wasm.mjs');
 runNode('scripts/build-mysql-wasm.mjs');
+runNode('scripts/build-csharp.mjs');
+runNode('scripts/build-go-wasm.mjs');
+runNode('scripts/kotlin-course/wasm.mjs');
+runNode('scripts/kotlin-course/build.mjs');
+runNode('scripts/go-course/build.mjs', ['web/public/content/go']);
 runNode('scripts/c6-generate-schema.mjs');
 runNode('scripts/c6-course/generate-schema.mjs', ['--check']);
 runNode('scripts/c6-course/generate-teaching-schema.mjs', ['--check']);
@@ -42,5 +47,7 @@ runNode('scripts/c6-course/build-learning-schemas.mjs');
 runNode('scripts/build-learning-navigation.mjs');
 runNode('node_modules/vite/bin/vite.js', ['build', '--config', 'vite.config.ts']);
 runNode('scripts/precompress.mjs');
-runNode('node_modules/vite/bin/vite.js', ['build', '--config', 'tests/browser.vite.config.ts']);
+if (existsSync('tests/browser.vite.config.ts')) {
+  runNode('node_modules/vite/bin/vite.js', ['build', '--config', 'tests/browser.vite.config.ts']);
+}
 runNode('scripts/artifacts.mjs');

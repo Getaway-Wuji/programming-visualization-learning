@@ -5,8 +5,55 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import standaloneCode from 'ajv/dist/standalone/index.js';
 const source = new URL('../shared/contracts/21.2-C6执行与判题.schema.json', import.meta.url);
 const schema = JSON.parse(readFileSync(source, 'utf8').replace(/^\uFEFF/, ''));
+// These object alternatives are disjoint by required string constants. Compile
+// the same oneOf as two dispatches so a long trace need not construct errors
+// for seven impossible alternatives at every atom. Keep every original leaf.
+const change = schema.$defs.trace.properties.steps.items.properties.changes.items;
+const records = change.oneOf.filter((arm) => arm.properties.op.const === 'record');
+const others = change.oneOf.filter((arm) => arm.properties.op.const !== 'record');
+for (const arm of change.oneOf) {
+  if (
+    arm.type !== 'object' ||
+    !arm.required.includes('op') ||
+    typeof arm.properties.op.const !== 'string' ||
+    (arm.properties.op.const === 'record' &&
+      (!arm.required.includes('table') || typeof arm.properties.table.const !== 'string'))
+  ) {
+    throw new Error('C6 change schema requires a new dispatch review');
+  }
+}
+// Ajv only dispatches objects. Non-objects must still fail the union.
+change.type = 'object';
+change.discriminator = { propertyName: 'op' };
+change.oneOf = [
+  ...others,
+  {
+    type: 'object',
+    required: ['op', 'table'],
+    properties: { op: { const: 'record' } },
+    discriminator: { propertyName: 'table' },
+    oneOf: records,
+  },
+];
+// The same closed shapes appear on both sides of a transition. Compile
+// each pair once, so Ajv can reuse the validators across a 20k-step trace.
+// Keep null first for the usually empty return slot. No union arm is removed.
+for (const { properties } of [...records, ...others]) {
+  const { before, after, op, table } = properties;
+  if (!before || JSON.stringify(before) !== JSON.stringify(after)) continue;
+  if (op.const === 'control') {
+    const alternatives = before.properties.returnValue.anyOf;
+    const at = alternatives.findIndex((s) => s.type === 'null');
+    if (at > 0) alternatives.unshift(...alternatives.splice(at, 1));
+  }
+  const key = 'transition_' + (table?.const ?? op.const);
+  if (Object.hasOwn(schema.$defs, key)) throw new Error('Duplicate C6 transition key');
+  schema.$defs[key] = before;
+  properties.before = properties.after = { $ref: '#/$defs/' + key };
+}
 const ajv = new Ajv2020({
   strict: false,
+  discriminator: true,
   allErrors: false,
   inlineRefs: false,
   code: { source: true, esm: true },

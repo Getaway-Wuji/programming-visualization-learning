@@ -133,7 +133,9 @@ export function AchievementProvider({ children }: { children: ReactNode }) {
   ]);
   useEffect(() => {
     const refresh = () => {
-      void controller.reload();
+      // The provider already follows archive revisions. Retry interrupted reads on return.
+      const { status } = controller.getSnapshot();
+      if (status === 'failed' || status === 'unsaved') void controller.reload();
     };
     window.addEventListener('focus', refresh);
     return () => window.removeEventListener('focus', refresh);

@@ -1,7 +1,9 @@
+import { languages } from '../learning/languages';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import type { ReactNode } from 'react';
 import { Icon } from './Icon';
+import brandMark from './step-mark.svg';
 import { useLearning } from '../learning/react';
 import { useAppearance } from '../appearance/react';
 import { ThemeModeToggle } from '../appearance/ThemeModeToggle';
@@ -12,29 +14,61 @@ import { HomePanel } from '../learning/HomePanel';
 import { useSidebarSelection } from './useSidebarSelection';
 import './sidebar-selection.css';
 
-const navigation = [
-  { to: '/', label: '学习首页', icon: 'home' },
-  { to: '/courses', label: 'C 语言课程', icon: 'book' },
-  { to: '/python', label: 'Python 课程', icon: 'book' },
-  { to: '/java', label: 'Java 课程', icon: 'book' },
-  { to: '/cpp', label: 'C++ 课程', icon: 'book' },
-  { to: '/rust', label: 'Rust 课程', icon: 'book' },
-  { to: '/mysql', label: 'MySQL 课程', icon: 'book' },
-  { to: '/practice', label: '练习', icon: 'code' },
-  { to: '/advanced', label: '进阶课程', icon: 'book' },
-  { to: '/cases', label: '算法与演示', icon: 'chart' },
-  { to: '/custom-code', label: 'C 代码工作台', icon: 'code' },
-  { to: '/notebook', label: '错题与陌生点', icon: 'book' },
-  { to: '/study-notes', label: '学习笔记', icon: 'book' },
-  { to: '/achievements', label: '学习成就', icon: 'book' },
-  { to: '/settings', label: '设置', icon: 'settings' },
-] as const;
+const courseNavigation = {
+  c: { icon: 'terminal', title: 'C 语言 · 从零开始' },
+  python: { icon: 'braces', title: 'Python 3 · 课程与工作台' },
+  java: { icon: 'cup', title: 'Java · 课程与工作台' },
+  cpp: { icon: 'layers', title: 'C++ · 课程与工作台' },
+  rust: { icon: 'package', title: 'Rust · 课程与工作台' },
+  mysql: { icon: 'database', title: 'MySQL · SQL 与数据库' },
+  csharp: { icon: 'hash', title: 'C# · 控制台与数组' },
+  go: { icon: 'forward', title: 'Go · 数组与切片' },
+  kotlin: { icon: 'bookmark', title: 'Kotlin · 空值与列表' },
+} as const;
+
 const navigationGroups = [
-  { label: '总览', items: navigation.slice(0, 1) },
-  { label: '课程学习', items: navigation.slice(1, 7) },
-  { label: '实践工具', items: navigation.slice(7, 11) },
-  { label: '我的学习', items: navigation.slice(11) },
-];
+  { label: '总览', items: [{ to: '/', label: '学习首页', icon: 'home' }] },
+  {
+    label: '课程学习',
+    items: languages.map(({ id, label, directory }) => ({
+      to: directory,
+      label: id === 'c' ? 'C 语言课程' : label + ' 课程',
+      icon: courseNavigation[id].icon,
+    })),
+  },
+  {
+    label: '实践工具',
+    items: [
+      { to: '/practice', label: '练习', icon: 'pen' },
+      { to: '/advanced', label: '进阶课程', icon: 'cap' },
+      { to: '/cases', label: '算法与演示', icon: 'chart' },
+      { to: '/custom-code', label: 'C 代码工作台', icon: 'code' },
+    ],
+  },
+  {
+    label: '我的学习',
+    items: [
+      { to: '/notebook', label: '错题与陌生点', icon: 'refresh' },
+      { to: '/study-notes', label: '学习笔记', icon: 'notebook' },
+      { to: '/achievements', label: '学习成就', icon: 'award' },
+      { to: '/settings', label: '设置', icon: 'settings' },
+    ],
+  },
+] as const;
+const navigation = navigationGroups.map(({ items }) => items).flat();
+
+function pageTitle(path: string, compact: boolean) {
+  if (path === '/') return compact ? '一步一懂' : '学习首页';
+  if (path.startsWith('/bugs/memory/')) return '受限 C++ · Bug 闯关';
+  if (path.startsWith('/bugs')) return '练习';
+  if (/^\/(algorithms|nodes|structures|classics)\//.test(path)) return '算法演示 · C++';
+  if (path.startsWith('/advanced')) return '进阶课程 · C / C++';
+  if (path === '/memory' || path === '/compare') return '程序执行观察';
+  const section = '/' + path.split('/')[1];
+  const language = languages.find((item) => item.directory === section);
+  if (language) return courseNavigation[language.id].title;
+  return navigation.find((item) => item.to === section)?.label ?? courseNavigation.c.title;
+}
 
 export function Layout({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -103,7 +137,7 @@ export function Layout({ children }: { children: ReactNode }) {
     if (main) observer.observe(main, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [location.pathname]);
-  const courseRoute = /^\/(lessons|c6\/program)\//.test(location.pathname);
+  const courseRoute = /^\/(lessons|c6)\//.test(location.pathname);
   const algorithmLabRoute = location.pathname.startsWith('/algorithms/lab/');
   const caseRoute =
     location.pathname.startsWith('/visualize/') ||
@@ -118,11 +152,14 @@ export function Layout({ children }: { children: ReactNode }) {
     caseRoute ||
     location.pathname.startsWith('/practice/') ||
     location.pathname.startsWith('/c6/program/') ||
-    /^\/(python|java|cpp|rust|mysql)\/(workbench|example|practice)(\/|$)/.test(location.pathname) ||
+    /^\/(python|java|cpp|rust|mysql|csharp|go|kotlin)\/(workbench|example|practice)(\/|$)/.test(
+      location.pathname,
+    ) ||
     location.pathname.startsWith('/advanced/examples/') ||
     location.pathname.startsWith('/advanced/algorithms/');
   const focused = toolRoute && workbench.layout.workbenchMode === 'focus';
   const collapsed = focused || workbench.layout.sidebar === 'collapsed';
+  const [title, detail] = pageTitle(location.pathname, narrow || collapsed).split(' · ');
   const selectedPath =
     navigation.find(
       ({ to }) =>
@@ -208,7 +245,7 @@ export function Layout({ children }: { children: ReactNode }) {
           收起导航
         </button>
         <Link className="brand" to="/" aria-label="编程可视化教学平台 · 学习首页">
-          <span className="brand-mark">{'{ }'}</span>
+          <img className="brand-mark" width="36" height="36" src={brandMark} alt="" />
           <span className="brand-text">
             一步一懂<small>编程可视化教学平台</small>
           </span>
@@ -252,32 +289,8 @@ export function Layout({ children }: { children: ReactNode }) {
             <Icon name="menu" />
           </button>
           <span className="topbar-title">
-            {location.pathname.startsWith('/mysql')
-              ? 'MySQL · SQL 与数据库'
-              : location.pathname.startsWith('/rust')
-                ? 'Rust · 课程与工作台'
-                : location.pathname.startsWith('/cpp')
-                  ? 'C++ · 课程与工作台'
-                  : location.pathname.startsWith('/java')
-                    ? 'Java · 课程与工作台'
-                    : location.pathname.startsWith('/python')
-                      ? 'Python 3 · 课程与工作台'
-                      : location.pathname.startsWith('/bugs/memory/')
-                        ? '受限 C++ · Bug 闯关'
-                        : /^\/(algorithms|nodes|structures|classics)\//.test(location.pathname)
-                          ? '算法演示 · C++'
-                          : location.pathname.startsWith('/advanced')
-                            ? '进阶课程 · C / C++'
-                            : ['/memory', '/compare'].includes(location.pathname)
-                              ? '程序执行观察'
-                              : (navigation
-                                  .slice(7)
-                                  .find((item) => location.pathname.startsWith(item.to))?.label ??
-                                (location.pathname === '/'
-                                  ? '我的学习 · 六种语言'
-                                  : location.pathname.startsWith('/bugs')
-                                    ? '练习'
-                                    : 'C 语言 · 从零开始'))}
+            {title}
+            {detail && <span className="topbar-detail"> · {detail}</span>}
           </span>
           <div className="local-note">
             {toolRoute && (
@@ -315,7 +328,7 @@ export function Layout({ children }: { children: ReactNode }) {
               <div className="topbar-tools">
                 <span className="preview-badge">本地学习</span>
                 <Link to="/settings?panel=data">
-                  <Icon name="settings" />
+                  <Icon name="database" />
                   <span>本地数据</span>
                 </Link>
                 <button
@@ -330,7 +343,7 @@ export function Layout({ children }: { children: ReactNode }) {
                     points === null ? '积分暂不可确认，查看明细' : `积分 ${points}，查看明细`
                   }
                 >
-                  积分 {points ?? '—'}
+                  <Icon name="award" /> 积分 {points ?? '—'}
                 </button>
               </div>
             </details>

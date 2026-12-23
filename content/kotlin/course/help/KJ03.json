@@ -1,0 +1,6 @@
+{
+  "profile": "kotlin-lesson-095.exercise",
+  "why": "只有最后一个分支代表有效数字。若一开始就转数，缺、空和错会合并。",
+  "source": "fun main() {\n    val s = readlnOrNull()\n    println(when {\n        s == null -> \"缺\"\n        s == \"\" -> \"空\"\n        s?.toIntOrNull() == null -> \"错\"\n        else -> \"数\"\n    })\n}\n",
+  "assistance": "仅在主动查看后显示。求助与判题结果分开记录。"
+}

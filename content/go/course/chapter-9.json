@@ -1,0 +1,827 @@
+[
+  {
+    "key": "9",
+    "id": "go-ms-9",
+    "sourceId": "ms-cn-2013/9",
+    "parent": null,
+    "title": "包",
+    "mode": "讲解",
+    "order": 149,
+    "prerequisite": {
+      "lesson": null,
+      "topic": "能按功能划分函数，能识别输入与输出"
+    },
+    "goal": "跟踪包名、导入路径、工具和标准库的分工",
+    "explanation": "包把一组可以一起使用的声明放在同一名字空间。调用者通过导入路径找到包，再用包名选取可见成员。工具负责选择源码文件、构建和测试，标准库则提供可复用的能力。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "计时应用从统计包取最短值，再用 fmt 打印。若修改打印单位，哪一部分必须跟着改？",
+      "result": "只调整展示且计算单位未变时，保留统计函数，修改展示层并检查单位换算。"
+    },
+    "misconception": "把所有逻辑放进 main 会让复用和单独验证都变困难。",
+    "activity": {
+      "kind": "observe",
+      "task": "计时应用从统计包取最短值，再用 fmt 打印。若修改打印单位，哪一部分必须跟着改？",
+      "answer": "只调整展示且计算单位未变时，保留统计函数，修改展示层并检查单位换算。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "把计算和对外显示各列一栏。",
+      "找出二者交换的是数值还是已经排好的文字。",
+      "只调整展示且计算单位未变时，保留统计函数，修改展示层并检查单位换算。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.1",
+    "id": "go-ms-9-1",
+    "sourceId": "ms-cn-2013/9.1",
+    "parent": "go-ms-9",
+    "title": "自定义包",
+    "mode": "讲解",
+    "order": 150,
+    "prerequisite": {
+      "lesson": "go-ms-9",
+      "topic": "包"
+    },
+    "goal": "分清可执行入口和可复用包的职责",
+    "explanation": "自定义包适合收纳可以被不同入口复用的能力。依赖关系尽量从入口指向计算核心，核心通过参数取得数据，避免反过来依赖某个界面。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "网页和命令行都需要根据 8、5、7 求最短时间。两处怎样共享这段逻辑？",
+      "result": "共同导入统计包，两次调用都得到 5。网页和命令行各自处理格式和输入。"
+    },
+    "misconception": "若统计包再导入依赖它的入口包，就形成导入环。",
+    "activity": {
+      "kind": "observe",
+      "task": "网页和命令行都需要根据 8、5、7 求最短时间。两处怎样共享这段逻辑？",
+      "answer": "共同导入统计包，两次调用都得到 5。网页和命令行各自处理格式和输入。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先画出两个调用者。",
+      "把共同箭头指向一个只处理数值的包。",
+      "共同导入统计包，两次调用都得到 5。网页和命令行各自处理格式和输入。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.1.1",
+    "id": "go-ms-9-1-1",
+    "sourceId": "ms-cn-2013/9.1.1",
+    "parent": "go-ms-9-1",
+    "title": "创建自定义的包",
+    "mode": "讲解",
+    "order": 151,
+    "prerequisite": {
+      "lesson": "go-ms-9-1",
+      "topic": "自定义包"
+    },
+    "goal": "按目录、平台选择、文档和测试解释包组织",
+    "explanation": "包目录可以包含多份共同工作的文件。导入路径决定查找目标，包声明决定默认使用的名字。书中 stack 与 omap 的组织示例反映当时的路径习惯，迁移时需重新核对模块边界。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "一个模块里分别有 stack 和 omap 两个目录。某个调用者只需后进先出的功能。",
+      "result": "导入栈所在的包即可，常规使用无需再引入有序映射。"
+    },
+    "misconception": "硬抄旧机器上的工作目录，无法说明另一台机器应如何解析依赖。",
+    "activity": {
+      "kind": "observe",
+      "task": "一个模块里分别有 stack 和 omap 两个目录。某个调用者只需后进先出的功能。",
+      "answer": "导入栈所在的包即可，常规使用无需再引入有序映射。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先按功能确认需要的包。",
+      "再从模块边界向下写出该包的相对位置。",
+      "导入栈所在的包即可，常规使用无需再引入有序映射。"
+    ],
+    "originItems": [
+      {
+        "id": "9.1.1-E1",
+        "label": "stack 与 omap 的包路径",
+        "pdf": 345,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.1.1.1",
+    "id": "go-ms-9-1-1-1",
+    "sourceId": "ms-cn-2013/9.1.1.1",
+    "parent": "go-ms-9-1-1",
+    "title": "平台特定的代码",
+    "mode": "阅读自检",
+    "order": 152,
+    "prerequisite": {
+      "lesson": "go-ms-9-1-1",
+      "topic": "创建自定义的包"
+    },
+    "goal": "根据目标平台筛选源码文件",
+    "explanation": "有些包为不同系统保留同名操作的多份实现。构建工具会根据目标系统、文件名后缀和额外构建约束选择参与本次构建的文件。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "同目录有 path_windows.go、path_linux.go 和 common.go，目标为 Linux，没有其他限制。",
+      "result": "选取 path_linux.go 和 common.go。Windows 专用文件不在这次选择内。"
+    },
+    "misconception": "正在编辑的机器和实际构建目标可能不同。",
+    "activity": {
+      "kind": "explain",
+      "task": "以 _windows.go 结尾的实现会在所有平台编译吗",
+      "answer": "平台选择受文件后缀和构建约束影响",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-1-1-1.read"
+    },
+    "hints": [
+      "先在纸上写出目标系统名。",
+      "对每个文件检查末尾的系统标签。",
+      "选取 path_linux.go 和 common.go。Windows 专用文件不在这次选择内。"
+    ],
+    "originItems": [
+      {
+        "id": "9.1.1.1-E1",
+        "label": "按平台选择文件",
+        "pdf": 346,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.1.1.2",
+    "id": "go-ms-9-1-1-2",
+    "sourceId": "ms-cn-2013/9.1.1.2",
+    "parent": "go-ms-9-1-1",
+    "title": "文档化相关的包",
+    "mode": "阅读自检",
+    "order": 153,
+    "prerequisite": {
+      "lesson": "go-ms-9-1-1",
+      "topic": "创建自定义的包"
+    },
+    "goal": "将包和函数的说明放到对应声明附近",
+    "explanation": "包说明注释贴近包声明，先讲使用者能完成的任务，再交代重要约束。导出函数的注释放在相应声明之前，便于读者沿名字找到说明。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "有序映射仅支持满足严格次序的比较器，这条约束应只留在一次插入的实现里吗？",
+      "result": "适合在包或构造函数说明中明确写出，并给一个相等键的例子，使用者无需先读内部实现。"
+    },
+    "misconception": "说明和声明隔开一段无关代码，工具可能无法把它们关联。",
+    "activity": {
+      "kind": "explain",
+      "task": "包文档应紧邻哪里",
+      "answer": "说明注释放在包声明前，保持关联",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-1-1-2.read"
+    },
+    "hints": [
+      "分开写面向整包和面向单个方法的说明。",
+      "把各段放到它所解释的声明之前。",
+      "适合在包或构造函数说明中明确写出，并给一个相等键的例子，使用者无需先读内部实现。"
+    ],
+    "originItems": [
+      {
+        "id": "9.1.1.2-E1",
+        "label": "omap 包文档",
+        "pdf": 348,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.1.1.3",
+    "id": "go-ms-9-1-1-3",
+    "sourceId": "ms-cn-2013/9.1.1.3",
+    "parent": "go-ms-9-1-1",
+    "title": "包的单元测试和基准测试相关的包",
+    "mode": "阅读自检",
+    "order": 154,
+    "prerequisite": {
+      "lesson": "go-ms-9-1-1",
+      "topic": "创建自定义的包"
+    },
+    "goal": "先确定正确性断言，再设计可比较的计时任务",
+    "explanation": "单元测试比较实际结果与明确预期。基准测试固定任务和数据规模，反复测量成本。先用相同的正确性用例筛掉错误实现，再讨论速度。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "有序表输入 3、1、3。实现甲更快却返回三个键，实现乙返回两个键 1 和 3。",
+      "result": "若相同键应该覆盖，只有乙符合约定。甲再快也没有完成同样的任务。"
+    },
+    "misconception": "每轮都换一份规模不同的数据，会把准备成本与算法成本混在一起。",
+    "activity": {
+      "kind": "explain",
+      "task": "基准更快就证明答案正确吗",
+      "answer": "先做断言验证，再测基准",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-1-1-3.read"
+    },
+    "hints": [
+      "先写出重复键时的准确答案。",
+      "通过断言后再固定输入规模和计时范围。",
+      "若相同键应该覆盖，只有乙符合约定。甲再快也没有完成同样的任务。"
+    ],
+    "originItems": [
+      {
+        "id": "9.1.1.3-E1",
+        "label": "omap 测试和基准",
+        "pdf": 349,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.1.2",
+    "id": "go-ms-9-1-2",
+    "sourceId": "ms-cn-2013/9.1.2",
+    "parent": "go-ms-9-1",
+    "title": "导入包",
+    "mode": "阅读自检",
+    "order": 155,
+    "prerequisite": {
+      "lesson": "go-ms-9-1",
+      "topic": "自定义包"
+    },
+    "goal": "为同名包的调用分配清晰的本地名字",
+    "explanation": "导入路径不同的包可以有相同包名。完整 Go 中可在导入处给它们分配不同的本地名字，调用位置就能明确指出使用哪一个实现。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "两个包都叫 stats，分别用于全班和个人，两边都有 Mean。",
+      "result": "若本地名为 classStats 和 ownStats，两个 Mean 调用就能分别定位。平台练习只允许原名 fmt。"
+    },
+    "misconception": "改本地名字不会修改被导入包的公开声明。",
+    "activity": {
+      "kind": "explain",
+      "task": "两个同名包同时导入怎么消除歧义",
+      "answer": "使用不同本地别名，课程执行只准原名 fmt",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-1-2.read"
+    },
+    "hints": [
+      "先看两个路径指向是否相同。",
+      "给每个调用旁边写上选定的本地名。",
+      "若本地名为 classStats 和 ownStats，两个 Mean 调用就能分别定位。平台练习只允许原名 fmt。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.2",
+    "id": "go-ms-9-2",
+    "sourceId": "ms-cn-2013/9.2",
+    "parent": "go-ms-9",
+    "title": "第三方包",
+    "mode": "阅读自检",
+    "order": 156,
+    "prerequisite": {
+      "lesson": "go-ms-9-1-2",
+      "topic": "导入包"
+    },
+    "goal": "评估旧包路径和新版本接口是否适用",
+    "explanation": "第三方包还要考虑维护来源、版本和与项目的兼容关系。原书提到的站点和获取方式只代表当年的例子，阅读时应把所需能力与具体获取路径分开。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "旧例依赖一个转换包，新版本把单一结果改成结果与错误两个返回值。旧调用还能原样使用吗？",
+      "result": "不能直接沿用单结果接收。先确认版本和签名，再为错误情况设计处理路径。本课不下载外部依赖。"
+    },
+    "misconception": "同名包或相似网址无法证明版本、来源和接口都一致。",
+    "activity": {
+      "kind": "explain",
+      "task": "能直接把旧站点路径当作当前可用依赖吗",
+      "answer": "需核实模块来源、版本和维护状态，不联网安装",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-2.read"
+    },
+    "hints": [
+      "列出旧调用真正使用的参数与返回值。",
+      "逐项对照拟用版本的签名和错误约定。",
+      "不能直接沿用单结果接收。先确认版本和签名，再为错误情况设计处理路径。本课不下载外部依赖。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.3",
+    "id": "go-ms-9-3",
+    "sourceId": "ms-cn-2013/9.3",
+    "parent": "go-ms-9",
+    "title": "Go 命令行工具简介",
+    "mode": "阅读自检",
+    "order": 157,
+    "prerequisite": {
+      "lesson": "go-ms-1-2",
+      "topic": "编辑、编译和运行"
+    },
+    "goal": "区分构建、测试和格式化能发现的问题",
+    "explanation": "构建检查程序能否生成目标，测试命令还会执行相应测试并报告断言。格式化工具整理排版，不能代替功能检查。纸书路径和命令按历史背景阅读。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "求和函数把加号误写成减号，参数类型完全相同。用 3 和 2 检验。",
+      "result": "构建可能成功，预期 5 的测试却会收到 1。格式化不会修复这个符号。"
+    },
+    "misconception": "把没有编译错误当作所有用例都正确，会放过这类逻辑错误。",
+    "activity": {
+      "kind": "explain",
+      "task": "go test 与 go build 的目的相同吗",
+      "answer": "前者运行测试，构建成功不保证测试通过",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-3.read"
+    },
+    "hints": [
+      "给构建、运行、测试分别写出要回答的问题。",
+      "再补一个两个参数都不为零的断言。",
+      "构建可能成功，预期 5 的测试却会收到 1。格式化不会修复这个符号。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.4",
+    "id": "go-ms-9-4",
+    "sourceId": "ms-cn-2013/9.4",
+    "parent": "go-ms-9",
+    "title": "Go 标准库简介",
+    "mode": "讲解",
+    "order": 158,
+    "prerequisite": {
+      "lesson": "go-ms-9-1-2",
+      "topic": "导入包"
+    },
+    "goal": "以输入输出类型和外部副作用选择标准包",
+    "explanation": "挑标准库工具时，先列输入与输出的类型，再列会发生的外部动作。纯数据转换通常能直接用一个小样本检验。文件、网络和时钟还需要额外的环境条件。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "有一段已经读入的 JSON 字节，只需要看金额字段，是否必须再访问文件？",
+      "result": "已有字节就可以考虑解码工具。只有还缺原始数据时，才需要安排文件或网络读取。"
+    },
+    "misconception": "因数据最初来自网络就让每次解析都发请求，会使相同样本难以复查。",
+    "activity": {
+      "kind": "observe",
+      "task": "有一段已经读入的 JSON 字节，只需要看金额字段，是否必须再访问文件？",
+      "answer": "已有字节就可以考虑解码工具。只有还缺原始数据时，才需要安排文件或网络读取。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "从现有数据开始写流程。",
+      "删掉所有没有提供新信息的外部动作。",
+      "已有字节就可以考虑解码工具。只有还缺原始数据时，才需要安排文件或网络读取。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.4.1",
+    "id": "go-ms-9-4-1",
+    "sourceId": "ms-cn-2013/9.4.1",
+    "parent": "go-ms-9-4",
+    "title": "归档和压缩包",
+    "mode": "阅读自检",
+    "order": 159,
+    "prerequisite": {
+      "lesson": "go-ms-9-4",
+      "topic": "Go 标准库简介"
+    },
+    "goal": "根据解压后的数据判断是否还需要解归档",
+    "explanation": "归档包负责组织有名称的条目，压缩包负责变换字节流。可以只压缩一份日志，也能压缩包含多项内容的归档。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "拿到一份 gzip 压缩的单行日志，与 gzip 压缩的 tar 包做比较。",
+      "result": "前者解压后直接得到日志文本，后者还要由 tar 读取器逐项列出文件。"
+    },
+    "misconception": "有压缩层不说明里面一定有文件目录。",
+    "activity": {
+      "kind": "explain",
+      "task": "一个压缩流是否必有多文件目录",
+      "answer": "单流可无目录，压缩与归档职责不同",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-4-1.read"
+    },
+    "hints": [
+      "先猜解压后应得到哪种字节。",
+      "在需要条目名时再寻找归档层。",
+      "前者解压后直接得到日志文本，后者还要由 tar 读取器逐项列出文件。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.4.2",
+    "id": "go-ms-9-4-2",
+    "sourceId": "ms-cn-2013/9.4.2",
+    "parent": "go-ms-9-4",
+    "title": "字节流和字符串相关的包",
+    "mode": "阅读自检",
+    "order": 160,
+    "prerequisite": {
+      "lesson": "go-ms-9-4",
+      "topic": "Go 标准库简介"
+    },
+    "goal": "将跨块的多字节文字完整拼回",
+    "explanation": "流式读取给出的是一段字节，块边界与文字边界没有必然联系。逐块解码时需要把末尾未完成的码点留到下一次读取。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "“中”的 UTF-8 字节是 E4 B8 AD。第一次只读到 E4 B8，第二次得到 AD 和 41。",
+      "result": "合并残留后先解出中，再解出 A。若第一次就把两个字节当坏字符，原字会丢失。"
+    },
+    "misconception": "暂时不够一个码点与流已经结束时的坏尾部要分开。",
+    "activity": {
+      "kind": "explain",
+      "task": "字节流每次读出的边界会落在完整字符之后吗",
+      "answer": "多字节字符可能跨块，要保留未解码尾部",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-4-2.read"
+    },
+    "hints": [
+      "查首字节要求的总宽度。",
+      "从下一块借齐所缺字节，再处理余下内容。",
+      "合并残留后先解出中，再解出 A。若第一次就把两个字节当坏字符，原字会丢失。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.4.3",
+    "id": "go-ms-9-4-3",
+    "sourceId": "ms-cn-2013/9.4.3",
+    "parent": "go-ms-9-4",
+    "title": "容器包",
+    "mode": "阅读自检",
+    "order": 161,
+    "prerequisite": {
+      "lesson": "go-ms-9-4",
+      "topic": "Go 标准库简介"
+    },
+    "goal": "比较直接遍历堆与反复取顶的顺序",
+    "explanation": "堆只要求父子之间满足约定。最小堆能迅速给出最小元素，移除顶部并恢复堆关系后，新的最小值才会来到顶部。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "按层存放的最小堆为 [1,4,2,7,5]。比较直接遍历与连续取顶。",
+      "result": "直接遍历依次看到 1、4、2、7、5，连续取顶得到 1、2、4、5、7。"
+    },
+    "misconception": "同层兄弟没有必须从左到右递增的要求。",
+    "activity": {
+      "kind": "explain",
+      "task": "堆中顺次遍历底层切片就是排序结果吗",
+      "answer": "堆仅保证局部次序，反复取顶才有序",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-4-3.read"
+    },
+    "hints": [
+      "画出每个下标的两个子节点。",
+      "逐条检查父节点是否大于子节点，再看兄弟顺序。",
+      "直接遍历依次看到 1、4、2、7、5，连续取顶得到 1、2、4、5、7。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.4.4",
+    "id": "go-ms-9-4-4",
+    "sourceId": "ms-cn-2013/9.4.4",
+    "parent": "go-ms-9-4",
+    "title": "文件和操作系统相关的包",
+    "mode": "讲解",
+    "order": 162,
+    "prerequisite": {
+      "lesson": "go-ms-9-4",
+      "topic": "Go 标准库简介"
+    },
+    "goal": "区分路径、文件、进程和格式转换的职责",
+    "explanation": "处理路径文字和访问真实文件是两步。前者组合目录与文件名，后者可能遇到不存在、权限或设备问题。启动其他进程又是另一种外部动作。这里只判断职责。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把目录 data 和文件名 marks.txt 组合后，得到一个合理路径。能否据此知道有几行成绩？",
+      "result": "只能确定要找的位置。文件可能不存在，即使存在也要实际读完并识别行边界。"
+    },
+    "misconception": "路径拼写合法不能证明数据可读。",
+    "activity": {
+      "kind": "observe",
+      "task": "把目录 data 和文件名 marks.txt 组合后，得到一个合理路径。能否据此知道有几行成绩？",
+      "answer": "只能确定要找的位置。文件可能不存在，即使存在也要实际读完并识别行边界。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "列出无需接触磁盘便能完成的动作。",
+      "在第一次需要真实文件的位置标记错误出口。",
+      "只能确定要找的位置。文件可能不存在，即使存在也要实际读完并识别行边界。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.4.4.u1",
+    "id": "go-ms-9-4-4-u1",
+    "sourceId": "ms-cn-2013/9.4.4.u1",
+    "parent": "go-ms-9-4-4",
+    "title": "文件格式相关的包",
+    "mode": "阅读自检",
+    "order": 163,
+    "prerequisite": {
+      "lesson": "go-ms-9-4-4",
+      "topic": "文件和操作系统相关的包"
+    },
+    "goal": "说明文本编码提供的能力和局限",
+    "explanation": "Base64 把二进制内容排成便于文本传输的符号。接收者按同一规则能还原原字节。这种格式只解决表示问题，不能替代访问控制。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "单字节字母 A 编码后写成 QQ==。收件人只知道采用了 Base64，能否还原？",
+      "result": "按公开编码规则可以还原 A，不需要额外秘密。末尾的等号承担填充作用。"
+    },
+    "misconception": "把看不懂的外观等同于保密会误判数据的可见性。",
+    "activity": {
+      "kind": "explain",
+      "task": "Base64 处理后是否可以用作保密措施",
+      "answer": "只是可逆编码，不提供机密性",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-4-4-u1.read"
+    },
+    "hints": [
+      "问还原过程需要哪个私有参数。",
+      "把编码前后的字节数量分别写出。",
+      "按公开编码规则可以还原 A，不需要额外秘密。末尾的等号承担填充作用。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.4.5",
+    "id": "go-ms-9-4-5",
+    "sourceId": "ms-cn-2013/9.4.5",
+    "parent": "go-ms-9-4",
+    "title": "图像处理相关的包",
+    "mode": "阅读自检",
+    "order": 164,
+    "prerequisite": {
+      "lesson": "go-ms-9-4",
+      "topic": "Go 标准库简介"
+    },
+    "goal": "从可信尺寸计算图像的像素位置数量",
+    "explanation": "文件扩展名给出格式线索，真正的图像尺寸来自经验证的图像数据。只需宽高时可先读取配置信息，完整解码则还要处理像素内容。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "两份文件都叫封面，扩展名均为 png，头部一份写 32×16，另一份写 16×16。",
+      "result": "在格式有效的前提下，像素位置分别为 512 和 256。相同扩展名没有限定相同尺寸。"
+    },
+    "misconception": "文件名写着大图也无法代替宽高检查。",
+    "activity": {
+      "kind": "explain",
+      "task": "仅知道扩展名可以认定图像尺寸吗",
+      "answer": "须读并验证格式头，尺寸与扩展名无必然联系",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-4-5.read"
+    },
+    "hints": [
+      "把名字、格式和尺寸分成三栏。",
+      "用宽乘高核验需要处理多少像素。",
+      "在格式有效的前提下，像素位置分别为 512 和 256。相同扩展名没有限定相同尺寸。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.4.6",
+    "id": "go-ms-9-4-6",
+    "sourceId": "ms-cn-2013/9.4.6",
+    "parent": "go-ms-9-4",
+    "title": "数学处理包",
+    "mode": "阅读自检",
+    "order": 165,
+    "prerequisite": {
+      "lesson": "go-ms-9-4",
+      "topic": "Go 标准库简介"
+    },
+    "goal": "在调用数学函数前检查类型与定义域",
+    "explanation": "数学函数的参数类型是调用约定的一部分。已声明的整数变量交给要求 float64 的函数时需要显式转换，转换前还要判断精度和定义域。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "变量 n 是整数 9，想调用平方根函数，再比较 n 改成 −1 的情况。",
+      "result": "第一个先转成浮点再得到 3。负数没有实数平方根，实数计算要专门处理。"
+    },
+    "misconception": "能完成类型转换不意味着这个数学问题已有合法的实数解。",
+    "activity": {
+      "kind": "explain",
+      "task": "int 可直接传给要求 float64 的数学函数吗",
+      "answer": "有类型的整数需显式转换，考虑精度",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-4-6.read"
+    },
+    "hints": [
+      "先检查参数类型，再检查数值范围。",
+      "对照 3 的平方和负一能否写成实数的平方。",
+      "第一个先转成浮点再得到 3。负数没有实数平方根，实数计算要专门处理。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.4.7",
+    "id": "go-ms-9-4-7",
+    "sourceId": "ms-cn-2013/9.4.7",
+    "parent": "go-ms-9-4",
+    "title": "其他一些包",
+    "mode": "阅读自检",
+    "order": 166,
+    "prerequisite": {
+      "lesson": "go-ms-9-4",
+      "topic": "Go 标准库简介"
+    },
+    "goal": "比较日历运算与固定时长运算",
+    "explanation": "持续时间表示经过多久，日历运算关注年月日的位置。按月安排活动时，下一日期和当前日期之间经过的天数并没有固定常量。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "比较平年 2 月 1 日到 3 月 1 日，以及 3 月 1 日到 4 月 1 日。",
+      "result": "前一段 28 天，后一段 31 天。两者都是向后一个日历月。"
+    },
+    "misconception": "把每个月都换成 30 天会逐步偏离原先日期。",
+    "activity": {
+      "kind": "explain",
+      "task": "持续时间和日历中的一个月可否固定等同",
+      "answer": "月份长度不同，区分时长与日期运算",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-4-7.read"
+    },
+    "hints": [
+      "先把两段的起止日写在月历上。",
+      "数日历格，再与固定的 30 天比较。",
+      "前一段 28 天，后一段 31 天。两者都是向后一个日历月。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.4.8",
+    "id": "go-ms-9-4-8",
+    "sourceId": "ms-cn-2013/9.4.8",
+    "parent": "go-ms-9-4",
+    "title": "网络包",
+    "mode": "阅读自检",
+    "order": 167,
+    "prerequisite": {
+      "lesson": "go-ms-9-4",
+      "topic": "Go 标准库简介"
+    },
+    "goal": "从三层反馈判断业务数据是否有效",
+    "explanation": "一次网络请求要分层看结果。连接建立后，还要检查协议响应状态、数据能否解析，以及业务值是否符合约定。本节只阅读记录，不向外部发起请求。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲收到 404，乙收到 200 但需要的成绩字段缺失。两人都建立了连接。",
+      "result": "甲未取得目标资源，乙仍缺业务数据。两次均不能登记成绩。"
+    },
+    "misconception": "只判断连接错误为空就宣布成功，会把错误页面当作成绩单。",
+    "activity": {
+      "kind": "explain",
+      "task": "连接成功意味着 HTTP 请求业务成功吗",
+      "answer": "还需检查响应状态和数据",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-4-8.read"
+    },
+    "hints": [
+      "把连接、响应、内容各写一行。",
+      "指出甲乙分别在哪一行失去继续处理的条件。",
+      "甲未取得目标资源，乙仍缺业务数据。两次均不能登记成绩。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.4.9",
+    "id": "go-ms-9-4-9",
+    "sourceId": "ms-cn-2013/9.4.9",
+    "parent": "go-ms-9-4",
+    "title": "反射包",
+    "mode": "阅读自检",
+    "order": 168,
+    "prerequisite": {
+      "lesson": "go-ms-9-4",
+      "topic": "Go 标准库简介"
+    },
+    "goal": "判断反射目标能否取长度、修改或调用",
+    "explanation": "反射可以在运行时检查值的类型和可用操作。先确定种类是否支持取长度，写入前还要确认目标可设置。动态调用则要匹配参数和返回值。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "从整数 x 的值副本取得反射对象，与沿指向 x 的指针取得可写目标相比，哪一种能把 x 从 3 改为 7？",
+      "result": "只有可设置的原目标能写回 7。普通整数本身也没有切片那样的长度可取。"
+    },
+    "misconception": "能读到一个值，不代表它保留了写回原变量的权限。",
+    "activity": {
+      "kind": "explain",
+      "task": "反射取得任意值就能写回吗",
+      "answer": "需可设置的目标，区分值副本和可寻址对象",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-4-9.read"
+    },
+    "hints": [
+      "先追踪获取的是副本还是原格。",
+      "把取长度、写值和调用分别列出各自前提。",
+      "只有可设置的原目标能写回 7。普通整数本身也没有切片那样的长度可取。"
+    ],
+    "originItems": [
+      {
+        "id": "9.4.9-E1",
+        "label": "反射修改及调用",
+        "pdf": 362,
+        "kind": "bookReference",
+        "execution": "reading"
+      },
+      {
+        "id": "9.4.9-E2",
+        "label": "反射取长度",
+        "pdf": 363,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  },
+  {
+    "key": "9.5",
+    "id": "go-ms-9-5",
+    "sourceId": "ms-cn-2013/9.5",
+    "parent": "go-ms-9",
+    "title": "练习",
+    "mode": "阅读自检",
+    "order": 169,
+    "prerequisite": {
+      "lesson": "go-ms-9-4-8",
+      "topic": "网络包"
+    },
+    "goal": "用静态链接图推演去重和访问边界",
+    "explanation": "把提取链接、解析测试和整站检查分成三层。先从一段静态文本取得链接，再统一相对地址和访问范围，最后用待检查队列与已登记集合避免重复。本题仅画访问图。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "站点内 A 指向 B 两次，B 又指回 A，还指向范围外的 C。从 A 开始需要检查哪些页？",
+      "result": "入队前先登记 A，随后只加入一次 B。回到 A 时已经登记，C 不在范围内，最终检查两页。"
+    },
+    "misconception": "出队很久以后才登记地址，会让多个来源重复排入同一目标。",
+    "activity": {
+      "kind": "explain",
+      "task": "循环互链的站点怎样避免重复检查",
+      "answer": "先规范化地址，记录访问集合，限制范围",
+      "reveal": "afterAttempt",
+      "id": "go-ms-9-5.read"
+    },
+    "hints": [
+      "为提取函数准备空链接、重复链接与相对地址三种输入。",
+      "每次入队前同时核对规范地址、范围和已登记集合。",
+      "入队前先登记 A，随后只加入一次 B。回到 A 时已经登记，C 不在范围内，最终检查两页。"
+    ],
+    "originItems": [
+      {
+        "id": "9.5-Q1",
+        "label": "提取链接的包",
+        "pdf": 364,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "9.5-Q2",
+        "label": "链接解析单元测试",
+        "pdf": 364,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "9.5-Q3",
+        "label": "站点链接检查",
+        "pdf": 365,
+        "kind": "bookExercise",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "只分析包的用法，不安装、构建或访问外部服务。"
+  }
+]

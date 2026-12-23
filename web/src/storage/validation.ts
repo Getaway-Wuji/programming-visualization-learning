@@ -1,3 +1,20 @@
+import { assertGoMeta } from './go-meta';
+import { isGoLesson, isGoPackage, isGoSubject, isGoProgress } from '../go-course/records';
+import { assertKotlinMeta } from './kotlin-meta';
+import {
+  kotlinExercise,
+  isKotlinLesson,
+  isKotlinPackage,
+  isKotlinSubject,
+  isKotlinProgress,
+} from '../kotlin-course/records';
+import { assertCsharpMeta } from './csharp-meta';
+import {
+  isCsharpLesson,
+  isCsharpPackage,
+  isCsharpSubject,
+  isCsharpProgress,
+} from '../csharp-course/records';
 import { assertMysqlMeta } from './mysql-meta';
 import { isMysqlPackage, isMysqlProgress, isMysqlSubject } from '../mysql-course/identities';
 import {
@@ -81,7 +98,15 @@ const entityPattern = /^[a-z][a-z0-9]*(\.[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
 const versionPattern = /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export function isEntityId(value: unknown): value is string {
-  return typeof value === 'string' && value.length <= 96 && entityPattern.test(value);
+  return (
+    typeof value === 'string' &&
+    value.length <= 96 &&
+    (entityPattern.test(value) ||
+      isCsharpLesson(value) ||
+      isGoLesson(value) ||
+      isKotlinLesson(value) ||
+      Boolean(kotlinExercise(value)))
+  );
 }
 export function isVersion(value: unknown): value is string {
   return typeof value === 'string' && versionPattern.test(value);
@@ -267,7 +292,10 @@ function eventRow(value: unknown, fields: readonly string[], receipt: boolean): 
         isJavaPackage(valueRow.packageRef) ||
         isCppPackage(valueRow.packageRef) ||
         isRustPackage(valueRow.packageRef) ||
-        isMysqlPackage(valueRow.packageRef)
+        isMysqlPackage(valueRow.packageRef) ||
+        isGoPackage(valueRow.packageRef) ||
+        isKotlinPackage(valueRow.packageRef) ||
+        isCsharpPackage(valueRow.packageRef)
         ? valueRow.learningRevision === 1 &&
             valueRow.subjectRef.version === '1.0.0' &&
             (isPythonPackage(valueRow.packageRef)
@@ -278,7 +306,13 @@ function eventRow(value: unknown, fields: readonly string[], receipt: boolean): 
                   ? isCppSubject(type, valueRow.subjectRef.id)
                   : isRustPackage(valueRow.packageRef)
                     ? isRustSubject(type, valueRow.subjectRef.id)
-                    : isMysqlSubject(type, valueRow.subjectRef.id))
+                    : isGoPackage(valueRow.packageRef)
+                      ? isGoSubject(type, valueRow.subjectRef.id)
+                      : isKotlinPackage(valueRow.packageRef)
+                        ? isKotlinSubject(type, valueRow.subjectRef.id)
+                        : isCsharpPackage(valueRow.packageRef)
+                          ? isCsharpSubject(type, valueRow.subjectRef.id)
+                          : isMysqlSubject(type, valueRow.subjectRef.id))
         : valueRow.subjectRef.id.startsWith(`${type.split('.')[0]}.`),
     );
     requireRule(isPositiveInt(valueRow.learningRevision));
@@ -382,6 +416,18 @@ export function assertRecord<S extends StoreName>(
         assertCppMeta(value);
         return;
       }
+      if (descriptor && 'value' in descriptor && descriptor.value === '17.0.0') {
+        assertGoMeta(value);
+        return;
+      }
+      if (descriptor && 'value' in descriptor && descriptor.value === '18.0.0') {
+        assertKotlinMeta(value);
+        return;
+      }
+      if (descriptor && 'value' in descriptor && descriptor.value === '16.0.0') {
+        assertCsharpMeta(value);
+        return;
+      }
       if (descriptor && 'value' in descriptor && descriptor.value === '15.0.0') {
         assertMysqlMeta(value);
         return;
@@ -459,6 +505,9 @@ export function assertRecord<S extends StoreName>(
               isJavaSubject(valueRow.eventType, valueRow.subjectRef.id) ||
               isCppSubject(valueRow.eventType, valueRow.subjectRef.id) ||
               isRustSubject(valueRow.eventType, valueRow.subjectRef.id) ||
+              isGoSubject(valueRow.eventType, valueRow.subjectRef.id) ||
+              isKotlinSubject(valueRow.eventType, valueRow.subjectRef.id) ||
+              isCsharpSubject(valueRow.eventType, valueRow.subjectRef.id) ||
               isMysqlSubject(valueRow.eventType, valueRow.subjectRef.id)) &&
             valueRow.canonicalSubjectId === valueRow.subjectRef.id),
       );
@@ -500,6 +549,9 @@ export function assertRecord<S extends StoreName>(
             isJavaSubject(event, valueRow.subjectId as string) ||
             isCppSubject(event, valueRow.subjectId as string) ||
             isRustSubject(event, valueRow.subjectId as string) ||
+            isGoSubject(event, valueRow.subjectId as string) ||
+            isKotlinSubject(event, valueRow.subjectId as string) ||
+            isCsharpSubject(event, valueRow.subjectId as string) ||
             isMysqlSubject(event, valueRow.subjectId as string),
         );
       }
@@ -603,6 +655,12 @@ function checkRelations(snapshot: StorageSnapshot) {
       requireRule(meta.dbVersion >= 13 && isCppProgress(event));
     if (event.packageRef && isRustPackage(event.packageRef))
       requireRule(meta.dbVersion >= 14 && isRustProgress(event));
+    if (event.packageRef && isGoPackage(event.packageRef))
+      requireRule(meta.dbVersion >= 17 && isGoProgress(event));
+    if (event.packageRef && isKotlinPackage(event.packageRef))
+      requireRule(meta.dbVersion >= 18 && isKotlinProgress(event));
+    if (event.packageRef && isCsharpPackage(event.packageRef))
+      requireRule(meta.dbVersion >= 16 && isCsharpProgress(event));
     if (event.packageRef && isMysqlPackage(event.packageRef))
       requireRule(meta.dbVersion >= 15 && isMysqlProgress(event));
   }
@@ -689,6 +747,9 @@ function checkRelations(snapshot: StorageSnapshot) {
                       (meta.dbVersion >= 12 && isJavaProgress(item)) ||
                       (meta.dbVersion >= 13 && isCppProgress(item)) ||
                       (meta.dbVersion >= 14 && isRustProgress(item)) ||
+                      (meta.dbVersion >= 17 && isGoProgress(item)) ||
+                      (meta.dbVersion >= 18 && isKotlinProgress(item)) ||
+                      (meta.dbVersion >= 16 && isCsharpProgress(item)) ||
                       (meta.dbVersion >= 15 && isMysqlProgress(item))) &&
                     item.eventType === sourceEvents[entry.sourceId] &&
                     item.subjectRef.id === entry.subjectId &&

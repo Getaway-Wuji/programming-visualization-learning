@@ -1,0 +1,713 @@
+[
+  {
+    "id": "kotlin-lesson-208",
+    "order": 208,
+    "parent": null,
+    "chapter": 12,
+    "kind": "explain",
+    "title": "第 12 章　继承与多态",
+    "original": "第 12 章　继承与多态",
+    "translation": null,
+    "number": "12",
+    "navigation": "12",
+    "aliases": [
+      "继承与多态",
+      "第12章继承与多态"
+    ],
+    "page": 239,
+    "source": "kt-src-208",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-209",
+      "kotlin-lesson-210",
+      "kotlin-lesson-214",
+      "kotlin-lesson-217",
+      "kotlin-lesson-221",
+      "kotlin-lesson-222"
+    ],
+    "goal": "追踪实际计费方法",
+    "prerequisites": [
+      "kotlin-lesson-207"
+    ],
+    "explanation": "继承建立类型关系，重写决定同一请求的不同响应。先看声明能否继承，再追踪对象的实际类型。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "普通读者和教师都能借书，查询借期分别得到 14 与 30 天。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "基类变量指向快递单子类，调用已重写的 cost，谁计算？",
+      "kind": "课堂讨论",
+      "hints": [
+        "继承建立类型关系，重写决定同一请求的不同响应。",
+        "普通读者和教师都能借书，查询借期分别得到 14 与 30 天。"
+      ],
+      "answer": "由快递单实现计算。变量类型只限制可见入口。",
+      "pitfall": "变量类型只限制可见入口。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "transfer": {
+      "prompt": "父引用实际持有子对象。对同名重写成员与分别定义在父子类型上的扩展，各预测一次。",
+      "criteria": "重写成员按实际子对象执行，扩展调用按父引用的声明类型解析。把引用显式收窄到子类型后才可能换选扩展。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-209",
+        "focus": "区分开放类与开放成员"
+      },
+      {
+        "target": "kotlin-lesson-210",
+        "focus": "计算传给父类的实参"
+      },
+      {
+        "target": "kotlin-lesson-214",
+        "focus": "辨认重写和重载"
+      },
+      {
+        "target": "kotlin-lesson-217",
+        "focus": "统一调度异构通知器"
+      },
+      {
+        "target": "kotlin-lesson-221",
+        "focus": "核对密封子类覆盖"
+      },
+      {
+        "target": "kotlin-lesson-222",
+        "focus": "解释成员优先和动态分派"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-209",
+    "order": 209,
+    "parent": "kotlin-lesson-208",
+    "chapter": 12,
+    "kind": "read-check",
+    "title": "12.1　Kotlin中的继承",
+    "original": "12.1　Kotlin中的继承",
+    "translation": null,
+    "number": "12.1",
+    "navigation": "12.1",
+    "aliases": [
+      "Kotlin中的继承",
+      "12.1Kotlin中的继承"
+    ],
+    "page": 240,
+    "source": "kt-src-209",
+    "printParent": "kt-src-208",
+    "children": [],
+    "goal": "区分开放类与开放成员",
+    "prerequisites": [
+      "kotlin-lesson-208"
+    ],
+    "explanation": "Kotlin 普通类默认关闭继承。用 open 开放类之后还要逐个决定可重写的成员。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "声明为 open 的基类可以派生专用书目类。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-209.check",
+      "prompt": "open class A 中普通函数 run 能直接重写吗？",
+      "kind": "解释判断",
+      "hints": [
+        "Kotlin 普通类默认关闭继承。",
+        "声明为 open 的基类可以派生专用书目类。"
+      ],
+      "answer": "不能。开放类并没有自动把所有成员变成 open。",
+      "pitfall": "开放类并没有自动把所有成员变成 open。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-210",
+    "order": 210,
+    "parent": "kotlin-lesson-208",
+    "chapter": 12,
+    "kind": "explain",
+    "title": "12.2　调用父类构造函数",
+    "original": "12.2　调用父类构造函数",
+    "translation": null,
+    "number": "12.2",
+    "navigation": "12.2",
+    "aliases": [
+      "调用父类构造函数",
+      "12.2调用父类构造函数"
+    ],
+    "page": 242,
+    "source": "kt-src-210",
+    "printParent": "kt-src-208",
+    "children": [
+      "kotlin-lesson-211",
+      "kotlin-lesson-212",
+      "kotlin-lesson-213"
+    ],
+    "goal": "计算传给父类的实参",
+    "prerequisites": [
+      "kotlin-lesson-208",
+      "kotlin-lesson-209"
+    ],
+    "explanation": "建立子类对象时，父类的状态也要初始化。参数转交决定哪些值进入父类。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "子类把数量 2 原样传递，父类初始化时能读到 2。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "子类把单价 6 加 2 后传给父构造，父类保存多少？",
+      "kind": "课堂讨论",
+      "hints": [
+        "建立子类对象时，父类的状态也要初始化。",
+        "子类把数量 2 原样传递，父类初始化时能读到 2。"
+      ],
+      "answer": "保存 8。父构造收到的是表达式的结果。",
+      "pitfall": "父构造收到的是表达式的结果。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-211",
+        "focus": "补齐父构造参数"
+      },
+      {
+        "target": "kotlin-lesson-212",
+        "focus": "计算委托链的初始化次数"
+      },
+      {
+        "target": "kotlin-lesson-213",
+        "focus": "追踪借期默认来源"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-211",
+    "order": 211,
+    "parent": "kotlin-lesson-210",
+    "chapter": 12,
+    "kind": "read-check",
+    "title": "12.2.1　使用主构造函数",
+    "original": "12.2.1　使用主构造函数",
+    "translation": null,
+    "number": "12.2.1",
+    "navigation": "12.2.1",
+    "aliases": [
+      "使用主构造函数",
+      "12.2.1使用主构造函数"
+    ],
+    "page": 242,
+    "source": "kt-src-211",
+    "printParent": "kt-src-210",
+    "children": [],
+    "goal": "补齐父构造参数",
+    "prerequisites": [
+      "kotlin-lesson-210"
+    ],
+    "explanation": "子类有主构造时可在类头直接调用基类构造。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Student(name) 把 name 传入 Person，父层得到同一姓名。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-211.check",
+      "prompt": "Book(id: Int) 继承需要编号的 Item，类头只写 Item() 行吗？",
+      "kind": "解释判断",
+      "hints": [
+        "子类有主构造时可在类头直接调用基类构造。",
+        "Student(name) 把 name 传入 Person，父层得到同一姓名。"
+      ],
+      "answer": "若没有默认编号会失败。应把 id 显式传给 Item。",
+      "pitfall": "应把 id 显式传给 Item。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-212",
+    "order": 212,
+    "parent": "kotlin-lesson-210",
+    "chapter": 12,
+    "kind": "read-check",
+    "title": "12.2.2　使用次构造函数重载",
+    "original": "12.2.2　使用次构造函数重载",
+    "translation": null,
+    "number": "12.2.2",
+    "navigation": "12.2.2",
+    "aliases": [
+      "使用次构造函数重载",
+      "12.2.2使用次构造函数重载"
+    ],
+    "page": 243,
+    "source": "kt-src-212",
+    "printParent": "kt-src-210",
+    "children": [],
+    "goal": "计算委托链的初始化次数",
+    "prerequisites": [
+      "kotlin-lesson-210",
+      "kotlin-lesson-211"
+    ],
+    "explanation": "没有主构造时，次构造可直接调用 super 或先委托给另一个构造函数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两个创建入口一个收整数一个收文本，转换后都进入同一初始化流程。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-212.check",
+      "prompt": "短入口调用长入口，长入口再调用 super，父类初始化几次？",
+      "kind": "解释判断",
+      "hints": [
+        "没有主构造时，次构造可直接调用 super 或先委托给另一个构造函数。",
+        "两个创建入口一个收整数一个收文本，转换后都进入同一初始化流程。"
+      ],
+      "answer": "一次。委托链通向一次父类初始化，不会每个入口各建一个父对象。",
+      "pitfall": "委托链通向一次父类初始化，不会每个入口各建一个父对象。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-213",
+    "order": 213,
+    "parent": "kotlin-lesson-210",
+    "chapter": 12,
+    "kind": "read-check",
+    "title": "12.2.3　使用参数默认值调用构造函数",
+    "original": "12.2.3　使用参数默认值调用构造函数",
+    "translation": null,
+    "number": "12.2.3",
+    "navigation": "12.2.3",
+    "aliases": [
+      "使用参数默认值调用构造函数",
+      "12.2.3使用参数默认值调用构造函数"
+    ],
+    "page": 243,
+    "source": "kt-src-213",
+    "printParent": "kt-src-210",
+    "children": [],
+    "goal": "追踪借期默认来源",
+    "prerequisites": [
+      "kotlin-lesson-210",
+      "kotlin-lesson-212"
+    ],
+    "explanation": "省略有默认值的参数可减少重复重载。显式传入的实参优先。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "省略可选颜色时，父类默认值蓝色生效。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-213.check",
+      "prompt": "父类默认借期 7，教师子类传 30，实例采用哪个期限？",
+      "kind": "解释判断",
+      "hints": [
+        "省略有默认值的参数可减少重复重载。",
+        "省略可选颜色时，父类默认值蓝色生效。"
+      ],
+      "answer": "30。只有省略参数才会采用 7。",
+      "pitfall": "只有省略参数才会采用 7。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-214",
+    "order": 214,
+    "parent": "kotlin-lesson-208",
+    "chapter": 12,
+    "kind": "explain",
+    "title": "12.3　重写成员属性和函数",
+    "original": "12.3　重写成员属性和函数",
+    "translation": null,
+    "number": "12.3",
+    "navigation": "12.3",
+    "aliases": [
+      "重写成员属性和函数",
+      "12.3重写成员属性和函数"
+    ],
+    "page": 245,
+    "source": "kt-src-214",
+    "printParent": "kt-src-208",
+    "children": [
+      "kotlin-lesson-215",
+      "kotlin-lesson-216"
+    ],
+    "goal": "辨认重写和重载",
+    "prerequisites": [
+      "kotlin-lesson-208",
+      "kotlin-lesson-213"
+    ],
+    "explanation": "重写需要匹配已有契约。属性要保留可用的访问能力，函数要匹配声明签名。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "重写无参 label 后，原有调用点得到新的展示文字。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "父类 pay(Int)，子类另写 pay(String)，能替代原方法吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "重写需要匹配已有契约。",
+        "重写无参 label 后，原有调用点得到新的展示文字。"
+      ],
+      "answer": "不能。参数类型改变构成不同签名，整数调用仍需原实现。",
+      "pitfall": "参数类型改变构成不同签名，整数调用仍需原实现。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-215",
+        "focus": "保持属性写入能力"
+      },
+      {
+        "target": "kotlin-lesson-216",
+        "focus": "判断父方法是否执行"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-215",
+    "order": 215,
+    "parent": "kotlin-lesson-214",
+    "chapter": 12,
+    "kind": "read-check",
+    "title": "12.3.1　重写成员属性",
+    "original": "12.3.1　重写成员属性",
+    "translation": null,
+    "number": "12.3.1",
+    "navigation": "12.3.1",
+    "aliases": [
+      "重写成员属性",
+      "12.3.1重写成员属性"
+    ],
+    "page": 245,
+    "source": "kt-src-215",
+    "printParent": "kt-src-214",
+    "children": [],
+    "goal": "保持属性写入能力",
+    "prerequisites": [
+      "kotlin-lesson-214"
+    ],
+    "explanation": "只读属性可由提供读取和写入的属性实现，反方向会丢掉调用者需要的 setter。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "父类要求可读标题，子类用可变标题也能满足读取操作。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-215.check",
+      "prompt": "父类 open var count 能用子类 val 覆盖吗？",
+      "kind": "解释判断",
+      "hints": [
+        "只读属性可由提供读取和写入的属性实现，反方向会丢掉调用者需要的 setter。",
+        "父类要求可读标题，子类用可变标题也能满足读取操作。"
+      ],
+      "answer": "不能。父类引用仍有权写入，子类不能取消该能力。",
+      "pitfall": "父类引用仍有权写入，子类不能取消该能力。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-216",
+    "order": 216,
+    "parent": "kotlin-lesson-214",
+    "chapter": 12,
+    "kind": "read-check",
+    "title": "12.3.2　重写成员函数",
+    "original": "12.3.2　重写成员函数",
+    "translation": null,
+    "number": "12.3.2",
+    "navigation": "12.3.2",
+    "aliases": [
+      "重写成员函数",
+      "12.3.2重写成员函数"
+    ],
+    "page": 246,
+    "source": "kt-src-216",
+    "printParent": "kt-src-214",
+    "children": [],
+    "goal": "判断父方法是否执行",
+    "prerequisites": [
+      "kotlin-lesson-214",
+      "kotlin-lesson-215"
+    ],
+    "explanation": "override 标出重写。需要保留父行为时，可在方法体中明确调用 super。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "重写函数先打印子层再调用父层，可见顺序为子、父。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-216.check",
+      "prompt": "父方法打印 A，子方法先调用 super 再打印 B，顺序如何？",
+      "kind": "解释判断",
+      "hints": [
+        "override 标出重写。",
+        "重写函数先打印子层再调用父层，可见顺序为子、父。"
+      ],
+      "answer": "先 A 后 B。若删掉 super，父方法不会自动执行。",
+      "pitfall": "若删掉 super，父方法不会自动执行。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-217",
+    "order": 217,
+    "parent": "kotlin-lesson-208",
+    "chapter": 12,
+    "kind": "explain",
+    "title": "12.4　多态",
+    "original": "12.4　多态",
+    "translation": null,
+    "number": "12.4",
+    "navigation": "12.4",
+    "aliases": [
+      "多态",
+      "12.4多态"
+    ],
+    "page": 248,
+    "source": "kt-src-217",
+    "printParent": "kt-src-208",
+    "children": [
+      "kotlin-lesson-218",
+      "kotlin-lesson-219",
+      "kotlin-lesson-220"
+    ],
+    "goal": "统一调度异构通知器",
+    "prerequisites": [
+      "kotlin-lesson-208",
+      "kotlin-lesson-216"
+    ],
+    "explanation": "把多种实现放入同一接口类型的集合，遍历时只依赖共同操作。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "遍历两种折扣对象，原价 10 分别得到 9 和 8。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "两个通知器分别发短信和写日志，逐个调用一次会发两条短信吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "把多种实现放入同一接口类型的集合，遍历时只依赖共同操作。",
+        "遍历两种折扣对象，原价 10 分别得到 9 和 8。"
+      ],
+      "answer": "只发一条短信，另一次由日志实现处理。",
+      "pitfall": "只发一条短信，另一次由日志实现处理。"
+    },
+    "limit": "对象、类和接口不在运行子集。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-218",
+        "focus": "区分静态入口与动态实现"
+      },
+      {
+        "target": "kotlin-lesson-219",
+        "focus": "推导类型检查后的范围"
+      },
+      {
+        "target": "kotlin-lesson-220",
+        "focus": "判断转换与解析的差异"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-218",
+    "order": 218,
+    "parent": "kotlin-lesson-217",
+    "chapter": 12,
+    "kind": "read-check",
+    "title": "12.4.1　多态概念",
+    "original": "12.4.1　多态概念",
+    "translation": null,
+    "number": "12.4.1",
+    "navigation": "12.4.1",
+    "aliases": [
+      "多态概念",
+      "12.4.1多态概念"
+    ],
+    "page": 248,
+    "source": "kt-src-218",
+    "printParent": "kt-src-217",
+    "children": [],
+    "goal": "区分静态入口与动态实现",
+    "prerequisites": [
+      "kotlin-lesson-217"
+    ],
+    "explanation": "动态分派看对象的实际类型，编译时可调用哪些名字则看引用的声明类型。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "声明为 Shape 的变量可以接收 Circle，但只能直接调用约定好的公共成员。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-218.check",
+      "prompt": "Animal 变量持有 Cat，能直接调用只在 Cat 上的抓挠方法吗？",
+      "kind": "解释判断",
+      "hints": [
+        "动态分派看对象的实际类型，编译时可调用哪些名字则看引用的声明类型。",
+        "声明为 Shape 的变量可以接收 Circle，但只能直接调用约定好的公共成员。"
+      ],
+      "answer": "不能。要先证明它是 Cat，或把动作纳入共同接口。",
+      "pitfall": "要先证明它是 Cat，或把动作纳入共同接口。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-219",
+    "order": 219,
+    "parent": "kotlin-lesson-217",
+    "chapter": 12,
+    "kind": "read-check",
+    "title": "12.4.2　使用is和!is进行类型检查",
+    "original": "12.4.2　使用is和!is进行类型检查",
+    "translation": null,
+    "number": "12.4.2",
+    "navigation": "12.4.2",
+    "aliases": [
+      "使用is和!is进行类型检查",
+      "12.4.2使用is和!is进行类型检查"
+    ],
+    "page": 249,
+    "source": "kt-src-219",
+    "printParent": "kt-src-217",
+    "children": [],
+    "goal": "推导类型检查后的范围",
+    "prerequisites": [
+      "kotlin-lesson-217",
+      "kotlin-lesson-218"
+    ],
+    "explanation": "is 判断实际类型，稳定引用在判断成立的路径上可被智能转换。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "稳定变量当前是 \"Lin\"，通过 is String 后能读到长度 3。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-219.check",
+      "prompt": "x 为 \"ab\"，先用 x !is String 排除其他类型，留下的分支读 length 得多少？",
+      "kind": "解释判断",
+      "hints": [
+        "is 判断实际类型，稳定引用在判断成立的路径上可被智能转换。",
+        "稳定变量当前是 \"Lin\"，通过 is String 后能读到长度 3。"
+      ],
+      "answer": "得 2。被排除的路径不能无条件读这个属性。",
+      "pitfall": "被排除的路径不能无条件读这个属性。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-220",
+    "order": 220,
+    "parent": "kotlin-lesson-217",
+    "chapter": 12,
+    "kind": "read-check",
+    "title": "12.4.3　使用as和as?进行类型转换",
+    "original": "12.4.3　使用as和as?进行类型转换",
+    "translation": null,
+    "number": "12.4.3",
+    "navigation": "12.4.3",
+    "aliases": [
+      "使用as和as?进行类型转换",
+      "12.4.3使用as和as?进行类型转换"
+    ],
+    "page": 251,
+    "source": "kt-src-220",
+    "printParent": "kt-src-217",
+    "children": [],
+    "goal": "判断转换与解析的差异",
+    "prerequisites": [
+      "kotlin-lesson-217",
+      "kotlin-lesson-219"
+    ],
+    "explanation": "as 对不兼容值会抛转换异常，as? 让失败产生 null。类型转换不会分析字符串内容。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "Any 中保存的确是 Int 6，安全转换为 Int 时返回 6。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-220.check",
+      "prompt": "把 \"8\" 用 as? Int 处理，得到 8 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "as 对不兼容值会抛转换异常，as? 让失败产生 null。",
+        "Any 中保存的确是 Int 6，安全转换为 Int 时返回 6。"
+      ],
+      "answer": "得到 null。文本转数要用解析函数。",
+      "pitfall": "文本转数要用解析函数。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-221",
+    "order": 221,
+    "parent": "kotlin-lesson-208",
+    "chapter": 12,
+    "kind": "read-check",
+    "title": "12.5　密封类",
+    "original": "12.5　密封类",
+    "translation": null,
+    "number": "12.5",
+    "navigation": "12.5",
+    "aliases": [
+      "密封类",
+      "12.5密封类"
+    ],
+    "page": 254,
+    "source": "kt-src-221",
+    "printParent": "kt-src-208",
+    "children": [],
+    "goal": "核对密封子类覆盖",
+    "prerequisites": [
+      "kotlin-lesson-208",
+      "kotlin-lesson-220"
+    ],
+    "explanation": "密封层次限制直接子类型的声明范围，编译器可据此检查 when 分支覆盖。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "结果仅有成功和缺失两种具体类型时，可分别提供两条完整处理路径。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-221.check",
+      "prompt": "结果原有成功和失败，新增等待后旧的无 else 表达式会怎样？",
+      "kind": "解释判断",
+      "hints": [
+        "密封层次限制直接子类型的声明范围，编译器可据此检查 when 分支覆盖。",
+        "结果仅有成功和缺失两种具体类型时，可分别提供两条完整处理路径。"
+      ],
+      "answer": "缺少等待路径时需补分支。宽泛 else 反而可能掩盖新增情形。",
+      "pitfall": "宽泛 else 反而可能掩盖新增情形。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  },
+  {
+    "id": "kotlin-lesson-222",
+    "order": 222,
+    "parent": "kotlin-lesson-208",
+    "chapter": 12,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 256,
+    "source": "kt-src-222",
+    "printParent": "kt-src-208",
+    "children": [],
+    "goal": "解释成员优先和动态分派",
+    "prerequisites": [
+      "kotlin-lesson-208",
+      "kotlin-lesson-221"
+    ],
+    "explanation": "调用结果不对时，把扩展、重载和重写分开排查。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把实参从整数改成字符串，可能命中另一条重载签名。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-222.check",
+      "prompt": "父引用持有子对象，同名扩展与可重写成员都适用，会先走扩展吗？",
+      "kind": "解释判断",
+      "hints": [
+        "调用结果不对时，把扩展、重载和重写分开排查。",
+        "把实参从整数改成字符串，可能命中另一条重载签名。"
+      ],
+      "answer": "优先成员，再按实际对象选重写实现。不能一概按引用类型判断。",
+      "pitfall": "不能一概按引用类型判断。"
+    },
+    "limit": "对象、类和接口不在运行子集。"
+  }
+]

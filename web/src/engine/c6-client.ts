@@ -54,16 +54,22 @@ async function packetHash(bytes: ArrayBuffer): Promise<string> {
     .join('');
 }
 function freezeAccepted(value: unknown, guard: () => void): void {
-  const pending: unknown[] = [value];
+  // Production has passed the canonical JSON depth limit (32). Visit even
+  // scalar leaves for the same cancellation cadence, without allocating
+  // a key/value array per record or spreading all 20,000 steps at once.
   let count = 0;
-  while (pending.length) {
+  function visit(item: unknown) {
     if (++count % 1024 === 0) guard();
-    const item = pending.pop();
-    if (item && typeof item === 'object' && !Object.isFrozen(item)) {
-      pending.push(...Object.values(item));
-      Object.freeze(item);
+    if (!item || typeof item !== 'object' || Object.isFrozen(item)) return;
+    Object.freeze(item);
+    if (Array.isArray(item)) {
+      for (let i = item.length - 1; i >= 0; i--) visit(item[i]);
+    } else {
+      for (const key in item)
+        if (Object.hasOwn(item, key)) visit((item as Record<string, unknown>)[key]);
     }
   }
+  visit(value);
 }
 /** In-c6 receipt from the final production acceptance boundary; injected clients cannot mint it. */
 export function acceptedC6Request(result: C6Response): C6Request | null {

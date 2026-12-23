@@ -1,7 +1,7 @@
 import { validateRequest, validateResponse } from '../generated/java/protocol.mjs';
 import registry from '../../../content/java/judges-1.0.0.json?raw';
 import { c6Assert as assert, c6Equal as equal } from './c6-player';
-import { canonicalC6Json } from './c6-protocol';
+import { canonicalC6Json } from './c6-json';
 import { precheckJson } from './execution-json';
 import { yieldTask } from './protocol';
 import { verifyJavaTrace } from './java-player';
@@ -169,11 +169,20 @@ export async function decodeJavaResponse(
       range(result.diagnostic.byteRange);
       assert(result.status === 'incomplete' && !result.cases.length);
     }
+    const paired = result.profileRef.id === 'java.practice.credit-branch';
+    let interrupted = false;
     for (const [index, group] of result.cases.entries()) {
       const [input, expected] = cases[index];
       assert(group.caseKey === index + 1);
       assert(index < cases.length);
       const output = await inspect(group.packet, input);
+      if (group.boundary) {
+        assert(paired && index === 0 && result.cases.length === 4 && group.stdoutMatches);
+        const actual = await inspect(group.boundary, '-1');
+        const status = group.boundary.terminal.status;
+        interrupted = status === 'limited' || status === 'cancelled';
+        if (group.observationMatches) assert(status === 'completed' && actual === '欠缺\n');
+      }
       assert(
         group.stdoutMatches ===
           (group.packet.terminal.status === 'completed' && output === expected),
@@ -194,7 +203,9 @@ export async function decodeJavaResponse(
         last = fact.seq;
       }
     }
+    if (paired && result.status === 'passed') assert(result.cases[0]?.boundary);
     const incomplete =
+      interrupted ||
       result.diagnostic ||
       result.cases.length < 4 ||
       result.cases.some(

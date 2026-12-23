@@ -1,0 +1,331 @@
+[
+  {
+    "id": "kotlin-lesson-437",
+    "order": 437,
+    "parent": null,
+    "chapter": 26,
+    "kind": "explain",
+    "title": "第 26 章　反射",
+    "original": "第 26 章　反射",
+    "translation": null,
+    "number": "26",
+    "navigation": "26",
+    "aliases": [
+      "反射",
+      "第26章反射"
+    ],
+    "page": 496,
+    "source": "kt-src-437",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-438",
+      "kotlin-lesson-439",
+      "kotlin-lesson-440",
+      "kotlin-lesson-441",
+      "kotlin-lesson-442",
+      "kotlin-lesson-443"
+    ],
+    "goal": "分开类描述与实例",
+    "prerequisites": [
+      "kotlin-lesson-436"
+    ],
+    "explanation": "反射允许程序在运行时查看类型和声明信息。先区分描述类的对象和真正要操作的实例。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "观察 Book 类可知道有标题属性，读取“春”则需要对应书本实例。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "手上只有 Book 的类型信息，能直接读某本书的页数吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "反射允许程序在运行时查看类型和声明信息。",
+        "观察 Book 类可知道有标题属性，读取“春”则需要对应书本实例。"
+      ],
+      "answer": "不能。实例属性还需要一个具体的接收者。",
+      "pitfall": "实例属性还需要一个具体的接收者。"
+    },
+    "limit": "不启动反射。",
+    "transfer": {
+      "prompt": "按名字查 title，目标类改成只提供 caption。源码其他调用已修好，反射会自动改名吗？",
+      "criteria": "字符串查询依旧寻找 title，运行时可能查不到。先核对实际类型、成员集合和访问权限，再决定后备行为。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-438",
+        "focus": "判断基本引用与完整反射的边界"
+      },
+      {
+        "target": "kotlin-lesson-439",
+        "focus": "获取对象的实际类型"
+      },
+      {
+        "target": "kotlin-lesson-440",
+        "focus": "区分已绑定和未绑定调用"
+      },
+      {
+        "target": "kotlin-lesson-441",
+        "focus": "匹配反射构造参数"
+      },
+      {
+        "target": "kotlin-lesson-442",
+        "focus": "检查属性写权限"
+      },
+      {
+        "target": "kotlin-lesson-443",
+        "focus": "识别失效的成员名称"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-438",
+    "order": 438,
+    "parent": "kotlin-lesson-437",
+    "chapter": 26,
+    "kind": "read-check",
+    "title": "26.1　Kotlin反射API",
+    "original": "26.1　Kotlin反射API",
+    "translation": null,
+    "number": "26.1",
+    "navigation": "26.1",
+    "aliases": [
+      "Kotlin反射API",
+      "26.1Kotlin反射API"
+    ],
+    "page": 497,
+    "source": "kt-src-438",
+    "printParent": "kt-src-437",
+    "children": [],
+    "goal": "判断基本引用与完整反射的边界",
+    "prerequisites": [
+      "kotlin-lesson-437"
+    ],
+    "explanation": "Kotlin 反射接口把类、函数、属性表示成不同的描述对象。完整的 JVM 反射能力可能需要额外库。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "取得 KClass 后能从类的描述中辨认名字。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-438.check",
+      "prompt": "能写 String::class，能否断定完整成员枚举功能已经配好？",
+      "kind": "解释判断",
+      "hints": [
+        "Kotlin 反射接口把类、函数、属性表示成不同的描述对象。",
+        "取得 KClass 后能从类的描述中辨认名字。"
+      ],
+      "answer": "不能。基本类引用和完整反射库的能力范围不同。",
+      "pitfall": "基本类引用和完整反射库的能力范围不同。"
+    },
+    "limit": "不启动反射。"
+  },
+  {
+    "id": "kotlin-lesson-439",
+    "order": 439,
+    "parent": "kotlin-lesson-437",
+    "chapter": 26,
+    "kind": "read-check",
+    "title": "26.2　引用类",
+    "original": "26.2　引用类",
+    "translation": null,
+    "number": "26.2",
+    "navigation": "26.2",
+    "aliases": [
+      "引用类",
+      "26.2引用类"
+    ],
+    "page": 498,
+    "source": "kt-src-439",
+    "printParent": "kt-src-437",
+    "children": [],
+    "goal": "获取对象的实际类型",
+    "prerequisites": [
+      "kotlin-lesson-437",
+      "kotlin-lesson-438"
+    ],
+    "explanation": "类型名后接 ::class 得到类引用，实例后接同样的操作可查询实际类型。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "String::class 指向文本类型，\"A\"::class 也指向该实际类型。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-439.check",
+      "prompt": "变量声明为 Any，当前装着 \"书\"，对实例取类引用会指向 Any 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "类型名后接 ::class 得到类引用，实例后接同样的操作可查询实际类型。",
+        "String::class 指向文本类型，\"A\"::class 也指向该实际类型。"
+      ],
+      "answer": "指向实际的 String。声明类型和对象类型应分别记录。",
+      "pitfall": "声明类型和对象类型应分别记录。"
+    },
+    "limit": "不启动反射。"
+  },
+  {
+    "id": "kotlin-lesson-440",
+    "order": 440,
+    "parent": "kotlin-lesson-437",
+    "chapter": 26,
+    "kind": "read-check",
+    "title": "26.3　调用函数",
+    "original": "26.3　调用函数",
+    "translation": null,
+    "number": "26.3",
+    "navigation": "26.3",
+    "aliases": [
+      "调用函数",
+      "26.3调用函数"
+    ],
+    "page": 500,
+    "source": "kt-src-440",
+    "printParent": "kt-src-437",
+    "children": [],
+    "goal": "区分已绑定和未绑定调用",
+    "prerequisites": [
+      "kotlin-lesson-437",
+      "kotlin-lesson-439"
+    ],
+    "explanation": "通过函数引用调用时，实参仍要满足函数签名。未绑定的成员还需要指出接收者。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "已绑定接收者的长度查询可以直接作用于绑定时选定的文本。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-440.check",
+      "prompt": "已有对象 ticket 的绑定引用 ticket::total 原方法无参，调用还要再传 ticket 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "通过函数引用调用时，实参仍要满足函数签名。",
+        "已绑定接收者的长度查询可以直接作用于绑定时选定的文本。"
+      ],
+      "answer": "不需要。接收者已经包含在引用里，再传一次会多一个参数。",
+      "pitfall": "接收者已经包含在引用里，再传一次会多一个参数。"
+    },
+    "limit": "不启动反射。"
+  },
+  {
+    "id": "kotlin-lesson-441",
+    "order": 441,
+    "parent": "kotlin-lesson-437",
+    "chapter": 26,
+    "kind": "read-check",
+    "title": "26.4　调用构造函数",
+    "original": "26.4　调用构造函数",
+    "translation": null,
+    "number": "26.4",
+    "navigation": "26.4",
+    "aliases": [
+      "调用构造函数",
+      "26.4调用构造函数"
+    ],
+    "page": 502,
+    "source": "kt-src-441",
+    "printParent": "kt-src-437",
+    "children": [],
+    "goal": "匹配反射构造参数",
+    "prerequisites": [
+      "kotlin-lesson-437",
+      "kotlin-lesson-440"
+    ],
+    "explanation": "反射创建对象先要选中合适的构造函数，再按签名给出必需参数。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把编号 5 传给匹配的单参构造函数，可得到编号为 5 的实例。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-441.check",
+      "prompt": "构造只有一个必填整数 id，直接 call() 能推断默认编号吗？",
+      "kind": "解释判断",
+      "hints": [
+        "反射创建对象先要选中合适的构造函数，再按签名给出必需参数。",
+        "把编号 5 传给匹配的单参构造函数，可得到编号为 5 的实例。"
+      ],
+      "answer": "不能。没有提供必需参数，反射不能替业务分配编号。",
+      "pitfall": "没有提供必需参数，反射不能替业务分配编号。"
+    },
+    "limit": "不启动反射。"
+  },
+  {
+    "id": "kotlin-lesson-442",
+    "order": 442,
+    "parent": "kotlin-lesson-437",
+    "chapter": 26,
+    "kind": "read-check",
+    "title": "26.5　调用属性",
+    "original": "26.5　调用属性",
+    "translation": null,
+    "number": "26.5",
+    "navigation": "26.5",
+    "aliases": [
+      "调用属性",
+      "26.5调用属性"
+    ],
+    "page": 504,
+    "source": "kt-src-442",
+    "printParent": "kt-src-437",
+    "children": [],
+    "goal": "检查属性写权限",
+    "prerequisites": [
+      "kotlin-lesson-437",
+      "kotlin-lesson-441"
+    ],
+    "explanation": "反射属性可以有 getter 和可选的 setter。属性能被列出不代表有写入口。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "对价格为 12 的实例调用属性 getter，取回数值 12。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-442.check",
+      "prompt": "拿到只读标题的属性引用，能直接通过它赋新标题吗？",
+      "kind": "解释判断",
+      "hints": [
+        "反射属性可以有 getter 和可选的 setter。",
+        "对价格为 12 的实例调用属性 getter，取回数值 12。"
+      ],
+      "answer": "不能。只读属性只提供取值，写入需要相应的可变属性契约。",
+      "pitfall": "只读属性只提供取值，写入需要相应的可变属性契约。"
+    },
+    "limit": "不启动反射。"
+  },
+  {
+    "id": "kotlin-lesson-443",
+    "order": 443,
+    "parent": "kotlin-lesson-437",
+    "chapter": 26,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 506,
+    "source": "kt-src-443",
+    "printParent": "kt-src-437",
+    "children": [],
+    "goal": "识别失效的成员名称",
+    "prerequisites": [
+      "kotlin-lesson-437",
+      "kotlin-lesson-442"
+    ],
+    "explanation": "使用反射时要事先规定找不到成员、类型不匹配和访问受限的处理办法。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "按 name 搜索成员前先检查是否存在，可为未找到的情况提供说明。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-443.check",
+      "prompt": "把属性从 price 改名为 cost，仍按字符串 price 查找会怎样？",
+      "kind": "解释判断",
+      "hints": [
+        "使用反射时要事先规定找不到成员、类型不匹配和访问受限的处理办法。",
+        "按 name 搜索成员前先检查是否存在，可为未找到的情况提供说明。"
+      ],
+      "answer": "旧名字可能查不到。普通源码重命名未必同步更新字符串查询。",
+      "pitfall": "普通源码重命名未必同步更新字符串查询。"
+    },
+    "limit": "不启动反射。"
+  }
+]

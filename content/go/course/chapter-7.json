@@ -1,0 +1,534 @@
+[
+  {
+    "key": "7",
+    "id": "go-ms-7",
+    "sourceId": "ms-cn-2013/7",
+    "parent": null,
+    "title": "并发编程",
+    "mode": "讲解",
+    "order": 114,
+    "prerequisite": {
+      "lesson": null,
+      "topic": "能区分复制的值和多处可见的状态"
+    },
+    "goal": "区分并发分工、并行运行和同步约束",
+    "explanation": "并发讨论多个任务怎样分工和交接，并行讨论它们是否真的同时运行。要判断结果，先找出必须先后发生的动作，再列出剩余动作允许的顺序。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲、乙分别计算 2+3 和 4+5，主任务等两个答案都到齐才求总和。",
+      "result": "先收到 5 或先收到 9 都能得到 14。把求和提前到第一次接收后便少一项。"
+    },
+    "misconception": "时间线上画了两条线不代表硬件一定同时处理它们。",
+    "activity": {
+      "kind": "observe",
+      "task": "甲、乙分别计算 2+3 和 4+5，主任务等两个答案都到齐才求总和。",
+      "answer": "先收到 5 或先收到 9 都能得到 14。把求和提前到第一次接收后便少一项。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先画两个独立的加法。",
+      "从两个结果各画一支箭头，汇到最终求和处。",
+      "先收到 5 或先收到 9 都能得到 14。把求和提前到第一次接收后便少一项。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  },
+  {
+    "key": "7.1",
+    "id": "go-ms-7-1",
+    "sourceId": "ms-cn-2013/7.1",
+    "parent": "go-ms-7",
+    "title": "关键概念",
+    "mode": "阅读自检",
+    "order": 115,
+    "prerequisite": {
+      "lesson": "go-ms-5-4",
+      "topic": "通信和并发语句"
+    },
+    "goal": "画出主任务等待全部工作完成的条件",
+    "explanation": "goroutine 可以在不同时间获得执行机会。要在主程序结束前拿齐结果，需要明确的等待关系。Go 1.22 的循环新变量能区分各轮任务，完成顺序仍由实际调度决定。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "按甲、乙顺序启动两个任务，不等待就从 main 返回。能保证打印几行？",
+      "result": "连一行也不能保证。若每个任务完成时发送一个信号，主程序收齐两份再返回，才建立完成条件。"
+    },
+    "misconception": "休眠一小段时间只能改变某次观察，不能证明所有任务已结束。",
+    "activity": {
+      "kind": "explain",
+      "task": "开两个 goroutine 是否保证并行且结束在主程序之前",
+      "answer": "调度不保证，需要同步和等待",
+      "reveal": "afterAttempt",
+      "id": "go-ms-7-1.read"
+    },
+    "hints": [
+      "先找主程序的退出点。",
+      "把两条完成信号连到退出点之前。",
+      "连一行也不能保证。若每个任务完成时发送一个信号，主程序收齐两份再返回，才建立完成条件。"
+    ],
+    "originItems": [
+      {
+        "id": "7.1-E1",
+        "label": "工作协程同步",
+        "pdf": 273,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  },
+  {
+    "key": "7.2",
+    "id": "go-ms-7-2",
+    "sourceId": "ms-cn-2013/7.2",
+    "parent": "go-ms-7",
+    "title": "例子",
+    "mode": "讲解",
+    "order": 116,
+    "prerequisite": {
+      "lesson": "go-ms-7-1",
+      "topic": "关键概念"
+    },
+    "goal": "按任务来源、结果去向、关闭责任拆解五个并发例子",
+    "explanation": "过滤、搜索、安全映射、日志统计和查重都要回答三个问题。谁产生任务，谁收结果，谁知道最后一件工作已经结束。靠同一张交接表可以比较这些设计。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "两名检索员读三个文件，结果流只有一条。第一人做完自己的文件就关闭结果流是否可行？",
+      "result": "第二人仍可能发送。等两人都结束后，再由知道全局进度的一方关闭，接收者才能完整读完。"
+    },
+    "misconception": "某个生产者没活了，不能推出全部生产者都已完成。",
+    "activity": {
+      "kind": "observe",
+      "task": "两名检索员读三个文件，结果流只有一条。第一人做完自己的文件就关闭结果流是否可行？",
+      "answer": "第二人仍可能发送。等两人都结束后，再由知道全局进度的一方关闭，接收者才能完整读完。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "列出所有还能发送的任务。",
+      "给关闭操作指定唯一负责人和明确条件。",
+      "第二人仍可能发送。等两人都结束后，再由知道全局进度的一方关闭，接收者才能完整读完。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  },
+  {
+    "key": "7.2.1",
+    "id": "go-ms-7-2-1",
+    "sourceId": "ms-cn-2013/7.2.1",
+    "parent": "go-ms-7-2",
+    "title": "过滤器",
+    "mode": "阅读自检",
+    "order": 117,
+    "prerequisite": {
+      "lesson": "go-ms-7-2",
+      "topic": "例子"
+    },
+    "goal": "从上游结束推演过滤管线的退出过程",
+    "explanation": "过滤器接收输入，判断是否保留，再把选中的项发给下一段。它既是上游的接收者，也是下游的生产者，输入结束还要向下传递结束信号。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "上游给出 1、2、3 后关闭，只保留偶数，下游持续读到输出关闭。",
+      "result": "下游先得到 2，然后结束。若过滤器漏关输出，下游可能在得到 2 后一直等。"
+    },
+    "misconception": "最后一个数据值不能兼任通用结束标志，尤其当它也可能是合法值时。",
+    "activity": {
+      "kind": "explain",
+      "task": "过滤器永远不关输出会怎样",
+      "answer": "等待结束的下游可能阻塞，生产端结束时关闭",
+      "reveal": "afterAttempt",
+      "id": "go-ms-7-2-1.read"
+    },
+    "hints": [
+      "画出三个阶段和两条通道。",
+      "在每条通道旁标明谁负责最后一次发送和关闭。",
+      "下游先得到 2，然后结束。若过滤器漏关输出，下游可能在得到 2 后一直等。"
+    ],
+    "originItems": [
+      {
+        "id": "7.2.1-E1",
+        "label": "filter · 文件过滤管线",
+        "pdf": 275,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  },
+  {
+    "key": "7.2.2",
+    "id": "go-ms-7-2-2",
+    "sourceId": "ms-cn-2013/7.2.2",
+    "parent": "go-ms-7-2",
+    "title": "并发的 Grep",
+    "mode": "阅读自检",
+    "order": 118,
+    "prerequisite": {
+      "lesson": "go-ms-7-2",
+      "topic": "例子"
+    },
+    "goal": "用文件号和行号还原并发检索的报告顺序",
+    "explanation": "并发检索可把文件分给多个工作者。要让输出稳定，结果携带原文件序号和行号，汇总时按这两个位置组织。没有命中也要能表示该文件已经完成。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "第一份文件耗时较长，命中第 8 行。第二份先返回第 2 行，第三份没有命中。",
+      "result": "按输入顺序报告时，先列第一份第 8 行，再列第二份第 2 行。第三份只贡献完成信息。"
+    },
+    "misconception": "收到结果就立即打印，会把完成顺序当成文件顺序。",
+    "activity": {
+      "kind": "explain",
+      "task": "并发搜到的结果必按输入文件顺序返回吗",
+      "answer": "完成顺序不同，需要携带序号再合并",
+      "reveal": "afterAttempt",
+      "id": "go-ms-7-2-2.read"
+    },
+    "hints": [
+      "将收到的两个结果写成文件号与行号的组合。",
+      "补一条没有命中的完成记录，再按文件号排队。",
+      "按输入顺序报告时，先列第一份第 8 行，再列第二份第 2 行。第三份只贡献完成信息。"
+    ],
+    "originItems": [
+      {
+        "id": "7.2.2-E1",
+        "label": "cgrep1",
+        "pdf": 278,
+        "kind": "bookReference",
+        "execution": "reading"
+      },
+      {
+        "id": "7.2.2-E2",
+        "label": "cgrep2",
+        "pdf": 281,
+        "kind": "bookReference",
+        "execution": "reading"
+      },
+      {
+        "id": "7.2.2-E3",
+        "label": "cgrep3",
+        "pdf": 282,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  },
+  {
+    "key": "7.2.3",
+    "id": "go-ms-7-2-3",
+    "sourceId": "ms-cn-2013/7.2.3",
+    "parent": "go-ms-7-2",
+    "title": "线程安全的映射",
+    "mode": "阅读自检",
+    "order": 119,
+    "prerequisite": {
+      "lesson": "go-ms-7-2",
+      "topic": "例子"
+    },
+    "goal": "在请求关系中识别循环等待",
+    "explanation": "让一个任务独占映射，其他任务通过请求和回复访问它，可以把修改排成串行。处理请求时若同步等待自己处理另一条请求，队列就无法向前。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "持有者正在执行“加一”，内部又向自己发送“查询旧值”并等待答复。",
+      "result": "当前请求等下一条，下一条又等当前请求完成，形成循环等待。直接在持有者内部读旧值可避免这个环。"
+    },
+    "misconception": "把每个动作都包装成请求，可能让内部调用也走上外部等待路径。",
+    "activity": {
+      "kind": "explain",
+      "task": "单一持有者处理请求时同步回调自己有何风险",
+      "answer": "等待自己的响应可能死锁",
+      "reveal": "afterAttempt",
+      "id": "go-ms-7-2-3.read"
+    },
+    "hints": [
+      "把每个等待对象写在箭头终点。",
+      "看箭头是否回到同一个尚未结束的处理者。",
+      "当前请求等下一条，下一条又等当前请求完成，形成循环等待。直接在持有者内部读旧值可避免这个环。"
+    ],
+    "originItems": [
+      {
+        "id": "7.2.3-E1",
+        "label": "safemap",
+        "pdf": 284,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  },
+  {
+    "key": "7.2.4",
+    "id": "go-ms-7-2-4",
+    "sourceId": "ms-cn-2013/7.2.4",
+    "parent": "go-ms-7-2",
+    "title": "Apache 报告",
+    "mode": "讲解",
+    "order": 120,
+    "prerequisite": {
+      "lesson": "go-ms-7-2",
+      "topic": "例子"
+    },
+    "goal": "同一日志下比较持有者、互斥量和局部合并的共享点",
+    "explanation": "Apache 日志报告要把同一路径的访问次数累计起来。可以让一个持有者更新，也可在共享映射周围加互斥保护，还可以让每个工作者先统计自己的部分。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "日志依次访问 /a、/b、/a、/a。把前后两半交给不同的人。",
+      "result": "正确报告中 /a 为 3，/b 为 1，合计与四条日志相同。三种方案都应保持这一关系。"
+    },
+    "misconception": "只检查是否列出了两个路径，发现不了某次增量丢失。",
+    "activity": {
+      "kind": "observe",
+      "task": "日志依次访问 /a、/b、/a、/a。把前后两半交给不同的人。",
+      "answer": "正确报告中 /a 为 3，/b 为 1，合计与四条日志相同。三种方案都应保持这一关系。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先在一张纸上做串行统计。",
+      "再按两份日志分别统计，核对总次数。",
+      "正确报告中 /a 为 3，/b 为 1，合计与四条日志相同。三种方案都应保持这一关系。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  },
+  {
+    "key": "7.2.4.1",
+    "id": "go-ms-7-2-4-1",
+    "sourceId": "ms-cn-2013/7.2.4.1",
+    "parent": "go-ms-7-2-4",
+    "title": "用线程安全的共享映射同步",
+    "mode": "阅读自检",
+    "order": 121,
+    "prerequisite": {
+      "lesson": "go-ms-7-2-4",
+      "topic": "Apache 报告"
+    },
+    "goal": "构造一次漏计并确定更新的最小完整动作",
+    "explanation": "安全映射能串行处理一次请求，但两次独立请求之间可以插入别人的操作。把读取、加一和写回放进同一请求，才不会漏计。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲乙都读到旧计数 7，甲写 8，乙也写 8。",
+      "result": "两次访问后只到 8，漏掉一次。由持有者逐个处理加一请求则依次得到 8、9。"
+    },
+    "misconception": "单次读写都安全，组合起来仍可能出错。",
+    "activity": {
+      "kind": "explain",
+      "task": "把读和写拆成两次安全请求就能安全加一吗",
+      "answer": "两个调用者都读到旧值，更新必须在同一操作",
+      "reveal": "afterAttempt",
+      "id": "go-ms-7-2-4-1.read"
+    },
+    "hints": [
+      "在两次读和两次写之间插入切换点。",
+      "把“加一”作为一次完整工作重新排一次。",
+      "两次访问后只到 8，漏掉一次。由持有者逐个处理加一请求则依次得到 8、9。"
+    ],
+    "originItems": [
+      {
+        "id": "7.2.4.1-E1",
+        "label": "apachereport1",
+        "pdf": 289,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  },
+  {
+    "key": "7.2.4.2",
+    "id": "go-ms-7-2-4-2",
+    "sourceId": "ms-cn-2013/7.2.4.2",
+    "parent": "go-ms-7-2-4",
+    "title": "用带互斥量保护的映射同步",
+    "mode": "阅读自检",
+    "order": 122,
+    "prerequisite": {
+      "lesson": "go-ms-7-2-4",
+      "topic": "Apache 报告"
+    },
+    "goal": "为共享计数器画出必要的独占范围",
+    "explanation": "读锁允许多个观察者同时查看。计数更新会写入数据，需要用独占区域覆盖从读旧值到写新值的整个过程。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "初值 2，甲乙都要加一。甲取得独占锁，乙需要等到哪一步？",
+      "result": "甲写入 3 并释放后，乙才读取 3 并写入 4。"
+    },
+    "misconception": "只锁住最终赋值，旧值可能早已被另一方改掉。",
+    "activity": {
+      "kind": "explain",
+      "task": "读锁下改计数安全吗",
+      "answer": "共享读锁不能保护写入，读改写需独占",
+      "reveal": "afterAttempt",
+      "id": "go-ms-7-2-4-2.read"
+    },
+    "hints": [
+      "标出第一条依赖共享值的语句。",
+      "从这里到新值写完画一个完整的保护区。",
+      "甲写入 3 并释放后，乙才读取 3 并写入 4。"
+    ],
+    "originItems": [
+      {
+        "id": "7.2.4.2-E1",
+        "label": "apachereport2",
+        "pdf": 293,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  },
+  {
+    "key": "7.2.4.3",
+    "id": "go-ms-7-2-4-3",
+    "sourceId": "ms-cn-2013/7.2.4.3",
+    "parent": "go-ms-7-2-4",
+    "title": "同步：使用通道来合并局部映射",
+    "mode": "阅读自检",
+    "order": 123,
+    "prerequisite": {
+      "lesson": "go-ms-7-2-4",
+      "topic": "Apache 报告"
+    },
+    "goal": "合并局部映射并核对日志总数",
+    "explanation": "每个工作者维护局部映射，完成后把整份计数交给合并者。交出后不再修改那份表，合并者按键求和，避免每条日志都争用共享计数。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲表中 /a 有 2 次，乙表中 /a 有 3 次，另有 /b 一次。",
+      "result": "合并后 /a 为 5，/b 为 1，一共有 6 次请求。"
+    },
+    "misconception": "直接用乙表覆盖甲表的同名项，只会留下 3 次。",
+    "activity": {
+      "kind": "explain",
+      "task": "两个局部计数 2、3 合并时直接覆盖会怎样",
+      "answer": "结果只剩其一，应求和得 5",
+      "reveal": "afterAttempt",
+      "id": "go-ms-7-2-4-3.read"
+    },
+    "hints": [
+      "把相同路径对齐到同一行。",
+      "空白格按零次处理，同一行横向相加。",
+      "合并后 /a 为 5，/b 为 1，一共有 6 次请求。"
+    ],
+    "originItems": [
+      {
+        "id": "7.2.4.3-E1",
+        "label": "apachereport3",
+        "pdf": 294,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  },
+  {
+    "key": "7.2.5",
+    "id": "go-ms-7-2-5",
+    "sourceId": "ms-cn-2013/7.2.5",
+    "parent": "go-ms-7-2",
+    "title": "查找副本",
+    "mode": "阅读自检",
+    "order": 124,
+    "prerequisite": {
+      "lesson": "go-ms-7-2",
+      "topic": "例子"
+    },
+    "goal": "区分副本筛选条件和最终确认依据",
+    "explanation": "查找副本先按大小分组，长度不同就可排除。对剩余文件比较摘要能缩小范围，最后仍要逐字节核对候选，才能断定内容相同。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "用字节总和作课堂摘要。两份文件分别是 [1,2] 和 [2,1]。",
+      "result": "长度都是 2，总和都是 3，首字节已经不同。这一对要从副本清单中排除。"
+    },
+    "misconception": "摘要碰撞说明筛选结果还需要确认，文件名相同也没有证明力。",
+    "activity": {
+      "kind": "explain",
+      "task": "散列相同是否证明文件逐字节相同",
+      "answer": "散列可能碰撞，只作候选，再核原字节",
+      "reveal": "afterAttempt",
+      "id": "go-ms-7-2-5.read"
+    },
+    "hints": [
+      "先算每份数据的长度和总和。",
+      "将两行从第一格开始逐列对齐。",
+      "长度都是 2，总和都是 3，首字节已经不同。这一对要从副本清单中排除。"
+    ],
+    "originItems": [
+      {
+        "id": "7.2.5-E1",
+        "label": "findduplicates",
+        "pdf": 296,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  },
+  {
+    "key": "7.3",
+    "id": "go-ms-7-3",
+    "sourceId": "ms-cn-2013/7.3",
+    "parent": "go-ms-7",
+    "title": "练习",
+    "mode": "阅读自检",
+    "order": 125,
+    "prerequisite": {
+      "lesson": "go-ms-7-2-2",
+      "topic": "并发的 Grep"
+    },
+    "goal": "为有限数量的工作者安排中途退出路径",
+    "explanation": "并发安全切片要让长度和内容一起受保护。并发生成图像标签时，携带原位置才能复原页面顺序。用固定数量工作者补尺寸，还需约定取消和结束时如何交回结果。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "两名工作者各处理一张图片。第一张尺寸已得到，接收者因格式错误提前退出，第二名正准备发送。",
+      "result": "人数虽只有两名，第二名仍可能等不到接收者。需要通知取消或继续接收直到生产者结束。"
+    },
+    "misconception": "只限制并发数可以限制同时进行的工作量，无法保证每个工作者都能退出。",
+    "activity": {
+      "kind": "explain",
+      "task": "为何仅限制协程数量仍可能无法退出",
+      "answer": "消费端提前返回时发送者可能阻塞，需取消或排空",
+      "reveal": "afterAttempt",
+      "id": "go-ms-7-3.read"
+    },
+    "hints": [
+      "检查每一个等待点是否有对应动作。",
+      "给错误退出画一条回到所有生产者的通知路径。",
+      "人数虽只有两名，第二名仍可能等不到接收者。需要通知取消或继续接收直到生产者结束。"
+    ],
+    "originItems": [
+      {
+        "id": "7.3-Q1",
+        "label": "并发安全切片",
+        "pdf": 303,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "7.3-Q2",
+        "label": "并发生成图像标签",
+        "pdf": 303,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "7.3-Q3",
+        "label": "定额协程补全 HTML 图片尺寸",
+        "pdf": 304,
+        "kind": "bookExercise",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节手工比较允许的时序，不调度协程或通道。"
+  }
+]

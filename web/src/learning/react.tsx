@@ -1,3 +1,6 @@
+import { isGoProgress } from '../go-course/records';
+import { isKotlinProgress } from '../kotlin-course/records';
+import { isCsharpProgress } from '../csharp-course/records';
 import { isMysqlProgress } from '../mysql-course/identities';
 import {
   createContext,
@@ -32,13 +35,18 @@ export function LearningProvider({ children }: { children: ReactNode }) {
     const lease = lifecycle.current;
     const token = ++lease.token;
     void service.start();
-    const refresh = () => void service.refresh({ preserveOutcome: true });
+    let frame = 0;
+    const refresh = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => void service.refreshOnResume());
+    };
     const visibility = () => {
       if (document.visibilityState === 'visible') refresh();
     };
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', visibility);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener('focus', refresh);
       document.removeEventListener('visibilitychange', visibility);
       // StrictMode repeats setup immediately; a real unmount closes the shared connection.
@@ -258,10 +266,16 @@ export function subjectLearningText(
 ): string {
   if (!state.projection) return '学习记录尚未读取';
   if (state.temporary) return '当前临时学习记录尚未保存，关闭或刷新页面后会丢失。';
-  if (id.startsWith('mysql.') && kind !== 'case') {
+  if ((id.startsWith('mysql.') || /^(?:kotlin|go|csharp)[.-]/.test(id)) && kind !== 'case') {
     const history =
-      state.snapshot?.progress.filter((row) => isMysqlProgress(row) && row.subjectRef.id === id) ??
-      [];
+      state.snapshot?.progress.filter(
+        (row) =>
+          (isKotlinProgress(row) ||
+            isGoProgress(row) ||
+            isCsharpProgress(row) ||
+            isMysqlProgress(row)) &&
+          row.subjectRef.id === id,
+      ) ?? [];
     if (
       history.some(
         (row) => row.eventType === (kind === 'lesson' ? 'lesson.completed' : 'exercise.passed'),

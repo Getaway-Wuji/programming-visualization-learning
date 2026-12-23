@@ -1,0 +1,275 @@
+[
+  {
+    "title": "先输出一张计时牌",
+    "steps": [
+      {
+        "stage": "预测",
+        "returnTo": "go-ms-1-3",
+        "anchor": "G019",
+        "task": "把第一次写入和后续更新分别圈出。原值为 9，更新为 12，先写下预测。",
+        "check": "显示 12。声明时取得的 9 被同一个变量的新值替换。",
+        "evidence": "先写理由，再倒回更新之前寻找 9。",
+        "answerVisibility": "afterAttempt",
+        "award": false,
+        "probe": {
+          "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    x := 9\n    x = 12\n    fmt.Println(x)\n}\n",
+          "input": "",
+          "status": "completed",
+          "stdout": "12\n",
+          "code": null
+        }
+      },
+      {
+        "stage": "修改",
+        "returnTo": "go-ms-1-3",
+        "anchor": "go.e01",
+        "task": "输入 9，再把更新行改为记录输入加 3 的结果。",
+        "check": "第一次为 9，改后为 12。",
+        "evidence": "比较两份源码的写入行，改稿后重新运行。",
+        "answerVisibility": "afterAttempt",
+        "award": false
+      },
+      {
+        "stage": "补全",
+        "returnTo": "go-ms-1-3",
+        "anchor": "go.q01",
+        "task": "读入一个秒数，先让已有变量保存它，再更新为多一秒。试 41 和 0。",
+        "check": "输入 41 得 42，输入 0 得 1。",
+        "evidence": "通过各组判题，解释更新时为什么用等号。",
+        "answerVisibility": "afterAttempt",
+        "award": false
+      },
+      {
+        "stage": "调错",
+        "returnTo": "go-ms-1-3",
+        "anchor": "G020",
+        "task": "把第二次短声明改成更新，再让新值变成 17。",
+        "check": "最初报 E_NO_NEW。修订后的显示应为 17。",
+        "evidence": "定位第二个短声明，在修订稿里倒退一步。",
+        "answerVisibility": "afterAttempt",
+        "award": false,
+        "probe": {
+          "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    x := 9\n    x := 12\n    fmt.Println(x)\n}\n",
+          "input": "",
+          "status": "error",
+          "stdout": "",
+          "code": "E_NO_NEW"
+        }
+      },
+      {
+        "stage": "独立迁移",
+        "returnTo": "go-ms-3-5-2",
+        "anchor": "go.q04",
+        "task": "把 121 秒拆成整分和剩余秒数，换成 60 再试。",
+        "check": "121 秒写作 2 1，60 秒写作 1 0。",
+        "evidence": "独立写出两种单位的换算，解释为什么不能用 100 进位。",
+        "answerVisibility": "afterAttempt",
+        "award": false
+      }
+    ]
+  },
+  {
+    "title": "找到低于目标的圈数",
+    "steps": [
+      {
+        "stage": "预测",
+        "returnTo": "go-ms-4-2-2",
+        "anchor": "go.q07",
+        "task": "输入 59 60 61 60，先记下每轮严格达标的累计数。",
+        "check": "三轮依次为 1、1、1，等于目标时不加。",
+        "evidence": "用三次分支的结果逐项核对预测。",
+        "answerVisibility": "afterAttempt",
+        "award": false
+      },
+      {
+        "stage": "修改",
+        "returnTo": "go-ms-4-2-2",
+        "anchor": "G126",
+        "task": "把严格小于改为不超过，比较前后两版。",
+        "check": "严格条件得到 1，包含等号后得到 2。",
+        "evidence": "退回到恰好等于目标的那一轮，比较条件真值。",
+        "answerVisibility": "afterAttempt",
+        "award": false,
+        "probe": {
+          "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := [3]int{59, 60, 61}\n    n := 0\n    for _, v := range a {\n        if v <= 60 {\n            n++\n        }\n    }\n    fmt.Println(n)\n}\n",
+          "input": "",
+          "status": "completed",
+          "stdout": "2\n",
+          "code": null
+        },
+        "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := [3]int{59, 60, 61}\n    n := 0\n    for _, v := range a {\n        if v < 60 {\n            n++\n        }\n    }\n    fmt.Println(n)\n}\n"
+      },
+      {
+        "stage": "补全",
+        "returnTo": "go-ms-5-3",
+        "anchor": "go.e14",
+        "task": "在 fast 循环体补上严格判断和计数更新。输入 9 15 12 14。",
+        "check": "9 和 12 严格小于 14，共两圈。",
+        "evidence": "找到函数进入和返回两步，说出局部计数器何时消失。",
+        "answerVisibility": "afterAttempt",
+        "award": false,
+        "scaffold": "package main\nimport \"fmt\"\n\nfunc main() {\n    var a int\n    fmt.Scan(&a)\n    var b int\n    fmt.Scan(&b)\n    var c int\n    fmt.Scan(&c)\n    var t int\n    fmt.Scan(&t)\n    xs := [3]int{a, b, c}\n    fmt.Println(fast(xs, t))\n}\n\nfunc fast(xs [3]int, target int) int {\n    n := 0\n    for i := 0; i < len(xs); i++ {\n        // 补上判断和计数更新\n    }\n    return n\n}\n"
+      },
+      {
+        "stage": "调错",
+        "returnTo": "go-ms-4-2-2",
+        "anchor": "go.q07",
+        "task": "给条件误加等号，输入 60 60 60 60。找出最早多计的一轮，再修复。",
+        "check": "第一轮就误计，三轮后得到 3。修复后应为 0。",
+        "evidence": "回到第一次分支，修复后重新判题。",
+        "answerVisibility": "afterAttempt",
+        "award": false
+      },
+      {
+        "stage": "独立迁移",
+        "returnTo": "go-ms-5-6-1-1",
+        "anchor": "go.e14",
+        "task": "自己写函数统计超时的队伍，前三项为等待时间，末项为阈值。试 2 3 6 3，再试 3 3 3 3。",
+        "check": "只有 6 超时，得到 1。第二组得到 0。",
+        "evidence": "解释为什么要反过来比较大小。",
+        "answerVisibility": "afterAttempt",
+        "award": false
+      }
+    ]
+  },
+  {
+    "title": "哪张记录表被改了",
+    "steps": [
+      {
+        "stage": "预测",
+        "returnTo": "go-ms-4-1",
+        "anchor": "G031",
+        "task": "把数组 [3,8] 赋给副本，将副本首项改成 9。先画两份表。",
+        "check": "原件首项为 3，副本首项为 9。",
+        "evidence": "对照两个对象编号，标出被写入的那一格。",
+        "answerVisibility": "afterAttempt",
+        "award": false,
+        "probe": {
+          "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := [2]int{3, 8}\n    b := a\n    b[0] = 9\n    fmt.Println(a[0], b[0])\n}\n",
+          "input": "",
+          "status": "completed",
+          "stdout": "3 9\n",
+          "code": null
+        }
+      },
+      {
+        "stage": "修改",
+        "returnTo": "go-ms-4-2-3",
+        "anchor": "G037",
+        "task": "改用切片，另取第二个窗口观察同一格。",
+        "check": "原表和两个窗口都能读到 9。撤销这一笔写入，三处都读到 3。",
+        "evidence": "核对三个入口的底层编号和偏移。",
+        "answerVisibility": "afterAttempt",
+        "award": false,
+        "probe": {
+          "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := [2]int{3, 8}\n    b := a[:]\n    c := b[:]\n    b[0] = 9\n    fmt.Println(a[0], c[0])\n}\n",
+          "input": "",
+          "status": "completed",
+          "stdout": "9 9\n",
+          "code": null
+        }
+      },
+      {
+        "stage": "补全",
+        "returnTo": "go-ms-4-2-1",
+        "anchor": "go.q06",
+        "task": "给四项记录取从下标 1 到下标 3 之前的窗口，再把起点改成 3。",
+        "check": "长度 2，容量 3。起点改为 3 后，长度 0，容量 1。",
+        "evidence": "说明为什么有容量的格子有时不能直接读。",
+        "answerVisibility": "afterAttempt",
+        "award": false
+      },
+      {
+        "stage": "调错",
+        "returnTo": "go-ms-4-2-1",
+        "anchor": "G038",
+        "task": "变量 i 为 2，窗口长 2 容 3。先定位错误，再把 i 改为 1。",
+        "check": "先报 E_BOUNDS。下标改为 1 后得到 8。",
+        "evidence": "找出最后一次成功操作，解释越界前为什么没有新输出。",
+        "answerVisibility": "afterAttempt",
+        "award": false,
+        "probe": {
+          "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := [3]int{3, 8, 9}\n    b := a[:2]\n    i := 2\n    fmt.Println(b[i])\n}\n",
+          "input": "",
+          "status": "error",
+          "stdout": "",
+          "code": "E_BOUNDS"
+        }
+      },
+      {
+        "stage": "独立迁移",
+        "returnTo": "go-ms-4-2-3",
+        "anchor": "go.q08",
+        "task": "为原件和副本分别做一次复核。输入 3 8 9 7，再交换打印顺序观察。",
+        "check": "原件首项为 7，副本首项为 9。只交换输出顺序时，记录本身保持不变。",
+        "evidence": "按对象编号说明两次修改各影响哪张表。",
+        "answerVisibility": "afterAttempt",
+        "award": false
+      }
+    ]
+  },
+  {
+    "title": "操场圈速记录器",
+    "steps": [
+      {
+        "stage": "预测",
+        "returnTo": "go-ms-5-8",
+        "anchor": "go.q14",
+        "task": "给三圈用时 59、60、61，目标 60。画出三轮的最短值和累计达标数。",
+        "check": "三轮的最短值都为 59，累计数都为 1。最终为 3 59 1。",
+        "evidence": "说明初始最短值为什么应取第一圈。",
+        "answerVisibility": "afterAttempt",
+        "award": false
+      },
+      {
+        "stage": "修改",
+        "returnTo": "go-ms-5-8",
+        "anchor": "go.q14",
+        "task": "把第二圈改成 58，目标仍为 60。预测最短值从哪一轮起改变。",
+        "check": "第二轮把最短值更新为 58，最终为 3 58 2。",
+        "evidence": "回退到第二轮前，分别读出最短值和累计数。",
+        "answerVisibility": "afterAttempt",
+        "award": false
+      },
+      {
+        "stage": "补全",
+        "returnTo": "go-ms-5-8",
+        "anchor": "go.q14",
+        "task": "先补最短值更新和多值返回，再从空入口独立重写。三圈和目标全部输入 60。",
+        "check": "相等时达标数为 0，整行是 3 60 0。",
+        "evidence": "说明函数带回的两个结果，记录自己用过哪些提示。",
+        "answerVisibility": "afterAttempt",
+        "award": false,
+        "scaffold": "package main\nimport \"fmt\"\n\nfunc main() {\n    var a int\n    fmt.Scan(&a)\n    var b int\n    fmt.Scan(&b)\n    var c int\n    fmt.Scan(&c)\n    var t int\n    fmt.Scan(&t)\n    xs := [3]int{a, b, c}\n    m, n := stats(xs, t)\n    fmt.Println(len(xs), m, n)\n}\n\nfunc stats(xs [3]int, t int) (int, int) {\n    m, n := xs[0], 0\n    for _, v := range xs {\n        // 更新最短值\n        if v < t {\n            n++\n        }\n    }\n    // 返回最短值和达标数\n}\n"
+      },
+      {
+        "stage": "调错",
+        "returnTo": "go-ms-5-8",
+        "anchor": "G127",
+        "task": "希望保留原件，却用原表的窗口写入 58。观察原件，再改为对副本操作。",
+        "check": "直接修改后原件为 59 58 61。改用副本后原件为 59 60 61，副本为 59 58 61。",
+        "evidence": "比较前后两次的对象号，再撤销修改。",
+        "answerVisibility": "afterAttempt",
+        "award": false,
+        "probe": {
+          "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    a := [3]int{59, 60, 61}\n    view := a[1:]\n    view[0] = 58\n    fmt.Println(a[0], a[1], a[2])\n}\n",
+          "input": "",
+          "status": "completed",
+          "stdout": "59 58 61\n",
+          "code": null
+        }
+      },
+      {
+        "stage": "独立迁移",
+        "returnTo": "go-ms-5-8",
+        "anchor": "G126",
+        "task": "把作品改成图书归还记录。前三项为借用天数，末项为期限，不超过期限算按时。输出本数、最短天数和按时数，先试 59 60 61 60。",
+        "check": "得到 3 59 2。把天数和期限全设为 60，结果为 3 60 3。",
+        "evidence": "说出恰好到期的一本书应该怎样计数，再自选一组新数据验证。",
+        "answerVisibility": "afterAttempt",
+        "award": false,
+        "starter": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    // 在这里读取数据，完成计算并输出\n}\n"
+      }
+    ]
+  }
+]

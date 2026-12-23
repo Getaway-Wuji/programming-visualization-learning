@@ -1,8 +1,10 @@
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Link, useLocation, useResolvedPath } from 'react-router';
+import { useLearning } from '../learning/react';
 import { PageLoading } from '../components/PageLoading';
 import {
   loadLanguageNavigation,
+  readingPosition,
   type LanguageNavigation,
   type TextLanguage,
 } from '../learning/languages';
@@ -41,7 +43,15 @@ export function CourseOpenLink({ onClick, ...props }: ComponentProps<typeof Link
 }
 
 /** Shared course controls keep language pages in the same place without changing learning facts. */
-export function CourseNav({ language, path }: { language: string; path: string }) {
+export function CourseNav({
+  language,
+  path,
+  reviewLabel = '判题复盘',
+}: {
+  language: string;
+  path: string;
+  reviewLabel?: string;
+}) {
   const { pathname } = useLocation();
   const work = ['workbench', 'example', 'practice'].some((part) =>
     pathname.startsWith(`${path}/${part}`),
@@ -69,7 +79,7 @@ export function CourseNav({ language, path }: { language: string; path: string }
         to={`${path}/review`}
         aria-current={pathname.startsWith(`${path}/review`) ? 'page' : undefined}
       >
-        判题复盘
+        {reviewLabel}
       </Link>
     </nav>
   );
@@ -107,7 +117,7 @@ export function CourseLoadState({
   );
 }
 
-export function CourseSearch({
+export function CourseCatalogHeader({
   query,
   change,
 }: {
@@ -115,15 +125,18 @@ export function CourseSearch({
   change: (query: string) => void;
 }) {
   return (
-    <label className="course-search">
-      搜索目录
-      <input
-        type="search"
-        value={query}
-        onChange={(event) => change(event.target.value)}
-        placeholder="输入标题或章节关键词"
-      />
-    </label>
+    <header className="course-catalog-header">
+      <h2>教材目录</h2>
+      <label className="course-search">
+        搜索目录
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => change(event.target.value)}
+          placeholder="输入标题或章节关键词"
+        />
+      </label>
+    </header>
   );
 }
 
@@ -169,11 +182,13 @@ export function CourseNext({
   to,
   started = false,
   complete = false,
+  fillFrom,
 }: {
   title: string;
   to: string;
   started?: boolean;
   complete?: boolean;
+  fillFrom?: string;
 }) {
   return (
     <section className="course-next" aria-label="推荐下一步" data-card-expansion-source>
@@ -188,6 +203,11 @@ export function CourseNext({
       <CourseOpenLink className="button button-primary" to={to}>
         {complete ? '回顾课程' : started ? '继续阅读' : '开始阅读'}
       </CourseOpenLink>
+      {fillFrom && (
+        <CourseOpenLink className="text-link" to={fillFrom}>
+          从头补齐未读
+        </CourseOpenLink>
+      )}
     </section>
   );
 }
@@ -230,6 +250,7 @@ export function CourseResume({
   language: TextLanguage;
   completed: ReadonlySet<string>;
 }) {
+  const { state } = useLearning();
   const navigation = useCourseNavigation(language);
   if (!navigation.value)
     return navigation.failed ? (
@@ -241,10 +262,21 @@ export function CourseResume({
         正在准备下一步…
       </p>
     );
-  const next = navigation.value.lessons.find(([id]) => !completed.has(id));
+  const { next, firstUnread, started } = readingPosition(
+    navigation.value.lessons,
+    ([id]) => id,
+    completed,
+    state.snapshot?.progress ?? [],
+  );
   const target = next ?? navigation.value.lessons[0];
   if (!target) return null;
   return (
-    <CourseNext title={target[1]} to={target[2]} started={completed.size > 0} complete={!next} />
+    <CourseNext
+      title={target[1]}
+      to={target[2]}
+      started={started}
+      complete={!next}
+      fillFrom={firstUnread !== next ? firstUnread?.[2] : undefined}
+    />
   );
 }

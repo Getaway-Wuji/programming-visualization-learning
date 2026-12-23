@@ -3,8 +3,16 @@ import * as schema from '../generated/c6/schema.mjs';
 import { judgeDomains } from '../generated/c6/judge-domains';
 import { generateBlockSource } from '../blocks/generator';
 import type { BlockProgram } from '../blocks/model';
+import { canonicalC6Json, c6SourceHash } from './c6-json';
+export { canonicalC6Json, c6SourceHash } from './c6-json';
 import { precheckJson } from './execution-json';
-import { applyC6Step, c6Assert, c6Equal, C6TypeTable } from './c6-player';
+import {
+  verifyDecodedC6Step,
+  c6Assert,
+  c6Equal,
+  c6ByteLength as size,
+  C6TypeTable,
+} from './c6-player';
 import type {
   C6EditRequest,
   C6EditResult,
@@ -21,7 +29,6 @@ export * from './c6-types';
 export { c6Assert };
 const encoder = new TextEncoder(),
   decoder = new TextDecoder('utf-8', { fatal: true });
-const size = (s: string) => encoder.encode(s).length;
 const exact = (v: unknown, keys: string[]): v is Record<string, unknown> =>
   !!v &&
   typeof v === 'object' &&
@@ -30,20 +37,6 @@ const exact = (v: unknown, keys: string[]): v is Record<string, unknown> =>
   keys.every((k) => Object.hasOwn(v, k));
 const opaque = (v: unknown): v is string =>
   typeof v === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$/.test(v);
-export function canonicalC6Json(value: unknown): string {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value);
-  if (Array.isArray(value)) return `[${value.map(canonicalC6Json).join(',')}]`;
-  const object = value as Record<string, unknown>;
-  return `{${Object.keys(object)
-    .sort()
-    .map((k) => `${JSON.stringify(k)}:${canonicalC6Json(object[k])}`)
-    .join(',')}}`;
-}
-export async function c6SourceHash(source: string) {
-  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(source)))]
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
 function editRequest(request: C6EditRequest) {
   c6Assert(schema.editRequest(request));
   c6Assert(
@@ -102,12 +95,24 @@ function sourceNodes(nodes: C6Node[], source: string) {
 function pointers(v: C6Value, types: C6TypeTable, objects: C6Object[]) {
   if (v && typeof v === 'object' && 'pointeeType' in v) types.pointer(v, objects);
 }
+function indexRecords<T extends { id: string }>(rows: T[]) {
+  const index = new Map<string, T>();
+  for (const row of rows) index.set(row.id, row);
+  c6Assert(index.size === rows.length);
+  return index;
+}
+function distinct(ids: string[]) {
+  return (
+    ids.length < 2 || (ids.length === 2 ? ids[0] !== ids[1] : new Set(ids).size === ids.length)
+  );
+}
 function validateState(
   state: C6State,
   types: C6TypeTable,
   nodes: Map<string, C6Node>,
   inputLength: number,
   cache: WeakSet<object>,
+  storageChanged: boolean,
 ) {
   c6Assert(
     state.frames.length <= 32 &&
@@ -118,26 +123,32 @@ function validateState(
       size(state.output) <= 16384 &&
       state.control.inputCursor <= inputLength,
   );
-  const frames = new Map(state.frames.map((f) => [f.id, f])),
-    scopes = new Map(state.scopes.map((s) => [s.id, s])),
-    objects = new Map(state.objects.map((o) => [o.id, o]));
   c6Assert(
-    frames.size === state.frames.length &&
-      scopes.size === state.scopes.length &&
-      objects.size === state.objects.length,
+    state.control.activeFrameId === (state.frames.at(-1)?.id ?? null) &&
+      (state.control.nextNodeId === null || nodes.has(state.control.nextNodeId)),
   );
-  for (const [i, f] of state.frames.entries()) {
+  pointers(state.control.returnValue, types, state.objects);
+  // Only control, output and counter atoms leave the previously validated
+  // frames, scopes, objects and allocator intact. Recheck all four together
+  // whenever any of them changes, including one cell or a scope exit.
+  if (!storageChanged) return;
+  const frames = indexRecords(state.frames),
+    scopes = indexRecords(state.scopes),
+    objects = indexRecords(state.objects);
+  for (let i = 0; i < state.frames.length; i++) {
+    const f = state.frames[i];
     c6Assert(
       nodes.has(f.functionNodeId) &&
         (f.callNodeId === null || nodes.has(f.callNodeId)) &&
         f.parentFrameId === (i === 0 ? null : state.frames[i - 1].id) &&
-        new Set(f.scopeIds).size === f.scopeIds.length &&
+        distinct(f.scopeIds) &&
         f.scopeIds.every((id) => scopes.get(id)?.frameId === f.id),
     );
   }
   let live = 0,
     previousEnd = 4096;
-  for (const [i, o] of state.objects.entries()) {
+  for (let i = 0; i < state.objects.length; i++) {
+    const o = state.objects[i];
     const type = types.get(o.typeName);
     c6Assert(
       o.id === `o${i + 1}` &&
@@ -179,9 +190,10 @@ function validateState(
     c6Assert(
       nodes.has(s.nodeId) &&
         (s.frameId === null || frames.get(s.frameId)?.scopeIds.includes(s.id)) &&
-        new Set(s.objectIds).size === s.objectIds.length &&
+        distinct(s.objectIds) &&
         s.objectIds.every((id) => objects.get(id)?.alive),
     );
+    if (s.objectIds.length === 0 && s.aliases.length === 0) continue;
     const names = new Set<string>();
     for (const id of s.objectIds) {
       const o = objects.get(id)!;
@@ -194,11 +206,6 @@ function validateState(
       names.add(alias.name);
     }
   }
-  c6Assert(
-    state.control.activeFrameId === (state.frames.at(-1)?.id ?? null) &&
-      (state.control.nextNodeId === null || nodes.has(state.control.nextNodeId)),
-  );
-  pointers(state.control.returnValue, types, state.objects);
 }
 function yieldTask() {
   return new Promise<void>((resolve) => {
@@ -292,9 +299,13 @@ async function validateRun(
   const cache = new WeakSet<object>();
   const writtenObjects = new Set<string>();
   let lastYield = performance.now();
-  for (const [i, step] of trace.steps.entries()) {
+  for (let i = 0; i < trace.steps.length; i++) {
+    const step = trace.steps[i];
     c6Assert(step.seq === i + 1 && nodes.has(step.nodeId));
+    let storageChanged = i === 0;
     for (const change of step.changes) {
+      if (change.op !== 'control' && change.op !== 'output' && change.op !== 'counters')
+        storageChanged = true;
       if (change.op === 'record') {
         if (change.table === 'objects') {
           c6Assert(change.after !== null);
@@ -343,10 +354,10 @@ async function validateRun(
           c6Assert(change.after[key] >= change.before[key]);
       }
     }
-    applyC6Step(state, step, types);
+    verifyDecodedC6Step(state, step, types);
     for (const change of step.changes)
       if (change.op === 'cell') writtenObjects.add(change.objectId);
-    validateState(state, types, nodes, inputLength, cache);
+    validateState(state, types, nodes, inputLength, cache, storageChanged);
     if ((i + 1) % 128 === 0) c6Assert(c6Equal(state, trace.checkpoints[(i + 1) / 128].state));
     if (performance.now() - lastYield > 8) {
       guard();
@@ -376,7 +387,7 @@ async function validateRun(
     stdout: state.output,
   };
   for (let i = trace.steps.length - 1; i >= 0; i--) {
-    applyC6Step(state, trace.steps[i], types, true);
+    verifyDecodedC6Step(state, trace.steps[i], types, true);
     if (performance.now() - lastYield > 8) {
       guard();
       await yieldTask();

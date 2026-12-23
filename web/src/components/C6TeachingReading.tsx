@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import { Marked } from 'marked';
 import type { MarkedToken, Token, Tokens } from 'marked';
+import { Icon } from './Icon';
+import { useCompactReading } from '../course-ui/use-compact-reading';
 import './c6-teaching-reading.css';
 
 const markdown = new Marked({ gfm: true, breaks: false });
@@ -67,6 +69,66 @@ function CourseImage({ src, alt, title }: { src: string; alt: string; title?: st
   );
 }
 
+const codeLanguages = new Map([
+  ['c', 'C'],
+  ['cpp', 'C++'],
+  ['c++', 'C++'],
+  ['csharp', 'C#'],
+  ['cs', 'C#'],
+  ['python', 'Python'],
+  ['py', 'Python'],
+  ['java', 'Java'],
+  ['go', 'Go'],
+  ['kotlin', 'Kotlin'],
+  ['rust', 'Rust'],
+  ['sql', 'SQL'],
+  ['mysql', 'MySQL'],
+]);
+
+function ReadingCode({ language, source }: { language: string; source: string }) {
+  const label = codeLanguages.get(language.toLowerCase());
+  const compact = useCompactReading();
+  const [preference, setWrap] = useState<boolean>();
+  const wrap = preference ?? compact;
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
+  async function copySource() {
+    try {
+      await navigator.clipboard.writeText(source);
+      setCopy('copied');
+    } catch {
+      setCopy('failed');
+    }
+  }
+  return (
+    <div className="reading-code">
+      <div className="reading-code-tools">
+        <span>{label ?? '文本'}</span>
+        <button type="button" aria-pressed={wrap} onClick={() => setWrap(!wrap)}>
+          <Icon name="wrap" />
+          自动换行
+        </button>
+        <button
+          type="button"
+          onClick={() => void copySource()}
+          onBlur={() => setCopy('idle')}
+          aria-label={label ? '复制代码' : '复制文本'}
+        >
+          <Icon name={copy === 'copied' ? 'check' : 'copy'} />
+          <span role="status">{copy === 'copied' ? '已复制' : '复制'}</span>
+        </button>
+      </div>
+      {copy === 'failed' && <p role="alert">暂时无法复制，请选中下方内容手动复制。</p>}
+      <pre
+        tabIndex={0}
+        aria-label={language === 'c' ? '完整 C 源码' : label ? label + ' 代码' : '文本与输出'}
+        data-wrap={wrap}
+      >
+        <code data-language={language}>{source}</code>
+      </pre>
+    </div>
+  );
+}
+
 /** Retain the complete fenced source, including its final newlines. */
 function codeText(token: Tokens.Code): string {
   const fenced = /^ {0,3}(`{3,}|~{3,})[^\n]*\n([\s\S]*?)^ {0,3}\1[ \t]*(?:\n|$)/mu.exec(token.raw);
@@ -117,11 +179,8 @@ function renderTokens(tokens: readonly Token[]): ReactNode {
         break;
       case 'code': {
         const language = token.lang?.split(/\s/u)[0] ?? '';
-        child = (
-          <pre tabIndex={0} aria-label={language === 'c' ? '完整 C 源码' : '文本与输出'}>
-            <code data-language={language}>{codeText(token)}</code>
-          </pre>
-        );
+        const source = codeText(token);
+        child = <ReadingCode key={source} language={language} source={source} />;
         break;
       }
       case 'link': {

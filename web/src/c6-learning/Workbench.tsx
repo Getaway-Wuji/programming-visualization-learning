@@ -1,8 +1,11 @@
+import { practiceHints, practiceInstructions } from './practice-instructions';
+import { ExecutionButton } from '../components/ExecutionButton';
 import { c6ObjectSlots, c6ValueText } from './presentation';
 import { C6SnapshotPanel } from './SnapshotPanel';
 import type { C6SnapshotCapture } from './snapshot';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
+import { practiceName } from '../learning/practice-names';
 import { PageHeading, StatePanel } from '../components/Ui';
 import { DiagnosticPanel } from '../diagnostics/DiagnosticPanel';
 import { createSourceIndex } from '../player/source-location';
@@ -19,6 +22,8 @@ import type { C6RunLease } from './authority';
 import { C6Boundary, C6LegacyLink, c6NodePath } from './CoursePages';
 import './workbench.css';
 import { useBlockWorkspacePreference } from '../appearance/BlockWorkspacePreference';
+import { Hints } from '../practice/Correction';
+import { ReadDemo } from './ReadDemo';
 import { PracticeExamples } from '../components/PracticeExamples';
 import { CodeEditor, type CodeEditorHandle } from '../components/CodeEditor';
 import { useBlockMapping } from './use-block-mapping';
@@ -366,9 +371,11 @@ function Workbench({ document }: { document: Document }) {
   const reading = document.program?.mode === 'reading';
   const sourceBytes = new TextEncoder().encode(source).length;
   const tooLarge = sourceBytes > 32768;
+  const demoCancel = useRef<(() => void) | null>(null);
+  const [demoBusy, setDemoBusy] = useState(false);
   const blockMapping = useBlockMapping({
     enabled: showBlocks && !reading && !tooLarge,
-    suspended: busy,
+    suspended: busy || demoBusy,
     documentId: document.id,
     source,
     sourceRevision,
@@ -402,6 +409,7 @@ function Workbench({ document }: { document: Document }) {
     };
   }, [engine, service]);
   const invalidate = (sourceChanged = false) => {
+    demoCancel.current?.();
     active.current.token++;
     engine.invalidate();
     if (active.current.lease) service.invalidateC6Practice(active.current.lease);
@@ -560,6 +568,7 @@ function Workbench({ document }: { document: Document }) {
         ? 'failed'
         : 'incomplete'
       : null);
+  const brief = document.exercise && practiceInstructions(document.exercise);
   return (
     <div
       className="course-frame c6-workbench"
@@ -571,7 +580,7 @@ function Workbench({ document }: { document: Document }) {
       </Link>
       <PageHeading
         kicker={document.exercise ? 'C 配套执行练习' : reading ? 'C 程序阅读' : 'C 程序运行'}
-        title={document.title}
+        title={practiceName(document.id, document.title)}
       />
       {exerciseOnly && (
         <div className="c6-practice-switch" role="group" aria-label="练习视图">
@@ -594,29 +603,52 @@ function Workbench({ document }: { document: Document }) {
         </div>
       )}
       <div className={exerciseOnly ? 'c6-exercise-shell' : undefined}>
-        {document.exercise && (
+        {document.exercise && brief && (
           <section className="c6-exercise-description" aria-label="题目和样例" tabIndex={0}>
+            {document.id === 'exercise.c6.s2.1' && (
+              <ReadDemo
+                disabled={busy}
+                begin={(cancel) => {
+                  blockMapping.pause();
+                  demoCancel.current = cancel;
+                  setDemoBusy(true);
+                  return () => {
+                    if (demoCancel.current === cancel) {
+                      demoCancel.current = null;
+                      setDemoBusy(false);
+                    }
+                  };
+                }}
+              />
+            )}
             <h2>题目描述</h2>
-            <p>{document.exercise.prompt}</p>
-            <p>{document.exercise.nodeSpecificRequirement}</p>
+            <p>{brief[0]}</p>
             <PracticeExamples
               key={document.id}
-              inputFormat={document.exercise.inputContract}
-              outputFormat={document.exercise.outputContract}
+              inputFormat={brief[1]}
+              outputFormat={brief[2]}
+              policy="按示例换行，main 返回 0。判题忽略行尾空格和最后多写或少写的换行，中间的空格和分行要保留。"
               samples={document.exercise.tests.map((test) => ({
                 input: test.stdin,
                 output: test.expectedStdout,
               }))}
             />
-            <details>
-              <summary>提示与边界</summary>
-              <ul>
-                {document.exercise.hints.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
-              <p>{document.exercise.boundaryExplanation}</p>
-            </details>
+            <Hints
+              key={'hints.' + document.id}
+              id={state.snapshot?.meta.generation + '.' + document.id}
+              title="提示与边界"
+              hints={
+                document.id === 'exercise.c6.s2.1'
+                  ? [
+                      '负数前面还有哪些要照写的字符？',
+                      '分开看 scanf 存数的位置与 printf 读取的值。',
+                      '相近示例：printf("age=%d\\n", age); 会在数字前写 age=。',
+                      ...practiceHints(document.exercise),
+                    ]
+                  : ['对照样例，哪个输入会改变结果？', ...practiceHints(document.exercise)]
+              }
+              answer={document.exercise.referenceSource}
+            />
           </section>
         )}
         <div
@@ -633,15 +665,14 @@ function Workbench({ document }: { document: Document }) {
                 onChange={changeSource}
               />
               <div className="c6-action-row">
-                <button
+                <ExecutionButton
+                  busy={!!busy}
                   className="button button-primary"
-                  disabled={
-                    busy || tooLarge || !state.capabilities.learning || state.status === 'readonly'
-                  }
+                  disabled={tooLarge || !state.capabilities.learning || state.status === 'readonly'}
                   onClick={() => void run(true)}
                 >
                   {busy ? '提交中…' : '提交'}
-                </button>
+                </ExecutionButton>
                 <button
                   className="button button-secondary"
                   disabled={
@@ -672,7 +703,13 @@ function Workbench({ document }: { document: Document }) {
                   </button>
                 )}
                 {busy && (
-                  <button className="button button-secondary" onClick={() => invalidate()}>
+                  <button
+                    className="button button-secondary"
+                    onClick={() => {
+                      invalidate();
+                      setError('本次已取消，未完成判题');
+                    }}
+                  >
                     取消
                   </button>
                 )}
@@ -734,26 +771,25 @@ function Workbench({ document }: { document: Document }) {
               <div className="c6-workbench-grid">
                 <section className="c6-source-pane">
                   <div className="c6-action-row">
-                    <button
+                    <ExecutionButton
+                      busy={!!busy}
                       className="button button-primary"
-                      disabled={busy || tooLarge || !validInput}
+                      disabled={tooLarge || !validInput}
                       onClick={() => void run(false)}
                     >
                       运行当前代码
-                    </button>
+                    </ExecutionButton>
                     {document.exercise && (
-                      <button
+                      <ExecutionButton
+                        busy={!!busy}
                         className="button button-primary"
                         disabled={
-                          busy ||
-                          tooLarge ||
-                          !state.capabilities.learning ||
-                          state.status === 'readonly'
+                          tooLarge || !state.capabilities.learning || state.status === 'readonly'
                         }
                         onClick={() => void run(true)}
                       >
                         判定全部四组
-                      </button>
+                      </ExecutionButton>
                     )}
                     <button
                       className="button button-secondary"
@@ -822,42 +858,66 @@ function Workbench({ document }: { document: Document }) {
                   {busy && <p role="status">正在检查当前代码……</p>}
                   {error && <p role="alert">{error} · 原稿已保留。</p>}
                   <details className="c6-saved-drafts">
-                    <summary>管理已保存草稿 · {state.c6!.rows?.drafts.length ?? 0} / 64</summary>
+                    <summary>
+                      管理已保存草稿 ·{' '}
+                      {state.c6!.rows?.drafts.filter((d) => !d.evidence).length ?? 0} / 64
+                    </summary>
                     <p className="muted">
                       达到上限后，可先删除不再需要的草稿，再保存当前代码。删除草稿不改变已获得的学习记录。
                     </p>
-                    {(state.c6!.rows?.drafts ?? []).map((draft) => {
-                      const title =
-                        state.c6!.manifest!.nodes.find((n) => `node.${n.id}` === draft.nodeRef.id)
-                          ?.titleDisplay ?? '课程草稿';
-                      return (
-                        <details key={draft.documentId}>
-                          <summary>
-                            {title} · {new Date(draft.updatedAt).toLocaleString('zh-CN')}
-                          </summary>
-                          <p>
-                            <code>{draft.documentId}</code>
-                          </p>
-                          <pre className="c6-source-read">
-                            <code>{draft.source}</code>
-                          </pre>
-                          <button
-                            className="button button-secondary"
-                            disabled={state.status === 'saving' || state.status === 'readonly'}
-                            onClick={() => {
-                              void service
-                                .deleteC6Draft(draft.documentId, draft.revision, state.sessionEpoch)
-                                .then(() => {
-                                  if (draft.documentId === document.id) setSavedDocumentRevision(0);
-                                })
-                                .catch(() => setError('草稿未能删除，请重新读取档案后再试。'));
-                            }}
-                          >
-                            删除此草稿
-                          </button>
-                        </details>
-                      );
-                    })}
+                    {(state.c6!.rows?.drafts ?? [])
+                      .filter((d) => !d.evidence)
+                      .map((draft) => {
+                        const title =
+                          state.c6!.manifest!.nodes.find((n) => `node.${n.id}` === draft.nodeRef.id)
+                            ?.titleDisplay ?? '课程草稿';
+                        return (
+                          <details key={draft.documentId}>
+                            <summary>
+                              {draft.project
+                                ? '作品 · ' + draft.project.title + '（含历史版本）'
+                                : title}{' '}
+                              · {new Date(draft.updatedAt).toLocaleString('zh-CN')}
+                            </summary>
+                            <p>
+                              <code>{draft.documentId}</code>
+                            </p>
+                            <pre className="c6-source-read">
+                              <code>{draft.source}</code>
+                            </pre>
+                            <button
+                              className="button button-secondary"
+                              disabled={state.status === 'saving' || state.status === 'readonly'}
+                              onClick={() => {
+                                if (
+                                  draft.project &&
+                                  !window.confirm(
+                                    '删除作品“' +
+                                      draft.project.title +
+                                      '”的本阶段草稿和全部 ' +
+                                      draft.project.history.length +
+                                      ' 份历史副本？本阶段的检查与求助记录也会删除。其他阶段保留。',
+                                  )
+                                )
+                                  return;
+                                void service
+                                  .deleteC6Draft(
+                                    draft.documentId,
+                                    draft.revision,
+                                    state.sessionEpoch,
+                                  )
+                                  .then(() => {
+                                    if (draft.documentId === document.id)
+                                      setSavedDocumentRevision(0);
+                                  })
+                                  .catch(() => setError('草稿未能删除，请重新读取档案后再试。'));
+                              }}
+                            >
+                              删除此草稿
+                            </button>
+                          </details>
+                        );
+                      })}
                   </details>
                 </section>
                 <section className="c6-result-pane" aria-label="当前运行结果">

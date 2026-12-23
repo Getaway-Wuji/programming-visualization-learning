@@ -1358,6 +1358,8 @@ struct Runtime<'a, 'm> {
     state: State,
     record: Recording,
     bug_observations: Option<crate::bug::Observations>,
+    #[cfg(feature = "cpp-course")]
+    course_observations: course::Observations,
 }
 impl Runtime<'_, '_> {
     fn guarded<T>(
@@ -2083,10 +2085,15 @@ impl Runtime<'_, '_> {
             return Err(self.err("E_STACK_LIMIT", at));
         }
         let mut values = vec![];
+        #[cfg(feature = "cpp-course")]
+        let mut refs = [None; 2];
         for (arg, param) in args.iter().zip(&f.params) {
             #[cfg(feature = "cpp-course")]
             if param.by_reference {
                 let place = self.locate(*arg, false)?;
+                if f.params.len() == 2 {
+                    refs[values.len()] = Some(place.object);
+                }
                 values.push(Argument::Array(self.state.objects[place.object].id.clone()));
                 continue;
             }
@@ -2161,7 +2168,15 @@ impl Runtime<'_, '_> {
                 "function.enter"
             },
         )?;
+        #[cfg(feature = "cpp-course")]
+        let tracking = self
+            .course_observations
+            .start_call(refs, self.input, &self.state);
         let flow = self.block(f.body, false)?;
+        #[cfg(feature = "cpp-course")]
+        if tracking {
+            self.course_observations.finish_call(&self.state);
+        }
         let (value, node) = match flow {
             Flow::Return(value, node) => (value, node),
             Flow::Next if name == "main" => (Some(Val::Int(0)), f.body),
@@ -2221,6 +2236,10 @@ impl Runtime<'_, '_> {
             .map_or(output_limit, |limits| limits.output);
         if self.state.output.len().saturating_add(text.len()) > output_limit {
             return Err(self.err("E_OUTPUT_LIMIT", id));
+        }
+        #[cfg(feature = "cpp-course")]
+        if !text.is_empty() && self.state.output.is_empty() {
+            self.course_observations.before_output(&self.state);
         }
         self.state.output.push_str(&text);
         self.emit(id, "output.append")
@@ -2429,6 +2448,9 @@ impl Runtime<'_, '_> {
                     .ok_or_else(|| self.err("E_INPUT_EXHAUSTED", target))?;
                 self.write(&place, Val::Int(value), target)?;
                 self.state.control.input_cursor += 1;
+                #[cfg(feature = "cpp-course")]
+                self.course_observations
+                    .after_input(self.input, &self.state);
                 self.emit(id, "input.read")?;
             }
             Kind::Cin(targets) => {
@@ -2441,6 +2463,9 @@ impl Runtime<'_, '_> {
                         .ok_or_else(|| self.err("E_INPUT_EXHAUSTED", target))?;
                     self.write(&place, Val::Int(value), target)?;
                     self.state.control.input_cursor += 1;
+                    #[cfg(feature = "cpp-course")]
+                    self.course_observations
+                        .after_input(self.input, &self.state);
                     self.emit(target, "input.read")?;
                 }
             }
@@ -2469,6 +2494,8 @@ impl Runtime<'_, '_> {
                 if !v.truth() {
                     break;
                 }
+                #[cfg(feature = "cpp-course")]
+                self.course_observations.enter_loop(&self.state);
                 if self.bug_observations.is_some() {
                     self.tick(id, 1)?;
                     self.bug_observations.as_mut().unwrap().loop_iterations += 1;
@@ -2481,6 +2508,7 @@ impl Runtime<'_, '_> {
             },
             #[cfg(feature = "cpp-course")]
             Kind::DoWhile { body, condition } => loop {
+                self.course_observations.enter_loop(&self.state);
                 match self.stmt(body)? {
                     Flow::Return(v, n) => return Ok(Flow::Return(v, n)),
                     Flow::Break => break,
@@ -2512,6 +2540,8 @@ impl Runtime<'_, '_> {
                     if !value.truth() {
                         break;
                     }
+                    #[cfg(feature = "cpp-course")]
+                    self.course_observations.enter_loop(&self.state);
                     if self.bug_observations.is_some() {
                         self.tick(id, 1)?;
                         self.bug_observations.as_mut().unwrap().loop_iterations += 1;
@@ -2729,6 +2759,8 @@ fn execute_inner(
                         state,
                         record,
                         bug_observations: bug.as_ref().map(|_| crate::bug::Observations::default()),
+                        #[cfg(feature = "cpp-course")]
+                        course_observations: course::Observations::default(),
                     };
                     match runtime.call("main", &[], None) {
                         Ok(value) => returned = value,

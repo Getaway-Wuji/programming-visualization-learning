@@ -114,7 +114,18 @@ const expectedStores = [
   'rustDrafts',
   'mysqlActivities',
   'mysqlDrafts',
+  'csharpActivities',
+  'csharpDrafts',
+  'goActivities',
+  'goDrafts',
+  'kotlinActivities',
+  'kotlinDrafts',
 ];
+const expectedLearningStores = expectedStores
+  .filter(
+    (name) => !['meta', 'settings', 'avatar', 'appearance', 'appearanceAssets'].includes(name),
+  )
+  .sort();
 const report = {
   label,
   startedAt: new Date().toISOString(),
@@ -203,7 +214,7 @@ async function snapshot(name) {
     Buffer.from(await wd(route + '/screenshot'), 'base64'),
   );
 }
-async function archive(version = 15) {
+async function archive(version = 18) {
   const data = await wd(route + '/execute/async', 'POST', {
     args: [],
     script: `
@@ -224,13 +235,7 @@ async function archive(version = 15) {
   assert.equal(data.version, version);
   assert.deepEqual(
     data.names.toSorted(),
-    expectedStores
-      .filter((name) => version >= 11 || !name.startsWith('python'))
-      .filter((name) => version >= 12 || !name.startsWith('java'))
-      .filter((name) => version >= 13 || !name.startsWith('cpp'))
-      .filter((name) => version >= 14 || !name.startsWith('rust'))
-      .filter((name) => version >= 15 || !name.startsWith('mysql'))
-      .toSorted(),
+    expectedStores.filter((name) => !excludedStores(version).includes(name)).toSorted(),
   );
   return data;
 }
@@ -599,14 +604,31 @@ async function retainedC() {
   save();
   console.log('PASS actual Firefox independent C case');
 }
+// Fixture construction stays independent of the production upgrade path.
+const introduced = {
+  python: 11,
+  java: 12,
+  cpp: 13,
+  rust: 14,
+  mysql: 15,
+  csharp: 16,
+  go: 17,
+  kotlin: 18,
+};
+function excludedStores(version) {
+  // Compare full names so that the Go fixtures always retain the original goals store.
+  return Object.entries(introduced)
+    .filter(([, added]) => added > version)
+    .flatMap(([name]) => [name + 'Activities', name + 'Drafts']);
+}
 async function runPython(legacy) {
   const home = 'http://127.0.0.1:4212';
   // The static server's plain 404 stays on this isolated origin without opening the app database.
   await wd(route + '/url', 'POST', { url: home + '/native-python-migration-fixture' });
   const seed = await wd(route + '/execute/async', 'POST', {
-    args: [legacy],
+    args: [legacy, excludedStores(10)],
     script: `
-    const [legacy,done]=arguments;
+    const [legacy,excluded,done]=arguments;
     const result=r=>new Promise((yes,no)=>{r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('fixture blocked'))});
     (async()=>{
       await result(indexedDB.deleteDatabase('c-viz-learning'));
@@ -621,7 +643,7 @@ async function runPython(legacy) {
       keys.appearanceAssets=[[meta.generation,'background']];
       const request=indexedDB.open('c-viz-learning',10);
       request.onupgradeneeded=()=>{
-        for(const name of names.filter(n=>!n.startsWith('python')&&!n.startsWith('java')&&!n.startsWith('cpp')&&!n.startsWith('rust')&&!n.startsWith('mysql'))){
+        for(const name of names.filter(n=>!excluded.includes(n))){
           const store=request.result.createObjectStore(name);
           rows[name].forEach((value,i)=>store.add(value,keys[name][i]));
         }
@@ -638,7 +660,7 @@ async function runPython(legacy) {
   await wait(
     () =>
       js('return document.querySelector(".app-shell")?.dataset.learningStorageStatus==="ready"'),
-    'Native DB15 did not open',
+    'Native DB18 did not open',
   );
   const migrated = await archive();
   for (const name of prior.names) {
@@ -648,15 +670,18 @@ async function runPython(legacy) {
   assert.deepEqual(migrated.rows.meta, [
     {
       ...prior.rows.meta[0],
-      dbVersion: 15,
-      schemaVersion: '15.0.0',
-      activeCatalogSetRef: { id: 'catalog-set.c-python-java-cpp-rust-mysql', version: '1.0.0' },
+      dbVersion: 18,
+      schemaVersion: '18.0.0',
+      activeCatalogSetRef: {
+        id: 'catalog-set.c-python-java-cpp-rust-mysql-csharp-go-kotlin',
+        version: '1.0.0',
+      },
     },
   ]);
   for (const name of ['pythonActivities', 'pythonDrafts', 'javaActivities', 'javaDrafts'])
     assert.deepEqual(migrated.rows[name], []);
 
-  const editor = 'textarea[aria-label="Python 代码"]';
+  const editor = '[role="textbox"][aria-label="Python 代码"]';
   const trace = '[data-testid="python-trace"]';
   const outputText = (text) =>
     wait(
@@ -762,7 +787,7 @@ async function runPython(legacy) {
     JSON.stringify({ prior, migrated, saved }, null, 2),
   );
   report.results.push({
-    id: 'native-python-db10-to-15-edit-cancel-judge-and-exports',
+    id: 'native-python-db10-to-18-edit-cancel-judge-and-exports',
     passed: true,
     cancelled,
     files: files.map((path) => ({
@@ -776,11 +801,11 @@ async function runPython(legacy) {
   return saved;
 }
 
-async function migrateNativeArchive(legacy, language, version, catalogId, excluded) {
+async function migrateNativeArchive(legacy, language, version, catalogId) {
   const home = 'http://127.0.0.1:4212';
   await wd(route + '/url', 'POST', { url: home + '/native-' + language + '-migration-fixture' });
   const seed = await wd(route + '/execute/async', 'POST', {
-    args: [legacy, version, catalogId, excluded],
+    args: [legacy, version, catalogId, excludedStores(version)],
     script: `
     const [legacy,version,catalogId,excluded,done]=arguments;
     const result=r=>new Promise((yes,no)=>{r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(Error('fixture blocked'))});
@@ -791,7 +816,7 @@ async function migrateNativeArchive(legacy, language, version, catalogId, exclud
       for(const row of rows.appearanceAssets)row.blob=new Blob([Uint8Array.from(row.blob.bytes)],{type:row.blob.type});
       const request=indexedDB.open('c-viz-learning',version);
       request.onupgradeneeded=()=>{
-        for(const name of names.filter(n=>!excluded.some(prefix=>n.startsWith(prefix)))){
+        for(const name of names.filter(n=>!excluded.includes(n))){
           const store=request.result.createObjectStore(name);
           rows[name].forEach((value,i)=>store.add(value,keys[name][i]));
         }
@@ -806,7 +831,7 @@ async function migrateNativeArchive(legacy, language, version, catalogId, exclud
   await wait(
     () =>
       js('return document.querySelector(".app-shell")?.dataset.learningStorageStatus==="ready"'),
-    'Native DB15 did not open',
+    'Native DB18 did not open',
   );
   const migrated = await archive();
   for (const name of prior.names) {
@@ -826,11 +851,10 @@ async function runJava(legacy) {
     'java',
     11,
     'catalog-set.c-python',
-    ['java', 'cpp', 'rust', 'mysql'],
   );
   assert.equal(prior.rows.pythonActivities.length, 1);
   assert.equal(prior.rows.pythonDrafts.length, 1);
-  const editor = 'textarea[aria-label="Java 代码"]';
+  const editor = '[role="textbox"][aria-label="Java 代码"]';
   const trace = '[data-testid="java-trace"]';
   await nativeElement(editor);
   assert.deepEqual(migrated.rows.javaActivities, []);
@@ -940,7 +964,7 @@ async function runJava(legacy) {
     JSON.stringify({ prior, migrated, saved }, null, 2),
   );
   report.results.push({
-    id: 'native-java-db11-to-15-edit-cancel-judge-and-exports',
+    id: 'native-java-db11-to-18-edit-cancel-judge-and-exports',
     passed: true,
     cancelled,
     files: files.map((path) => ({
@@ -960,7 +984,6 @@ async function runCppCourse(legacy) {
     'cpp',
     12,
     'catalog-set.c-python-java',
-    ['cpp', 'rust', 'mysql'],
   );
   assert(prior.rows.courseActivities.length > 0);
   assert(prior.rows.pythonActivities.length > 0);
@@ -968,7 +991,7 @@ async function runCppCourse(legacy) {
   assert(prior.rows.appearanceAssets[0].blob.bytes.length > 0);
   assert.deepEqual(migrated.rows.cppActivities, []);
   assert.deepEqual(migrated.rows.cppDrafts, []);
-  const editor = 'textarea[aria-label="C++ 源码"]';
+  const editor = '[role="textbox"][aria-label="C++ 源码"]';
   const trace = '[data-testid="cpp-trace"]';
   const textVisible = (text) =>
     wait(
@@ -1078,7 +1101,7 @@ async function runCppCourse(legacy) {
     JSON.stringify({ prior, migrated, saved }, null, 2),
   );
   report.results.push({
-    id: 'native-cpp-db12-to-15-edit-cancel-judge-and-exports',
+    id: 'native-cpp-db12-to-18-edit-cancel-judge-and-exports',
     passed: true,
     cancelled,
     files: files.map((path) => ({
@@ -1098,14 +1121,13 @@ async function runRustCourse(legacy) {
     'rust',
     13,
     'catalog-set.c-python-java-cpp',
-    ['rust', 'mysql'],
   );
   for (const name of ['courseActivities', 'pythonActivities', 'javaActivities', 'cppActivities'])
     assert(prior.rows[name].length > 0, name);
   assert(prior.rows.appearanceAssets[0].blob.bytes.length > 0);
   assert.deepEqual(migrated.rows.rustActivities, []);
   assert.deepEqual(migrated.rows.rustDrafts, []);
-  const editor = 'textarea[aria-label="Rust 源码"]';
+  const editor = '[role="textbox"][aria-label="Rust 源码"]';
   const input = 'textarea[aria-label="Rust 输入"]';
   const trace = '[data-testid="rust-trace"]';
   const profiles = read('shared/contracts/rust2018-profiles-1.0.0.json');
@@ -1301,7 +1323,7 @@ async function runRustCourse(legacy) {
   await button(diagnosticButton);
   assert.equal(
     await js(
-      'const e=document.querySelector(arguments[0]);return e.value.slice(e.selectionStart,e.selectionEnd)',
+      'const e=deepQuery(arguments[0])[0]; const s=e.cmTile.root.view.state;return s.sliceDoc(s.selection.main.from,s.selection.main.to)',
       [editor],
     ),
     'text',
@@ -1359,10 +1381,10 @@ async function runRustCourse(legacy) {
   await navigate('#/rust/practice/' + formatted.id);
   await wait(
     () =>
-      js('return document.querySelector(arguments[0])?.value===arguments[1]', [
-        editor,
-        formatted.source,
-      ]),
+      js(
+        'const e=deepQuery(arguments[0])[0];return (e?.value??e?.cmTile?.root?.view?.state.doc.toString())===arguments[1]',
+        [editor, formatted.source],
+      ),
     'Rust native saved draft missing after refresh',
   );
   const saved = await archive();
@@ -1382,10 +1404,10 @@ async function runRustCourse(legacy) {
     assert.deepEqual(saved.rows[name], prior.rows[name], name + ' original records');
   }
   writeFileSync(
-    join(output, 'rust-native-db13-to-15.json'),
+    join(output, 'rust-native-db13-to-18.json'),
     JSON.stringify({ prior, migrated, reading, accepted, saved }, null, 2),
   );
-  checkpoint('native-rust-db13-to-15-four-language-Blob-draft-judge-review-dedup');
+  checkpoint('native-rust-db13-to-18-four-language-Blob-draft-judge-review-dedup');
   return saved;
 }
 
@@ -1402,10 +1424,9 @@ async function runMysqlCourse(legacy, observer) {
     'mysql',
     14,
     'catalog-set.c-python-java-cpp-rust',
-    ['mysql'],
   );
   assert.equal(prior.names.length, 27);
-  assert.equal(migrated.names.length, 29);
+  assert.equal(migrated.names.length, expectedStores.length);
   for (const name of [
     'courseActivities',
     'pythonActivities',
@@ -1422,9 +1443,9 @@ async function runMysqlCourse(legacy, observer) {
   assert.deepEqual(migrated.rows.mysqlActivities, []);
   assert.deepEqual(migrated.rows.mysqlDrafts, []);
   // migrateNativeArchive already checks every old key and row, including Blob bytes.
-  checkpoint('native-mysql-db14-to-15-all-27-stores-five-languages-Blob');
+  checkpoint('native-mysql-db14-to-18-all-27-stores-five-languages-Blob');
 
-  const editor = 'textarea[aria-label="SQL 源码"]';
+  const editor = '[role="textbox"][aria-label="SQL 源码"]';
   const trace = '[data-testid="mysql-trace"]';
   const result = '[data-testid="mysql-result"]';
   const database = '[data-testid="mysql-database"]';
@@ -1607,7 +1628,7 @@ async function runMysqlCourse(legacy, observer) {
   await button('定位第 1 行，第 1 列', trace);
   assert.deepEqual(
     await js(
-      'const e=document.querySelector(arguments[0]);return {text:e.value.slice(e.selectionStart,e.selectionEnd),before:e.value.slice(0,e.selectionStart)}',
+      'const e=deepQuery(arguments[0])[0];const s=e.cmTile.root.view.state; const {from,to}=s.selection.main;return {text:s.sliceDoc(from,to),before:s.sliceDoc(0,from)}',
       [editor],
     ),
     { text: source.split(';')[0], before: '' },
@@ -1616,7 +1637,7 @@ async function runMysqlCourse(legacy, observer) {
   await button('定位第 3 行，第 1 列', trace);
   assert.deepEqual(
     await js(
-      'const e=document.querySelector(arguments[0]);return {text:e.value.slice(e.selectionStart,e.selectionEnd),before:e.value.slice(0,e.selectionStart)}',
+      'const e=deepQuery(arguments[0])[0];const s=e.cmTile.root.view.state; const {from,to}=s.selection.main;return {text:s.sliceDoc(from,to),before:s.sliceDoc(0,from)}',
       [editor],
     ),
     {
@@ -1662,10 +1683,10 @@ async function runMysqlCourse(legacy, observer) {
   await nativeElement(editor);
   await wait(
     () =>
-      js('return document.querySelector(arguments[0])?.value===arguments[1]', [
-        editor,
-        transactionSource,
-      ]),
+      js(
+        'const e=deepQuery(arguments[0])[0];return (e?.value??e?.cmTile?.root?.view?.state.doc.toString())===arguments[1]',
+        [editor, transactionSource],
+      ),
     'Native SQL/session draft did not refresh',
   );
   await textVisible('事务进行中');
@@ -1769,10 +1790,10 @@ async function runMysqlCourse(legacy, observer) {
   await nativeElement(editor);
   await wait(
     () =>
-      js('return document.querySelector(arguments[0])?.value===arguments[1]', [
-        editor,
-        projection.referenceSource,
-      ]),
+      js(
+        'const e=deepQuery(arguments[0])[0];return (e?.value??e?.cmTile?.root?.view?.state.doc.toString())===arguments[1]',
+        [editor, projection.referenceSource],
+      ),
     'Native MySQL exercise draft missing',
   );
   const saved = await archive();
@@ -1794,7 +1815,7 @@ async function runMysqlCourse(legacy, observer) {
     assert.deepEqual(saved.rows[name], prior.rows[name], name + ' old records');
   }
   writeFileSync(
-    join(output, 'mysql-native-db14-to-15.json'),
+    join(output, 'mysql-native-db14-to-18.json'),
     JSON.stringify({ prior, migrated, reading, transactionDraft, accepted, saved }, null, 2),
   );
   checkpoint(
@@ -1895,10 +1916,10 @@ async function runMysqlCourse(legacy, observer) {
   );
   await wait(
     () =>
-      js('return document.querySelector(arguments[0])?.value===arguments[1]', [
-        editor,
-        projection.starter,
-      ]),
+      js(
+        'const e=deepQuery(arguments[0])[0];return (e?.value??e?.cmTile?.root?.view?.state.doc.toString())===arguments[1]',
+        [editor, projection.starter],
+      ),
     'Native MySQL clear did not restore starter',
   );
   await js('window.mysqlReleaseHeld();');
@@ -1931,7 +1952,7 @@ async function runMysqlCourse(legacy, observer) {
   const resetStores = clearAfter.names.filter(
     (name) => !['meta', 'settings', 'avatar', 'appearance', 'appearanceAssets'].includes(name),
   );
-  assert.equal(resetStores.length, 24);
+  assert.deepEqual([...resetStores].sort(), expectedLearningStores);
   for (const name of resetStores) assert.deepEqual(clearAfter.rows[name], [], name);
   assert(clearBefore.rows.appearanceAssets[0].blob.bytes.length > 0);
   assert.deepEqual(clearAfter.rows.appearanceAssets, []);
@@ -2090,14 +2111,14 @@ try {
   const actualLearning = cleared.names.filter(
     (n) => !['meta', 'settings', 'avatar', 'appearance', 'appearanceAssets'].includes(n),
   );
-  assert.equal(actualLearning.length, 24);
+  assert.deepEqual([...actualLearning].sort(), expectedLearningStores);
   report.actualResetStores = actualLearning;
   for (const name of actualLearning) assert.deepEqual(cleared.rows[name], [], name);
   writeFileSync(
     join(output, 'native-save-reload-clear.json'),
     JSON.stringify({ initial, durable, reloaded, cleared }, null, 2),
   );
-  report.results.push({ id: 'native-db15-save-refresh-cancel-and-clear', passed: true });
+  report.results.push({ id: 'native-db18-save-refresh-cancel-and-clear', passed: true });
   const pythonSaved = await runPython(durable);
   const javaSaved = await runJava(pythonSaved);
   const cppSaved = await runCppCourse(javaSaved);

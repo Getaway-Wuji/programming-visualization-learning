@@ -1,0 +1,102 @@
+.basics .condition-heading h2 {
+  margin: 0;
+}
+.basics .condition-grid .code-editor {
+  --code-editor-height: 258px;
+}
+.basics .condition-grid {
+  margin-top: 12px;
+  padding-top: 14px;
+}
+.basics .condition-results {
+  border: 0;
+  padding: 0;
+}
+.basics .basics-predict {
+  max-width: 42rem;
+}
+.basics .basics-predict pre {
+  font-size: 16px;
+  line-height: 1.7;
+}
+.basics pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.basics .condition-playback button[aria-pressed='true'] {
+  color: var(--p05-accent);
+  border-color: currentColor;
+}
+@media (max-width: 900px) {
+  .basics .condition-results {
+    border-top: 1px solid var(--p05-border);
+    padding-top: 14px;
+  }
+  .basics .condition-grid .code-editor {
+    --code-editor-height: 222px;
+  }
+}
+.basics .basics-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 12px 0;
+}
+.basics-input label {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.basics .basics-input input:not([type='range']) {
+  min-width: 0;
+  flex: 1;
+}
+.basics-input div {
+  grid-column: 1/-1;
+  line-height: 1.6;
+}
+.basics-input .condition-controls {
+  margin: 0;
+}
+.basics-input .condition-controls button {
+  min-width: 42px;
+}
+.basics .basics-checks button[aria-pressed='true'] {
+  border-color: currentColor;
+  color: var(--p05-accent);
+  font-weight: bold;
+}
+.basics .basics-checks button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.basics pre[aria-label='本次实际输出'],
+.basics pre[aria-label='当前输出'] {
+  max-height: 10rem;
+  overflow: auto;
+}
+.basics .condition-results .array-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-block: 10px;
+}
+.basics .array-row span {
+  display: grid;
+  text-align: center;
+  min-width: 3.2rem;
+  flex: 1 1 20%;
+  padding: 5px;
+  background: var(--p05-raised);
+  border-radius: 6px;
+  border: 1px solid var(--p05-border);
+}
+.basics .array-row small {
+  font-size: 13px;
+}
+.basics .array-row [data-written='true'] {
+  border-color: var(--p05-accent);
+  color: var(--p05-accent);
+}

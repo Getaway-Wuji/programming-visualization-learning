@@ -2,7 +2,7 @@
 export const rust2018CourseRelease = {
   file: 'manifest-1.0.0.json',
   bytes: 127028,
-  sha256: 'b4cee00137b6ee9c8da8fec2f1e1dc7b42dcdcf1a251cfe1c686dc73b0cf3776',
+  sha256: '943de1ac207a958ee04b1bc36f413f657f23b7631f41f0892b1e9f18b66794ab',
 } as const;
 export const rust2018LessonIds = [
   'rust.book.root01.01.01',

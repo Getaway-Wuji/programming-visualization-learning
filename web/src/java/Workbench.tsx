@@ -1,3 +1,7 @@
+import { ExecutionButton } from '../components/ExecutionButton';
+import { practiceName } from '../learning/practice-names';
+import { lessonLink } from '../short-course/catalog';
+import { javaTip } from '../short-course/java';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useLearning } from '../learning/react';
@@ -119,6 +123,7 @@ function Editor({
   };
   const changeInput = (text: string) => {
     abort();
+    setSource(sourceRef.current);
     setInput(text);
     setResult(null);
     setBusy('');
@@ -239,11 +244,12 @@ function Editor({
         ? evaluation.cases[caseIndex]?.packet
         : undefined;
   const isExercise = !!target.exercise;
+  const short = lessonLink('java', target.id);
   return (
     <>
       <header className="python-title">
         <div>
-          <h1 tabIndex={-1}>{target.title}</h1>
+          <h1 tabIndex={-1}>{practiceName(target.id, target.title)}</h1>
         </div>
         {target.lessonPath && <Link to={target.lessonPath}>回到课程小节</Link>}
       </header>
@@ -277,10 +283,16 @@ function Editor({
             {target.exercise && (
               <>
                 <p>{target.exercise.task}</p>
+                {short && (
+                  <p>
+                    <Link to={short.path}>分步动手 · {short.title}</Link>（单独存稿）
+                  </p>
+                )}
                 <p className="muted">{target.exercise.observation}</p>
                 <p>提交使用四组固定测试。运行代码时读取「运行输入」里的内容。</p>
                 <details>
                   <summary>解题提示</summary>
+                  {javaTip[target.id] && <p>{javaTip[target.id]}</p>}
                   <ol>
                     {target.exercise.hints.map((hint) => (
                       <li key={hint}>{hint}</li>
@@ -302,22 +314,24 @@ function Editor({
         <div className="python-work">
           <section className="python-sheet">
             <div className="python-actions">
-              <button
+              <ExecutionButton
+                busy={!!busy}
                 type="button"
                 className="button button-primary"
-                disabled={!!busy || blockDirty}
+                disabled={blockDirty}
                 onClick={() => void execute(false)}
               >
                 运行代码
-              </button>
+              </ExecutionButton>
               {isExercise && (
-                <button
+                <ExecutionButton
+                  busy={!!busy}
                   type="button"
-                  disabled={!!busy || blockDirty}
+                  disabled={blockDirty}
                   onClick={() => void execute(true)}
                 >
                   提交判题
-                </button>
+                </ExecutionButton>
               )}
               {busy && (
                 <button
@@ -405,6 +419,7 @@ function Editor({
                 </button>
               </p>
             )}
+            {!target.example && <small>草稿保留代码，试运行输入仅本次使用。</small>}
             <label className="python-stdin">
               运行输入
               <textarea
@@ -442,6 +457,13 @@ function Editor({
                     : '判题未完成'}
                 {evaluation.diagnostic && ' · ' + evaluation.diagnostic.code}
               </p>
+              {target.id === 'java.practice.credit-branch' && evaluation.status === 'failed' && (
+                <p>
+                  {evaluation.cases[0]?.boundary && '第 1 组还检查最接近零的负数。复盘显示原组。'}
+                  在运行输入中试试 -1 和 0。读入一个 int，确认两种结果由同一条 if 和它的 else
+                  分别给出。
+                </p>
+              )}
               <div className="python-actions">
                 {evaluation.cases.map((item, index) => (
                   <button
@@ -462,6 +484,17 @@ function Editor({
                   </button>
                 ))}
               </div>
+              {evaluation.status === 'passed' && short && (
+                <p>
+                  <Link to={short.path}>接着练 · {short.title}</Link>（分步课单独存稿）
+                </p>
+              )}
+              {evaluation.diagnostic?.code === 'E_JAVA_SYNTAX' && (
+                <p>
+                  请核对括号和分号。本课要求 if、else 的语句体使用大括号，标准 Java
+                  的单条语句可省略。
+                </p>
+              )}
               {judgeRetry && result && (
                 <button type="button" onClick={() => void record(result, operation.current)}>
                   重试保存结果

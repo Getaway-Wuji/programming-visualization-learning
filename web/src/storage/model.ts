@@ -1,3 +1,6 @@
+import type { GoMeta } from './go-meta';
+import type { KotlinMeta } from './kotlin-meta';
+import type { CsharpMeta } from './csharp-meta';
 /** SAVE-01 9.0.0. Local weakness summaries; original learning facts remain authoritative. */
 import type { C6ResetMeta } from './c6-reset';
 import type { PythonMeta } from './python3-meta';
@@ -60,7 +63,16 @@ export interface LegacyMeta {
 }
 /** Separate exact metadata versions; the legacy constructor still produces SAVE9. */
 export type Meta =
-  LegacyMeta | C6ResetMeta | PythonMeta | JavaMeta | CppMeta | RustMeta | MysqlMeta;
+  | LegacyMeta
+  | C6ResetMeta
+  | PythonMeta
+  | JavaMeta
+  | CppMeta
+  | RustMeta
+  | MysqlMeta
+  | CsharpMeta
+  | GoMeta
+  | KotlinMeta;
 export interface GoalTargets {
   exercise: number;
   lesson: number;

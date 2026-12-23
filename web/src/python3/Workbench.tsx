@@ -1,3 +1,5 @@
+import { ExecutionButton } from '../components/ExecutionButton';
+import { lessonLink } from '../short-course/catalog';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useLearning } from '../learning/react';
@@ -14,6 +16,8 @@ import { usePythonResource } from './use-resource';
 import { PythonBlocks } from './PythonBlocks';
 import { pythonBlocks } from './blocks';
 import { TraceView } from './TraceView';
+import { Hints } from '../practice/Correction';
+import { PythonCorrection } from './Correction';
 import { PythonSnapshotPanel } from './SnapshotPanel';
 
 type Exercise = Extract<PythonActivity, { kind: 'rust-judge' }>;
@@ -38,6 +42,8 @@ const message = (error: unknown) => {
   if (code === 'S_GENERATION_STALE') return '本地档案已变化，请重新打开工作台。';
   if (code === 'E_DEADLINE') return '运行超过时间限制，可以缩小输入后重试。';
   if (code === 'E_SOURCE_LIMIT' || code === 'E_INPUT_LIMIT') return '代码或输入超过当前运行额度。';
+  if (code === 'E_MODULE_LOAD' || code === 'E_WORKER_FAILURE')
+    return '执行环境未能加载。代码已保留，请检查连接后重新提交。';
   if (code === 'E_CANCELLED') return '已取消当前操作。';
   return '操作未完成' + (code ? ' · ' + code : '') + '。';
 };
@@ -77,7 +83,7 @@ function Editor({
   const editor = useRef<CodeEditorHandle>(null);
   const sourceRef = useRef(source);
   const dirty = source !== (savedDraft?.source ?? target.initial);
-  useUnsavedChanges(!target.example && (dirty || blockDirty));
+  useUnsavedChanges(dirty || blockDirty);
   const abort = useCallback(() => {
     operation.current++;
     engine.invalidate();
@@ -107,6 +113,7 @@ function Editor({
   };
   const changeInput = (text: string) => {
     abort();
+    setSource(sourceRef.current);
     setInput(text);
     setResult(null);
     setBusy('');
@@ -145,12 +152,24 @@ function Editor({
         : engine.run(source, input, revision));
       if (!stillCurrent(token)) return;
       const live = { response, source, revision, token };
-      selectCase(0);
+      const first =
+        response.result.kind === 'judge'
+          ? Math.max(
+              0,
+              response.result.cases.findIndex(
+                (c) =>
+                  c.packet.terminal.status !== 'completed' ||
+                  !c.stdoutMatches ||
+                  !c.observationMatches,
+              ),
+            )
+          : 0;
+      selectCase(first);
       seek(
         response.result.kind === 'run'
           ? response.result.packet.terminal.cursor
           : response.result.kind === 'judge'
-            ? (response.result.cases[0]?.packet.terminal.cursor ?? 0)
+            ? (response.result.cases[first]?.packet.terminal.cursor ?? 0)
             : 0,
       );
       setResult(live);
@@ -227,6 +246,7 @@ function Editor({
         ? evaluation.cases[caseIndex]?.packet
         : undefined;
   const isExercise = !!target.exercise;
+  const short = lessonLink('python', target.id);
   return (
     <>
       <header className="python-title">
@@ -246,16 +266,32 @@ function Editor({
             {target.exercise && (
               <>
                 <p>{target.exercise.task}</p>
+                {short && (
+                  <p>
+                    <Link to={short.path}>分步动手 · {short.title}</Link>（单独存稿）
+                  </p>
+                )}
                 <p className="muted">{target.exercise.observation}</p>
                 <p>提交使用四组固定测试。运行代码时读取「运行输入」里的内容。</p>
-                <details>
-                  <summary>解题提示</summary>
-                  <ol>
-                    {target.exercise.hints.map((hint) => (
-                      <li key={hint}>{hint}</li>
-                    ))}
-                  </ol>
-                </details>
+                <Hints
+                  title="解题提示"
+                  id={state.snapshot?.meta.generation + '.' + target.id}
+                  hints={
+                    target.id === 'py3.practice.greeting'
+                      ? [
+                          '名字前面是哪三个字符？',
+                          '看第三个字符是中文逗号还是英文逗号。',
+                          "相近写法：print('早安，' + who)",
+                          ...target.exercise.hints,
+                        ]
+                      : ['对照题目，哪个值来自输入？', ...target.exercise.hints]
+                  }
+                  answer={
+                    target.id === 'py3.practice.greeting'
+                      ? "name = input()\nprint('你好，' + name)"
+                      : undefined
+                  }
+                />
                 {latestPass && <p role="status">此题已通过并保存在本机。</p>}
               </>
             )}
@@ -271,22 +307,24 @@ function Editor({
         <div className="python-work">
           <section className="python-sheet">
             <div className="python-actions">
-              <button
+              <ExecutionButton
+                busy={!!busy}
                 type="button"
                 className="button button-primary"
-                disabled={!!busy || blockDirty}
+                disabled={blockDirty}
                 onClick={() => void execute(false)}
               >
                 运行代码
-              </button>
+              </ExecutionButton>
               {isExercise && (
-                <button
+                <ExecutionButton
+                  busy={!!busy}
                   type="button"
-                  disabled={!!busy || blockDirty}
+                  disabled={blockDirty}
                   onClick={() => void execute(true)}
                 >
                   提交判题
-                </button>
+                </ExecutionButton>
               )}
               {busy && (
                 <button
@@ -374,6 +412,7 @@ function Editor({
                 </button>
               </p>
             )}
+            {!target.example && <small>草稿保留代码，试运行输入仅本次使用。</small>}
             <label className="python-stdin">
               运行输入
               <textarea
@@ -407,10 +446,27 @@ function Editor({
                 {evaluation.status === 'passed'
                   ? '四组全部通过'
                   : evaluation.status === 'failed'
-                    ? '部分测试未通过'
+                    ? evaluation.cases.length === 4 &&
+                      evaluation.cases.every(
+                        (c) =>
+                          !c.stdoutMatches ||
+                          !c.observationMatches ||
+                          c.packet.terminal.status !== 'completed',
+                      )
+                      ? '四组均未通过'
+                      : evaluation.cases.length
+                        ? '部分测试未通过'
+                        : '代码检查未通过'
                     : '判题未完成'}
                 {evaluation.diagnostic && ' · ' + evaluation.diagnostic.code}
               </p>
+              {target.id === 'py3.practice.nested-if' && evaluation.status === 'failed' && (
+                <p>
+                  {evaluation.cases[2]?.boundary &&
+                    '第 3 组还检查库存大于 1 的情形。复盘显示原组。'}
+                  另试两行输入，第一行填 2，第二行填 1。库存增加时，预留标志的含义变了吗？
+                </p>
+              )}
               <div className="python-actions">
                 {evaluation.cases.map((item, index) => (
                   <button
@@ -431,6 +487,32 @@ function Editor({
                   </button>
                 ))}
               </div>
+              {evaluation.status === 'passed' && short && (
+                <p>
+                  <Link to={short.path}>
+                    接着练 ·{' '}
+                    {target.id === 'py3.practice.greeting' ? '用库存判断能不能借书' : short.title}
+                  </Link>
+                  （分步课单独存稿）
+                </p>
+              )}
+              {target.id === 'py3.practice.greeting' && evaluation.status === 'failed' && (
+                <p>注意区分中文全角逗号「，」和英文半角逗号「,」。</p>
+              )}
+              {result && (
+                <PythonCorrection
+                  key={result.response.runId}
+                  response={result.response}
+                  source={source}
+                  id={target.id}
+                  locate={(a, b) => {
+                    setShowBlocks(false);
+                    requestAnimationFrame(() => {
+                      if (editor.current?.text() === source) editor.current.select(a, b);
+                    });
+                  }}
+                />
+              )}
               {judgeRetry && result && (
                 <button type="button" onClick={() => void record(result, operation.current)}>
                   重试保存结果

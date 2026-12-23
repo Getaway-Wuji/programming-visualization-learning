@@ -1,0 +1,1815 @@
+[
+  {
+    "id": "kotlin-lesson-481",
+    "order": 481,
+    "parent": null,
+    "chapter": 29,
+    "kind": "explain",
+    "title": "第 29 章　项目实战2：开发Kotlin版QQ2006聊天工具",
+    "original": "第 29 章　项目实战2：开发Kotlin版QQ2006聊天工具",
+    "translation": null,
+    "number": "29",
+    "navigation": "29",
+    "aliases": [
+      "项目实战2：开发Kotlin版QQ2006聊天工具",
+      "第29章项目实战2：开发Kotlin版QQ2006聊天工具"
+    ],
+    "page": 559,
+    "source": "kt-src-481",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-482",
+      "kotlin-lesson-489",
+      "kotlin-lesson-493",
+      "kotlin-lesson-497",
+      "kotlin-lesson-501",
+      "kotlin-lesson-505",
+      "kotlin-lesson-510",
+      "kotlin-lesson-513",
+      "kotlin-lesson-517"
+    ],
+    "goal": "判断私信的实际接收方",
+    "prerequisites": [
+      "kotlin-lesson-480"
+    ],
+    "explanation": "聊天项目由多个客户端和一个负责协调的服务端组成。用三张虚构用户卡推演登录、刷新、发信和退出。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "1 号和 3 号分别打开客户端，一条消息经服务端转交给 3 号。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "1 号只给 3 号写“到站”，2 号同时在线，谁应显示正文？",
+      "kind": "课堂讨论",
+      "hints": [
+        "聊天项目由多个客户端和一个负责协调的服务端组成。",
+        "1 号和 3 号分别打开客户端，一条消息经服务端转交给 3 号。"
+      ],
+      "answer": "接收目标是 3 号。在线名单能看见彼此，不表示每条私信都要广播。",
+      "pitfall": "在线名单能看见彼此，不表示每条私信都要广播。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。",
+    "transfer": {
+      "prompt": "1 号给 3 号发消息，转发前 3 号断开。哪一方能确认失败，哪一方负责恢复显示？",
+      "criteria": "1 号提交时只知道目标编号。服务端核实活动会话后报告无法转交，1 号保留未送达提示。3 号重连时需建立新会话。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-482",
+        "focus": "区分发起与已读"
+      },
+      {
+        "target": "kotlin-lesson-489",
+        "focus": "核对重启后在线状态"
+      },
+      {
+        "target": "kotlin-lesson-493",
+        "focus": "找出消息结构版本冲突"
+      },
+      {
+        "target": "kotlin-lesson-497",
+        "focus": "区分账户记录与传输通道"
+      },
+      {
+        "target": "kotlin-lesson-501",
+        "focus": "安排后台消息的界面更新"
+      },
+      {
+        "target": "kotlin-lesson-505",
+        "focus": "区分传输连接与登录状态"
+      },
+      {
+        "target": "kotlin-lesson-510",
+        "focus": "判断完整快照与增量"
+      },
+      {
+        "target": "kotlin-lesson-513",
+        "focus": "保留内容相同的两次发送"
+      },
+      {
+        "target": "kotlin-lesson-517",
+        "focus": "撤销服务端活动登记"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-482",
+    "order": 482,
+    "parent": "kotlin-lesson-481",
+    "chapter": 29,
+    "kind": "explain",
+    "title": "29.1　系统分析与设计",
+    "original": "29.1　系统分析与设计",
+    "translation": null,
+    "number": "29.1",
+    "navigation": "29.1",
+    "aliases": [
+      "系统分析与设计",
+      "29.1系统分析与设计"
+    ],
+    "page": 560,
+    "source": "kt-src-482",
+    "printParent": "kt-src-481",
+    "children": [
+      "kotlin-lesson-483",
+      "kotlin-lesson-484",
+      "kotlin-lesson-485",
+      "kotlin-lesson-486",
+      "kotlin-lesson-487",
+      "kotlin-lesson-488"
+    ],
+    "goal": "区分发起与已读",
+    "prerequisites": [
+      "kotlin-lesson-481"
+    ],
+    "explanation": "分析聊天系统要分别画页面切换和网络消息。一个按钮操作可能对应多次异步反馈。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "输入提交后先显示等待，收到有效成功反馈后再转换到在线状态。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "发送按钮已按下，接收方还没收到消息，界面能直接写“已读”吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "分析聊天系统要分别画页面切换和网络消息。",
+        "输入提交后先显示等待，收到有效成功反馈后再转换到在线状态。"
+      ],
+      "answer": "不能。发起、接收和阅读是三个需要不同证据的事件。",
+      "pitfall": "发起、接收和阅读是三个需要不同证据的事件。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-483",
+        "focus": "设计双端寻址样例"
+      },
+      {
+        "target": "kotlin-lesson-484",
+        "focus": "补充目标离线的反馈"
+      },
+      {
+        "target": "kotlin-lesson-485",
+        "focus": "识别需要确认的跳转"
+      },
+      {
+        "target": "kotlin-lesson-486",
+        "focus": "区分账户与连接寿命"
+      },
+      {
+        "target": "kotlin-lesson-487",
+        "focus": "画出客户端与服务器连线"
+      },
+      {
+        "target": "kotlin-lesson-488",
+        "focus": "区分正文和控制消息"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-483",
+    "order": 483,
+    "parent": "kotlin-lesson-482",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.1.1　项目概述",
+    "original": "29.1.1　项目概述",
+    "translation": null,
+    "number": "29.1.1",
+    "navigation": "29.1.1",
+    "aliases": [
+      "项目概述",
+      "29.1.1项目概述"
+    ],
+    "page": 560,
+    "source": "kt-src-483",
+    "printParent": "kt-src-482",
+    "children": [],
+    "goal": "设计双端寻址样例",
+    "prerequisites": [
+      "kotlin-lesson-482"
+    ],
+    "explanation": "最小聊天路径至少涉及发送者、目标用户和服务端的转交。先把每一方知道的信息列出来。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两位用户互换收发角色，可以分别检验两个方向的消息投递。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-483.check",
+      "prompt": "只有一个用户在线并给自己发信，能覆盖两个客户端的寻址吗？",
+      "kind": "解释判断",
+      "hints": [
+        "最小聊天路径至少涉及发送者、目标用户和服务端的转交。",
+        "两位用户互换收发角色，可以分别检验两个方向的消息投递。"
+      ],
+      "answer": "不能。至少要让两个不同用户建立会话，再检查接收目标。",
+      "pitfall": "至少要让两个不同用户建立会话，再检查接收目标。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-484",
+    "order": 484,
+    "parent": "kotlin-lesson-482",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.1.2　需求分析",
+    "original": "29.1.2　需求分析",
+    "translation": null,
+    "number": "29.1.2",
+    "navigation": "29.1.2",
+    "aliases": [
+      "需求分析",
+      "29.1.2需求分析"
+    ],
+    "page": 560,
+    "source": "kt-src-484",
+    "printParent": "kt-src-482",
+    "children": [],
+    "goal": "补充目标离线的反馈",
+    "prerequisites": [
+      "kotlin-lesson-482",
+      "kotlin-lesson-483"
+    ],
+    "explanation": "把需求写成明确的输入、状态和可观察结果。除了正常路径还要规定目标突然离线时怎样反馈。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "目标刚离线时，界面显示暂未送达并保留原文。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-484.check",
+      "prompt": "点击发送前好友在线，发送时已下线，应一直显示发送中吗？",
+      "kind": "解释判断",
+      "hints": [
+        "把需求写成明确的输入、状态和可观察结果。",
+        "目标刚离线时，界面显示暂未送达并保留原文。"
+      ],
+      "answer": "应给出明确的未送达或待处理状态。旧列表不能代替当前结果。",
+      "pitfall": "旧列表不能代替当前结果。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-485",
+    "order": 485,
+    "parent": "kotlin-lesson-482",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.1.3　原型设计",
+    "original": "29.1.3　原型设计",
+    "translation": null,
+    "number": "29.1.3",
+    "navigation": "29.1.3",
+    "aliases": [
+      "原型设计",
+      "29.1.3原型设计"
+    ],
+    "page": 561,
+    "source": "kt-src-485",
+    "printParent": "kt-src-482",
+    "children": [],
+    "goal": "识别需要确认的跳转",
+    "prerequisites": [
+      "kotlin-lesson-482",
+      "kotlin-lesson-484"
+    ],
+    "explanation": "登录、好友列表和会话窗口分别承担不同任务。原型要标出每次跳转依赖的确认。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "登录失败返回同一表单，用户仍可改正编号。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-485.check",
+      "prompt": "用户只输入昵称还未收到登录结果，好友列表应显示为已连接吗？",
+      "kind": "解释判断",
+      "hints": [
+        "登录、好友列表和会话窗口分别承担不同任务。",
+        "登录失败返回同一表单，用户仍可改正编号。"
+      ],
+      "answer": "不应。先显示等待状态，成功应答才允许进入对应会话。",
+      "pitfall": "先显示等待状态，成功应答才允许进入对应会话。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-486",
+    "order": 486,
+    "parent": "kotlin-lesson-482",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.1.4　数据库设计",
+    "original": "29.1.4　数据库设计",
+    "translation": null,
+    "number": "29.1.4",
+    "navigation": "29.1.4",
+    "aliases": [
+      "数据库设计",
+      "29.1.4数据库设计"
+    ],
+    "page": 562,
+    "source": "kt-src-486",
+    "printParent": "kt-src-482",
+    "children": [],
+    "goal": "区分账户与连接寿命",
+    "prerequisites": [
+      "kotlin-lesson-482",
+      "kotlin-lesson-485"
+    ],
+    "explanation": "长期账户资料与一次连接的在线状态有不同寿命。好友关系需要保存稳定的双方标识。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "用户 7 下线后，账号记录仍可用于下次重新进入。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-486.check",
+      "prompt": "甲退出程序后，乙的好友记录应该消失吗？",
+      "kind": "解释判断",
+      "hints": [
+        "长期账户资料与一次连接的在线状态有不同寿命。",
+        "用户 7 下线后，账号记录仍可用于下次重新进入。"
+      ],
+      "answer": "好友关系应保留，只更新在线标记。删除用户记录会混淆两种寿命。",
+      "pitfall": "删除用户记录会混淆两种寿命。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-487",
+    "order": 487,
+    "parent": "kotlin-lesson-482",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.1.5　网络拓扑图",
+    "original": "29.1.5　网络拓扑图",
+    "translation": null,
+    "number": "29.1.5",
+    "navigation": "29.1.5",
+    "aliases": [
+      "网络拓扑图",
+      "29.1.5网络拓扑图"
+    ],
+    "page": 564,
+    "source": "kt-src-487",
+    "printParent": "kt-src-482",
+    "children": [],
+    "goal": "画出客户端与服务器连线",
+    "prerequisites": [
+      "kotlin-lesson-482",
+      "kotlin-lesson-486"
+    ],
+    "explanation": "拓扑图用节点表示进程，用连线表示谁和谁能直接交换数据。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "甲和乙各自连到中心服务，甲发给乙需要经过两段传输。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-487.check",
+      "prompt": "三个客户端各自只连接同一服务器，共有几条客户端到服务器的连接关系？",
+      "kind": "解释判断",
+      "hints": [
+        "拓扑图用节点表示进程，用连线表示谁和谁能直接交换数据。",
+        "甲和乙各自连到中心服务，甲发给乙需要经过两段传输。"
+      ],
+      "answer": "三条。客户端之间没有额外的直连，一条私信要经服务器转发。",
+      "pitfall": "客户端之间没有额外的直连，一条私信要经服务器转发。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-488",
+    "order": 488,
+    "parent": "kotlin-lesson-482",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.1.6　系统设计",
+    "original": "29.1.6　系统设计",
+    "translation": null,
+    "number": "29.1.6",
+    "navigation": "29.1.6",
+    "aliases": [
+      "系统设计",
+      "29.1.6系统设计"
+    ],
+    "page": 565,
+    "source": "kt-src-488",
+    "printParent": "kt-src-482",
+    "children": [],
+    "goal": "区分正文和控制消息",
+    "prerequisites": [
+      "kotlin-lesson-482",
+      "kotlin-lesson-487"
+    ],
+    "explanation": "设计消息结构时先标明消息种类、发送会话、目标和正文，再定义处理顺序。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "聊天正文“登录”与登录请求可以靠不同的消息种类区分。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-488.check",
+      "prompt": "正文刚好写“退出”，服务端应该关闭连接吗？",
+      "kind": "解释判断",
+      "hints": [
+        "设计消息结构时先标明消息种类、发送会话、目标和正文，再定义处理顺序。",
+        "聊天正文“登录”与登录请求可以靠不同的消息种类区分。"
+      ],
+      "answer": "普通聊天消息仍应转交文本。控制操作由消息类型决定，不能猜正文含义。",
+      "pitfall": "控制操作由消息类型决定，不能猜正文含义。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-489",
+    "order": 489,
+    "parent": "kotlin-lesson-481",
+    "chapter": 29,
+    "kind": "explain",
+    "title": "29.2　任务1：创建服务器端数据库",
+    "original": "29.2　任务1：创建服务器端数据库",
+    "translation": null,
+    "number": "29.2",
+    "navigation": "29.2",
+    "aliases": [
+      "任务1：创建服务器端数据库",
+      "29.2任务1：创建服务器端数据库"
+    ],
+    "page": 567,
+    "source": "kt-src-489",
+    "printParent": "kt-src-481",
+    "children": [
+      "kotlin-lesson-490",
+      "kotlin-lesson-491",
+      "kotlin-lesson-492"
+    ],
+    "goal": "核对重启后在线状态",
+    "prerequisites": [
+      "kotlin-lesson-481",
+      "kotlin-lesson-488"
+    ],
+    "explanation": "服务器端数据库为身份和好友关系提供持久依据。活动连接应在运行期单独管理。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "持久库仍有三个好友，重启后的在线表可以暂时为空。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "服务重启，库里还有三条用户记录，能直接显示三人在线吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "服务器端数据库为身份和好友关系提供持久依据。",
+        "持久库仍有三个好友，重启后的在线表可以暂时为空。"
+      ],
+      "answer": "不能。要重新确认当前会话，已注册与已连接是两个数量。",
+      "pitfall": "要重新确认当前会话，已注册与已连接是两个数量。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-490",
+        "focus": "确认连接数据库的角色"
+      },
+      {
+        "target": "kotlin-lesson-491",
+        "focus": "判断关系键的方向"
+      },
+      {
+        "target": "kotlin-lesson-492",
+        "focus": "设计好友与非好友对照"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-490",
+    "order": 490,
+    "parent": "kotlin-lesson-489",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.2.1　迭代1.1：安装和配置MySQL数据库",
+    "original": "29.2.1　迭代1.1：安装和配置MySQL数据库",
+    "translation": null,
+    "number": "29.2.1",
+    "navigation": "29.2.1",
+    "aliases": [
+      "迭代1.1：安装和配置MySQL数据库",
+      "29.2.1迭代1.1：安装和配置MySQL数据库"
+    ],
+    "page": 567,
+    "source": "kt-src-490",
+    "printParent": "kt-src-489",
+    "children": [],
+    "goal": "确认连接数据库的角色",
+    "prerequisites": [
+      "kotlin-lesson-489"
+    ],
+    "explanation": "部署设计中只有数据访问一侧需要知道数据库的连接位置。客户端经过聊天服务交换业务消息。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "服务端读取一份好友清单，客户端只接收展示所需的结果。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-490.check",
+      "prompt": "用户机器没有安装数据库，引起好友列表必然为空吗？",
+      "kind": "解释判断",
+      "hints": [
+        "部署设计中只有数据访问一侧需要知道数据库的连接位置。",
+        "服务端读取一份好友清单，客户端只接收展示所需的结果。"
+      ],
+      "answer": "不会。服务端能读取所需数据并返回结果即可，客户端无需直接查询。",
+      "pitfall": "服务端能读取所需数据并返回结果即可，客户端无需直接查询。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-491",
+    "order": 491,
+    "parent": "kotlin-lesson-489",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.2.2　迭代1.2：编写数据库DDL脚本",
+    "original": "29.2.2　迭代1.2：编写数据库DDL脚本",
+    "translation": null,
+    "number": "29.2.2",
+    "navigation": "29.2.2",
+    "aliases": [
+      "迭代1.2：编写数据库DDL脚本",
+      "29.2.2迭代1.2：编写数据库DDL脚本"
+    ],
+    "page": 567,
+    "source": "kt-src-491",
+    "printParent": "kt-src-489",
+    "children": [],
+    "goal": "判断关系键的方向",
+    "prerequisites": [
+      "kotlin-lesson-489",
+      "kotlin-lesson-490"
+    ],
+    "explanation": "表结构要防止同一方向的好友关系重复。组合键可以用账户号与好友号共同约束。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一用户可拥有多个好友，记录 (1,2) 与 (1,3) 可同时存在。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-491.check",
+      "prompt": "已有 (1,3)，再次写入 (1,3) 与写入 (3,1) 相同吗？",
+      "kind": "解释判断",
+      "hints": [
+        "表结构要防止同一方向的好友关系重复。",
+        "同一用户可拥有多个好友，记录 (1,2) 与 (1,3) 可同时存在。"
+      ],
+      "answer": "前者重复，后者方向相反。是否需要两条方向记录由关系模型决定。",
+      "pitfall": "是否需要两条方向记录由关系模型决定。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-492",
+    "order": 492,
+    "parent": "kotlin-lesson-489",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.2.3　迭代1.3：插入初始数据到数据库",
+    "original": "29.2.3　迭代1.3：插入初始数据到数据库",
+    "translation": null,
+    "number": "29.2.3",
+    "navigation": "29.2.3",
+    "aliases": [
+      "迭代1.3：插入初始数据到数据库",
+      "29.2.3迭代1.3：插入初始数据到数据库"
+    ],
+    "page": 567,
+    "source": "kt-src-492",
+    "printParent": "kt-src-489",
+    "children": [],
+    "goal": "设计好友与非好友对照",
+    "prerequisites": [
+      "kotlin-lesson-489",
+      "kotlin-lesson-491"
+    ],
+    "explanation": "用最小数据集同时验证好友和非好友的行为。编号、昵称和初始关系各自有独立作用。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "用 1、2、3 三个用户，其中 1 和 3 是好友，2 作为未关联的对照。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-492.check",
+      "prompt": "用户 1 仅关联 3，库里还有 2，查询 1 的好友应返回几人？",
+      "kind": "解释判断",
+      "hints": [
+        "用最小数据集同时验证好友和非好友的行为。",
+        "用 1、2、3 三个用户，其中 1 和 3 是好友，2 作为未关联的对照。"
+      ],
+      "answer": "只返回 3 一人。直接列整个用户表会把 2 也带进来。",
+      "pitfall": "直接列整个用户表会把 2 也带进来。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-493",
+    "order": 493,
+    "parent": "kotlin-lesson-481",
+    "chapter": 29,
+    "kind": "explain",
+    "title": "29.3　任务2：初始化项目",
+    "original": "29.3　任务2：初始化项目",
+    "translation": null,
+    "number": "29.3",
+    "navigation": "29.3",
+    "aliases": [
+      "任务2：初始化项目",
+      "29.3任务2：初始化项目"
+    ],
+    "page": 568,
+    "source": "kt-src-493",
+    "printParent": "kt-src-481",
+    "children": [
+      "kotlin-lesson-494",
+      "kotlin-lesson-495",
+      "kotlin-lesson-496"
+    ],
+    "goal": "找出消息结构版本冲突",
+    "prerequisites": [
+      "kotlin-lesson-481",
+      "kotlin-lesson-492"
+    ],
+    "explanation": "初始化时把客户端入口、服务端入口和共用消息定义分开。先核对双方使用的结构版本。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "共用模型约定收件人编号为整数，双方都按此规则编解码。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "客户端把消息类型写成数字，服务端仍按名称读取，会先在哪出问题？",
+      "kind": "课堂讨论",
+      "hints": [
+        "初始化时把客户端入口、服务端入口和共用消息定义分开。",
+        "共用模型约定收件人编号为整数，双方都按此规则编解码。"
+      ],
+      "answer": "解析或分派阶段就可能失败。调整聊天窗口样式无助于协议匹配。",
+      "pitfall": "调整聊天窗口样式无助于协议匹配。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-494",
+        "focus": "核实启动目标"
+      },
+      {
+        "target": "kotlin-lesson-495",
+        "focus": "为头像缺失保留身份"
+      },
+      {
+        "target": "kotlin-lesson-496",
+        "focus": "拆开通信模型和界面依赖"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-494",
+    "order": 494,
+    "parent": "kotlin-lesson-493",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.3.1　任务2.1：配置项目",
+    "original": "29.3.1　任务2.1：配置项目",
+    "translation": null,
+    "number": "29.3.1",
+    "navigation": "29.3.1",
+    "aliases": [
+      "任务2.1：配置项目",
+      "29.3.1任务2.1：配置项目"
+    ],
+    "page": 568,
+    "source": "kt-src-494",
+    "printParent": "kt-src-493",
+    "children": [],
+    "goal": "核实启动目标",
+    "prerequisites": [
+      "kotlin-lesson-493"
+    ],
+    "explanation": "两个启动目标各自需要正确的主类和依赖。配置文件要清楚指明角色。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "运行两个客户端入口会出现两份独立状态，仍需一个可用服务端。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-494.check",
+      "prompt": "运行客户端配置却只看到“等待连接”，应先核实什么？",
+      "kind": "解释判断",
+      "hints": [
+        "两个启动目标各自需要正确的主类和依赖。",
+        "运行两个客户端入口会出现两份独立状态，仍需一个可用服务端。"
+      ],
+      "answer": "对照启动主类，可能实际选中了服务端入口，别急着修改登录控件。",
+      "pitfall": "对照启动主类，可能实际选中了服务端入口，别急着修改登录控件。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-495",
+    "order": 495,
+    "parent": "kotlin-lesson-493",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.3.2　任务2.2：添加资源图片",
+    "original": "29.3.2　任务2.2：添加资源图片",
+    "translation": null,
+    "number": "29.3.2",
+    "navigation": "29.3.2",
+    "aliases": [
+      "任务2.2：添加资源图片",
+      "29.3.2任务2.2：添加资源图片"
+    ],
+    "page": 568,
+    "source": "kt-src-495",
+    "printParent": "kt-src-493",
+    "children": [],
+    "goal": "为头像缺失保留身份",
+    "prerequisites": [
+      "kotlin-lesson-493",
+      "kotlin-lesson-494"
+    ],
+    "explanation": "头像与在线状态图标可以分别加载。缺少某张头像时应保留姓名和状态信息。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "灰色头像旁显示“离线”，文字能补充图标含义。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-495.check",
+      "prompt": "3 号头像文件不存在，好友列表该把 3 号整行删掉吗？",
+      "kind": "解释判断",
+      "hints": [
+        "头像与在线状态图标可以分别加载。",
+        "灰色头像旁显示“离线”，文字能补充图标含义。"
+      ],
+      "answer": "不该。使用默认头像并保留编号，资源缺失不说明好友不存在。",
+      "pitfall": "使用默认头像并保留编号，资源缺失不说明好友不存在。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-496",
+    "order": 496,
+    "parent": "kotlin-lesson-493",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.3.3　任务2.3：添加包",
+    "original": "29.3.3　任务2.3：添加包",
+    "translation": null,
+    "number": "29.3.3",
+    "navigation": "29.3.3",
+    "aliases": [
+      "任务2.3：添加包",
+      "29.3.3任务2.3：添加包"
+    ],
+    "page": 569,
+    "source": "kt-src-496",
+    "printParent": "kt-src-493",
+    "children": [],
+    "goal": "拆开通信模型和界面依赖",
+    "prerequisites": [
+      "kotlin-lesson-493",
+      "kotlin-lesson-495"
+    ],
+    "explanation": "共用包保存双方都需要的消息模型。页面类与服务端数据库类应在各自模块内。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "共享消息对象只含编号、种类和文本，服务端无需创建窗口。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-496.check",
+      "prompt": "服务端只为识别聊天消息却被迫引入 Swing 窗口类，哪层耦合了？",
+      "kind": "解释判断",
+      "hints": [
+        "共用包保存双方都需要的消息模型。",
+        "共享消息对象只含编号、种类和文本，服务端无需创建窗口。"
+      ],
+      "answer": "消息定义依赖了界面。拆出纯数据类型可避免多余依赖。",
+      "pitfall": "拆出纯数据类型可避免多余依赖。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-497",
+    "order": 497,
+    "parent": "kotlin-lesson-481",
+    "chapter": 29,
+    "kind": "explain",
+    "title": "29.4　任务3：编写服务器端外围代码",
+    "original": "29.4　任务3：编写服务器端外围代码",
+    "translation": null,
+    "number": "29.4",
+    "navigation": "29.4",
+    "aliases": [
+      "任务3：编写服务器端外围代码",
+      "29.4任务3：编写服务器端外围代码"
+    ],
+    "page": 570,
+    "source": "kt-src-497",
+    "printParent": "kt-src-481",
+    "children": [
+      "kotlin-lesson-498",
+      "kotlin-lesson-499",
+      "kotlin-lesson-500"
+    ],
+    "goal": "区分账户记录与传输通道",
+    "prerequisites": [
+      "kotlin-lesson-481",
+      "kotlin-lesson-496"
+    ],
+    "explanation": "服务端外围代码把表结构、持久查询和在线连接分别交给专门对象。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "账户表负责长久身份，在线表记录本次可用的连接。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "知道用户 3 在库里存在，就能直接给他写入实时消息吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "服务端外围代码把表结构、持久查询和在线连接分别交给专门对象。",
+        "账户表负责长久身份，在线表记录本次可用的连接。"
+      ],
+      "answer": "还要找到活跃的客户端会话。用户资料本身没有可用的传输通道。",
+      "pitfall": "用户资料本身没有可用的传输通道。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-498",
+        "focus": "保护同名用户的独立身份"
+      },
+      {
+        "target": "kotlin-lesson-499",
+        "focus": "区分访问失败和没有记录"
+      },
+      {
+        "target": "kotlin-lesson-500",
+        "focus": "判断重连后的有效会话"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-498",
+    "order": 498,
+    "parent": "kotlin-lesson-497",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.4.1　迭代3.1：创建数据表类",
+    "original": "29.4.1　迭代3.1：创建数据表类",
+    "translation": null,
+    "number": "29.4.1",
+    "navigation": "29.4.1",
+    "aliases": [
+      "迭代3.1：创建数据表类",
+      "29.4.1迭代3.1：创建数据表类"
+    ],
+    "page": 570,
+    "source": "kt-src-498",
+    "printParent": "kt-src-497",
+    "children": [],
+    "goal": "保护同名用户的独立身份",
+    "prerequisites": [
+      "kotlin-lesson-497"
+    ],
+    "explanation": "用户表映射按稳定编号识别同一个人。昵称可作为展示文字，不适合假设永远唯一。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "相同昵称对应不同编号，查询时仍可区分两条记录。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-498.check",
+      "prompt": "两个昵称都叫“青”，主键分别为 1 和 3，实体映射应得到几人？",
+      "kind": "解释判断",
+      "hints": [
+        "用户表映射按稳定编号识别同一个人。",
+        "相同昵称对应不同编号，查询时仍可区分两条记录。"
+      ],
+      "answer": "两人。若按昵称作为唯一键，后一条会覆盖前一条。",
+      "pitfall": "若按昵称作为唯一键，后一条会覆盖前一条。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-499",
+    "order": 499,
+    "parent": "kotlin-lesson-497",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.4.2　任务3.2：编写UserDAO类",
+    "original": "29.4.2　任务3.2：编写UserDAO类",
+    "translation": null,
+    "number": "29.4.2",
+    "navigation": "29.4.2",
+    "aliases": [
+      "任务3.2：编写UserDAO类",
+      "29.4.2任务3.2：编写UserDAO类"
+    ],
+    "page": 570,
+    "source": "kt-src-499",
+    "printParent": "kt-src-497",
+    "children": [],
+    "goal": "区分访问失败和没有记录",
+    "prerequisites": [
+      "kotlin-lesson-497",
+      "kotlin-lesson-498"
+    ],
+    "explanation": "UserDAO 汇集用户资料和关系查询。未查到记录与数据库访问失败要交付不同的结果。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "查到用户 1 后，再按该编号加载对应好友集合。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-499.check",
+      "prompt": "查询服务暂时不可用，是否应提示“用户不存在”？",
+      "kind": "解释判断",
+      "hints": [
+        "UserDAO 汇集用户资料和关系查询。",
+        "查到用户 1 后，再按该编号加载对应好友集合。"
+      ],
+      "answer": "不应。只有查询正常完成并返回空结果才支持这个判断。",
+      "pitfall": "只有查询正常完成并返回空结果才支持这个判断。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-500",
+    "order": 500,
+    "parent": "kotlin-lesson-497",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.4.3　任务3.3：编写ClientInfo类",
+    "original": "29.4.3　任务3.3：编写ClientInfo类",
+    "translation": null,
+    "number": "29.4.3",
+    "navigation": "29.4.3",
+    "aliases": [
+      "任务3.3：编写ClientInfo类",
+      "29.4.3任务3.3：编写ClientInfo类"
+    ],
+    "page": 573,
+    "source": "kt-src-500",
+    "printParent": "kt-src-497",
+    "children": [],
+    "goal": "判断重连后的有效会话",
+    "prerequisites": [
+      "kotlin-lesson-497",
+      "kotlin-lesson-499"
+    ],
+    "explanation": "ClientInfo 用于关联逻辑用户和本次活动会话。重连后同一个编号可能对应新的连接。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "同一用户重新进入后在线表更新为新会话标识。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-500.check",
+      "prompt": "3 号先后建立会话 A、B，A 的迟到关闭事件该移除 B 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "ClientInfo 用于关联逻辑用户和本次活动会话。",
+        "同一用户重新进入后在线表更新为新会话标识。"
+      ],
+      "answer": "不该。清理时要核对会话身份，只处理对应旧记录。",
+      "pitfall": "清理时要核对会话身份，只处理对应旧记录。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-501",
+    "order": 501,
+    "parent": "kotlin-lesson-481",
+    "chapter": 29,
+    "kind": "explain",
+    "title": "29.5　任务4：客户端UI实现",
+    "original": "29.5　任务4：客户端UI实现",
+    "translation": null,
+    "number": "29.5",
+    "navigation": "29.5",
+    "aliases": [
+      "任务4：客户端UI实现",
+      "29.5任务4：客户端UI实现"
+    ],
+    "page": 574,
+    "source": "kt-src-501",
+    "printParent": "kt-src-481",
+    "children": [
+      "kotlin-lesson-502",
+      "kotlin-lesson-503",
+      "kotlin-lesson-504"
+    ],
+    "goal": "安排后台消息的界面更新",
+    "prerequisites": [
+      "kotlin-lesson-481",
+      "kotlin-lesson-500"
+    ],
+    "explanation": "客户端界面把后台到达的事件变成可读状态。更新控件时必须回到相应的界面线程。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "后台收到通知，安排界面线程把未读数从 0 改成 1。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "后台连续收到两条消息，直接从两个线程改文本区有何风险？",
+      "kind": "课堂讨论",
+      "hints": [
+        "客户端界面把后台到达的事件变成可读状态。",
+        "后台收到通知，安排界面线程把未读数从 0 改成 1。"
+      ],
+      "answer": "顺序和组件状态可能不一致。应按明确顺序安排界面更新。",
+      "pitfall": "应按明确顺序安排界面更新。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-502",
+        "focus": "拒绝迟到的登录反馈"
+      },
+      {
+        "target": "kotlin-lesson-503",
+        "focus": "刷新后恢复选中项"
+      },
+      {
+        "target": "kotlin-lesson-504",
+        "focus": "确认会话对应的发送目标"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-502",
+    "order": 502,
+    "parent": "kotlin-lesson-501",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.5.1　迭代4.1：登录窗口实现",
+    "original": "29.5.1　迭代4.1：登录窗口实现",
+    "translation": null,
+    "number": "29.5.1",
+    "navigation": "29.5.1",
+    "aliases": [
+      "迭代4.1：登录窗口实现",
+      "29.5.1迭代4.1：登录窗口实现"
+    ],
+    "page": 574,
+    "source": "kt-src-502",
+    "printParent": "kt-src-501",
+    "children": [],
+    "goal": "拒绝迟到的登录反馈",
+    "prerequisites": [
+      "kotlin-lesson-501"
+    ],
+    "explanation": "登录窗口在提交期间要区分待验证、失败和成功，防止重复动作造成状态混乱。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "提交后显示待处理，有效失败应答允许用户修改并重试。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-502.check",
+      "prompt": "连续点两次登录，第二次已成功，第一次的迟到失败还应覆盖吗？",
+      "kind": "解释判断",
+      "hints": [
+        "登录窗口在提交期间要区分待验证、失败和成功，防止重复动作造成状态混乱。",
+        "提交后显示待处理，有效失败应答允许用户修改并重试。"
+      ],
+      "answer": "不应。只接受当前请求对应的结果，过期反馈应被忽略。",
+      "pitfall": "只接受当前请求对应的结果，过期反馈应被忽略。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-503",
+    "order": 503,
+    "parent": "kotlin-lesson-501",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.5.2　迭代4.2：好友列表窗口实现",
+    "original": "29.5.2　迭代4.2：好友列表窗口实现",
+    "translation": null,
+    "number": "29.5.2",
+    "navigation": "29.5.2",
+    "aliases": [
+      "迭代4.2：好友列表窗口实现",
+      "29.5.2迭代4.2：好友列表窗口实现"
+    ],
+    "page": 577,
+    "source": "kt-src-503",
+    "printParent": "kt-src-501",
+    "children": [],
+    "goal": "刷新后恢复选中项",
+    "prerequisites": [
+      "kotlin-lesson-501",
+      "kotlin-lesson-502"
+    ],
+    "explanation": "好友行把稳定编号、显示名和在线状态组合起来。刷新后可按编号恢复选中项。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "用户改了昵称但编号不变，原来的好友行可就地更新。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-503.check",
+      "prompt": "原先选中第 2 行的 3 号，刷新后 3 号排到首行，应该保留谁？",
+      "kind": "解释判断",
+      "hints": [
+        "好友行把稳定编号、显示名和在线状态组合起来。",
+        "用户改了昵称但编号不变，原来的好友行可就地更新。"
+      ],
+      "answer": "保留 3 号。照抄旧行号会把会话目标换掉。",
+      "pitfall": "照抄旧行号会把会话目标换掉。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-504",
+    "order": 504,
+    "parent": "kotlin-lesson-501",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.5.3　迭代4.3：聊天窗口实现",
+    "original": "29.5.3　迭代4.3：聊天窗口实现",
+    "translation": null,
+    "number": "29.5.3",
+    "navigation": "29.5.3",
+    "aliases": [
+      "迭代4.3：聊天窗口实现",
+      "29.5.3迭代4.3：聊天窗口实现"
+    ],
+    "page": 581,
+    "source": "kt-src-504",
+    "printParent": "kt-src-501",
+    "children": [],
+    "goal": "确认会话对应的发送目标",
+    "prerequisites": [
+      "kotlin-lesson-501",
+      "kotlin-lesson-503"
+    ],
+    "explanation": "聊天窗口要保留对话双方标识。多个窗口共用输入组件或目标变量时容易串话。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "每个对话窗口保留一个收件人编号，切换焦点不会互换会话内容。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-504.check",
+      "prompt": "同时开着与 2、3 号的窗口，在 3 号窗口按发送，目标从哪里取？",
+      "kind": "解释判断",
+      "hints": [
+        "聊天窗口要保留对话双方标识。",
+        "每个对话窗口保留一个收件人编号，切换焦点不会互换会话内容。"
+      ],
+      "answer": "从当前会话绑定的 3 号取。全局最近点击过的好友未必是当前收件人。",
+      "pitfall": "全局最近点击过的好友未必是当前收件人。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-505",
+    "order": 505,
+    "parent": "kotlin-lesson-481",
+    "chapter": 29,
+    "kind": "explain",
+    "title": "29.6　任务5：用户登录过程实现",
+    "original": "29.6　任务5：用户登录过程实现",
+    "translation": null,
+    "number": "29.6",
+    "navigation": "29.6",
+    "aliases": [
+      "任务5：用户登录过程实现",
+      "29.6任务5：用户登录过程实现"
+    ],
+    "page": 584,
+    "source": "kt-src-505",
+    "printParent": "kt-src-481",
+    "children": [
+      "kotlin-lesson-506",
+      "kotlin-lesson-507",
+      "kotlin-lesson-508",
+      "kotlin-lesson-509"
+    ],
+    "goal": "区分传输连接与登录状态",
+    "prerequisites": [
+      "kotlin-lesson-481",
+      "kotlin-lesson-504"
+    ],
+    "explanation": "登录过程有发出请求、服务端验证、建立会话、返回结果几步。每一步都应能解释失败。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "用户验证通过并登记在线后，服务端才回送登录成功。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "客户端成功连上服务，能马上请求以某个账户身份发信吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "登录过程有发出请求、服务端验证、建立会话、返回结果几步。",
+        "用户验证通过并登记在线后，服务端才回送登录成功。"
+      ],
+      "answer": "连接只建立传输。身份仍要经历验证和有效会话登记。",
+      "pitfall": "身份仍要经历验证和有效会话登记。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-506",
+        "focus": "保留可重试的启动状态"
+      },
+      {
+        "target": "kotlin-lesson-507",
+        "focus": "绑定提交与返回的身份"
+      },
+      {
+        "target": "kotlin-lesson-508",
+        "focus": "核对服务器就绪条件"
+      },
+      {
+        "target": "kotlin-lesson-509",
+        "focus": "检查验证失败后的记录数"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-506",
+    "order": 506,
+    "parent": "kotlin-lesson-505",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.6.1　迭代5.1：客户端启动",
+    "original": "29.6.1　迭代5.1：客户端启动",
+    "translation": null,
+    "number": "29.6.1",
+    "navigation": "29.6.1",
+    "aliases": [
+      "迭代5.1：客户端启动",
+      "29.6.1迭代5.1：客户端启动"
+    ],
+    "page": 584,
+    "source": "kt-src-506",
+    "printParent": "kt-src-505",
+    "children": [],
+    "goal": "保留可重试的启动状态",
+    "prerequisites": [
+      "kotlin-lesson-505"
+    ],
+    "explanation": "启动客户端先加载配置和登录界面，连接状态尚未建立时应留有明确提示。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "尚未建立连接时显示等待连接，消息发送入口保持不可用。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-506.check",
+      "prompt": "服务端暂未启动，首次连接失败后要直接进入空白好友页吗？",
+      "kind": "解释判断",
+      "hints": [
+        "启动客户端先加载配置和登录界面，连接状态尚未建立时应留有明确提示。",
+        "尚未建立连接时显示等待连接，消息发送入口保持不可用。"
+      ],
+      "answer": "应停留在可重试的状态。空白好友页容易被误解为没有好友。",
+      "pitfall": "空白好友页容易被误解为没有好友。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-507",
+    "order": 507,
+    "parent": "kotlin-lesson-505",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.6.2　迭代5.2：客户端登录编程",
+    "original": "29.6.2　迭代5.2：客户端登录编程",
+    "translation": null,
+    "number": "29.6.2",
+    "navigation": "29.6.2",
+    "aliases": [
+      "迭代5.2：客户端登录编程",
+      "29.6.2迭代5.2：客户端登录编程"
+    ],
+    "page": 585,
+    "source": "kt-src-507",
+    "printParent": "kt-src-505",
+    "children": [],
+    "goal": "绑定提交与返回的身份",
+    "prerequisites": [
+      "kotlin-lesson-505",
+      "kotlin-lesson-506"
+    ],
+    "explanation": "登录提交应把本次输入与返回结果关联。等待期间改变输入不能改变已经发出的请求。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "发送时记录本次编号 3，匹配应答后再展示对应的用户资料。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-507.check",
+      "prompt": "提交 1 号后把输入框改成 2 号，回来的是 1 号成功，能显示 2 号已登录吗？",
+      "kind": "解释判断",
+      "hints": [
+        "登录提交应把本次输入与返回结果关联。",
+        "发送时记录本次编号 3，匹配应答后再展示对应的用户资料。"
+      ],
+      "answer": "不能。结果对应的是 1 号，应核对提交快照和当前请求。",
+      "pitfall": "结果对应的是 1 号，应核对提交快照和当前请求。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-508",
+    "order": 508,
+    "parent": "kotlin-lesson-505",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.6.3　迭代5.3：服务器启动",
+    "original": "29.6.3　迭代5.3：服务器启动",
+    "translation": null,
+    "number": "29.6.3",
+    "navigation": "29.6.3",
+    "aliases": [
+      "迭代5.3：服务器启动",
+      "29.6.3迭代5.3：服务器启动"
+    ],
+    "page": 587,
+    "source": "kt-src-508",
+    "printParent": "kt-src-505",
+    "children": [],
+    "goal": "核对服务器就绪条件",
+    "prerequisites": [
+      "kotlin-lesson-505",
+      "kotlin-lesson-507"
+    ],
+    "explanation": "服务器启动要先准备必要数据和消息处理设施，再进入接收循环。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "监听就绪后收到第一条请求，服务端还需要解析其消息类型。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-508.check",
+      "prompt": "日志只出现“读取配置完成”，能断言已开始接受客户端吗？",
+      "kind": "解释判断",
+      "hints": [
+        "服务器启动要先准备必要数据和消息处理设施，再进入接收循环。",
+        "监听就绪后收到第一条请求，服务端还需要解析其消息类型。"
+      ],
+      "answer": "不能。还需确认监听成功并进入服务状态，配置只是准备阶段。",
+      "pitfall": "还需确认监听成功并进入服务状态，配置只是准备阶段。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-509",
+    "order": 509,
+    "parent": "kotlin-lesson-505",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.6.4　迭代5.4：服务器验证编程",
+    "original": "29.6.4　迭代5.4：服务器验证编程",
+    "translation": null,
+    "number": "29.6.4",
+    "navigation": "29.6.4",
+    "aliases": [
+      "迭代5.4：服务器验证编程",
+      "29.6.4迭代5.4：服务器验证编程"
+    ],
+    "page": 588,
+    "source": "kt-src-509",
+    "printParent": "kt-src-505",
+    "children": [],
+    "goal": "检查验证失败后的记录数",
+    "prerequisites": [
+      "kotlin-lesson-505",
+      "kotlin-lesson-508"
+    ],
+    "explanation": "验证成功才建立活动用户记录。处理失败时应避免提前修改已有的在线状态。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "验证通过后新增一条会话，原本空的在线表变为一条。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-509.check",
+      "prompt": "原有 2 人在线，第三个请求验证失败，列表应有几条活动记录？",
+      "kind": "解释判断",
+      "hints": [
+        "验证成功才建立活动用户记录。",
+        "验证通过后新增一条会话，原本空的在线表变为一条。"
+      ],
+      "answer": "仍有 2 条。失败的请求不能按已登录连接计数。",
+      "pitfall": "失败的请求不能按已登录连接计数。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-510",
+    "order": 510,
+    "parent": "kotlin-lesson-481",
+    "chapter": 29,
+    "kind": "explain",
+    "title": "29.7　任务6：刷新好友列表",
+    "original": "29.7　任务6：刷新好友列表",
+    "translation": null,
+    "number": "29.7",
+    "navigation": "29.7",
+    "aliases": [
+      "任务6：刷新好友列表",
+      "29.7任务6：刷新好友列表"
+    ],
+    "page": 591,
+    "source": "kt-src-510",
+    "printParent": "kt-src-481",
+    "children": [
+      "kotlin-lesson-511",
+      "kotlin-lesson-512"
+    ],
+    "goal": "判断完整快照与增量",
+    "prerequisites": [
+      "kotlin-lesson-481",
+      "kotlin-lesson-509"
+    ],
+    "explanation": "好友刷新应区分关系名单与在线状态，明确一次返回是完整快照还是局部变化。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "刷新时 2 号从在线切为离线，好友总数不因此减少。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "只返回 3 号变为离线，能把没有提到的 2 号从名单删除吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "好友刷新应区分关系名单与在线状态，明确一次返回是完整快照还是局部变化。",
+        "刷新时 2 号从在线切为离线，好友总数不因此减少。"
+      ],
+      "answer": "若是增量通知就不能。缺席项并不代表已经删除。",
+      "pitfall": "缺席项并不代表已经删除。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-511",
+        "focus": "求好友和在线用户的交集"
+      },
+      {
+        "target": "kotlin-lesson-512",
+        "focus": "合并重复到达的名单"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-511",
+    "order": 511,
+    "parent": "kotlin-lesson-510",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.7.1　迭代6.1：刷新好友列表服务器端编程",
+    "original": "29.7.1　迭代6.1：刷新好友列表服务器端编程",
+    "translation": null,
+    "number": "29.7.1",
+    "navigation": "29.7.1",
+    "aliases": [
+      "迭代6.1：刷新好友列表服务器端编程",
+      "29.7.1迭代6.1：刷新好友列表服务器端编程"
+    ],
+    "page": 591,
+    "source": "kt-src-511",
+    "printParent": "kt-src-510",
+    "children": [],
+    "goal": "求好友和在线用户的交集",
+    "prerequisites": [
+      "kotlin-lesson-510"
+    ],
+    "explanation": "服务端可以先取当前用户关联集合，再与在线集合比对，为各好友标注状态。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "好友有甲乙，在线有甲丙，交集只包含甲。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-511.check",
+      "prompt": "1 的好友为 2、3，在线编号为 1、3、4，好友中谁在线？",
+      "kind": "解释判断",
+      "hints": [
+        "服务端可以先取当前用户关联集合，再与在线集合比对，为各好友标注状态。",
+        "好友有甲乙，在线有甲丙，交集只包含甲。"
+      ],
+      "answer": "只有 3。不能直接把整个在线集合返回给 1。",
+      "pitfall": "不能直接把整个在线集合返回给 1。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-512",
+    "order": 512,
+    "parent": "kotlin-lesson-510",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.7.2　迭代6.2：刷新好友列表客户端编程",
+    "original": "29.7.2　迭代6.2：刷新好友列表客户端编程",
+    "translation": null,
+    "number": "29.7.2",
+    "navigation": "29.7.2",
+    "aliases": [
+      "迭代6.2：刷新好友列表客户端编程",
+      "29.7.2迭代6.2：刷新好友列表客户端编程"
+    ],
+    "page": 592,
+    "source": "kt-src-512",
+    "printParent": "kt-src-510",
+    "children": [],
+    "goal": "合并重复到达的名单",
+    "prerequisites": [
+      "kotlin-lesson-510",
+      "kotlin-lesson-511"
+    ],
+    "explanation": "客户端合并结果时按稳定编号更新已有行。完整刷新重复到达也不应重复追加。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "完整名单由 3 项变 2 项，少掉的旧行不再展示。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-512.check",
+      "prompt": "相同两人名单连续收到两次，显示行数应是多少？",
+      "kind": "解释判断",
+      "hints": [
+        "客户端合并结果时按稳定编号更新已有行。",
+        "完整名单由 3 项变 2 项，少掉的旧行不再展示。"
+      ],
+      "answer": "仍为 2。每次盲目追加会得到 4 行，应按快照替换或按键合并。",
+      "pitfall": "每次盲目追加会得到 4 行，应按快照替换或按键合并。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-513",
+    "order": 513,
+    "parent": "kotlin-lesson-481",
+    "chapter": 29,
+    "kind": "explain",
+    "title": "29.8　任务7：聊天过程实现",
+    "original": "29.8　任务7：聊天过程实现",
+    "translation": null,
+    "number": "29.8",
+    "navigation": "29.8",
+    "aliases": [
+      "任务7：聊天过程实现",
+      "29.8任务7：聊天过程实现"
+    ],
+    "page": 596,
+    "source": "kt-src-513",
+    "printParent": "kt-src-481",
+    "children": [
+      "kotlin-lesson-514",
+      "kotlin-lesson-515",
+      "kotlin-lesson-516"
+    ],
+    "goal": "保留内容相同的两次发送",
+    "prerequisites": [
+      "kotlin-lesson-481",
+      "kotlin-lesson-512"
+    ],
+    "explanation": "追踪一条消息要记录发出、转交和接收三个位置。时间相近的两条消息也应能区分。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一条消息带独立编号 17，可在发出和接收记录中找到同一项。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "同一用户连续发送两次“好”，只按正文去重会漏掉什么？",
+      "kind": "课堂讨论",
+      "hints": [
+        "追踪一条消息要记录发出、转交和接收三个位置。",
+        "一条消息带独立编号 17，可在发出和接收记录中找到同一项。"
+      ],
+      "answer": "会吞掉第二次真实发言。可通过不同的消息编号区分独立发送。",
+      "pitfall": "可通过不同的消息编号区分独立发送。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-514",
+        "focus": "固定发送瞬间的目标"
+      },
+      {
+        "target": "kotlin-lesson-515",
+        "focus": "处理转发前的用户下线"
+      },
+      {
+        "target": "kotlin-lesson-516",
+        "focus": "将消息送入正确会话"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-514",
+    "order": 514,
+    "parent": "kotlin-lesson-513",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.8.1　迭代7.1：客户端用户1向用户3发送消息",
+    "original": "29.8.1　迭代7.1：客户端用户1向用户3发送消息",
+    "translation": null,
+    "number": "29.8.1",
+    "navigation": "29.8.1",
+    "aliases": [
+      "迭代7.1：客户端用户1向用户3发送消息",
+      "29.8.1迭代7.1：客户端用户1向用户3发送消息"
+    ],
+    "page": 596,
+    "source": "kt-src-514",
+    "printParent": "kt-src-513",
+    "children": [],
+    "goal": "固定发送瞬间的目标",
+    "prerequisites": [
+      "kotlin-lesson-513"
+    ],
+    "explanation": "发送端在提交瞬间固定目标和正文，再交给传输层。输入框清空不能改变在途数据。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "点击发送时记录目标 3 和文字“到”，清空输入后消息仍保留原文。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-514.check",
+      "prompt": "1 给 3 发“周五见”，随后切换到 2 的窗口，在途消息目标是谁？",
+      "kind": "解释判断",
+      "hints": [
+        "发送端在提交瞬间固定目标和正文，再交给传输层。",
+        "点击发送时记录目标 3 和文字“到”，清空输入后消息仍保留原文。"
+      ],
+      "answer": "仍是 3。不能等后台发送时才去读取当前选中项。",
+      "pitfall": "不能等后台发送时才去读取当前选中项。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-515",
+    "order": 515,
+    "parent": "kotlin-lesson-513",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.8.2　迭代7.2：服务器接收用户1消息与转发给用户3消息",
+    "original": "29.8.2　迭代7.2：服务器接收用户1消息与转发给用户3消息",
+    "translation": null,
+    "number": "29.8.2",
+    "navigation": "29.8.2",
+    "aliases": [
+      "迭代7.2：服务器接收用户1消息与转发给用户3消息",
+      "29.8.2迭代7.2：服务器接收用户1消息与转发给用户3消息"
+    ],
+    "page": 597,
+    "source": "kt-src-515",
+    "printParent": "kt-src-513",
+    "children": [],
+    "goal": "处理转发前的用户下线",
+    "prerequisites": [
+      "kotlin-lesson-513",
+      "kotlin-lesson-514"
+    ],
+    "explanation": "服务器根据已确认的来源会话和目标编号选择转交路径。接收和转发之间目标可能已退出。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "服务端查到 3 号的有效会话后，只将正文转给该会话。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-515.check",
+      "prompt": "收到 1 发给 3 的消息后找不到 3 的活动会话，能改发给 2 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "服务器根据已确认的来源会话和目标编号选择转交路径。",
+        "服务端查到 3 号的有效会话后，只将正文转给该会话。"
+      ],
+      "answer": "不能。应按离线策略反馈给 1，不能随意换目标。",
+      "pitfall": "应按离线策略反馈给 1，不能随意换目标。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-516",
+    "order": 516,
+    "parent": "kotlin-lesson-513",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.8.3　迭代7.3：客户端用户3接收用户1消息",
+    "original": "29.8.3　迭代7.3：客户端用户3接收用户1消息",
+    "translation": null,
+    "number": "29.8.3",
+    "navigation": "29.8.3",
+    "aliases": [
+      "迭代7.3：客户端用户3接收用户1消息",
+      "29.8.3迭代7.3：客户端用户3接收用户1消息"
+    ],
+    "page": 598,
+    "source": "kt-src-516",
+    "printParent": "kt-src-513",
+    "children": [],
+    "goal": "将消息送入正确会话",
+    "prerequisites": [
+      "kotlin-lesson-513",
+      "kotlin-lesson-515"
+    ],
+    "explanation": "接收端根据消息来源定位对话，并在界面更新后维护未读提示。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "3 号收到来自 1 的新消息，在与 1 的会话中追加一项。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-516.check",
+      "prompt": "3 正在和 2 聊天，此时收到 1 的“到了”，哪一栏应变化？",
+      "kind": "解释判断",
+      "hints": [
+        "接收端根据消息来源定位对话，并在界面更新后维护未读提示。",
+        "3 号收到来自 1 的新消息，在与 1 的会话中追加一项。"
+      ],
+      "answer": "更新与 1 的会话或未读数。当前前台窗口不能决定消息归属。",
+      "pitfall": "当前前台窗口不能决定消息归属。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  },
+  {
+    "id": "kotlin-lesson-517",
+    "order": 517,
+    "parent": "kotlin-lesson-481",
+    "chapter": 29,
+    "kind": "explain",
+    "title": "29.9　任务8：用户下线",
+    "original": "29.9　任务8：用户下线",
+    "translation": null,
+    "number": "29.9",
+    "navigation": "29.9",
+    "aliases": [
+      "任务8：用户下线",
+      "29.9任务8：用户下线"
+    ],
+    "page": 600,
+    "source": "kt-src-517",
+    "printParent": "kt-src-481",
+    "children": [
+      "kotlin-lesson-518"
+    ],
+    "goal": "撤销服务端活动登记",
+    "prerequisites": [
+      "kotlin-lesson-481",
+      "kotlin-lesson-516"
+    ],
+    "explanation": "下线会改变在线状态，保留账户和好友关系。教材第 601–602 页还描述服务端移除下线用户，处理后应让其他客户端获得新状态。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "服务端移除离开的 3 号后，在线人数从 3 变 2。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "3 号离开后，服务端的活动表和 1 号的好友资料分别如何变化？",
+      "kind": "课堂讨论",
+      "hints": [
+        "下线会改变在线状态，保留账户和好友关系。",
+        "服务端移除离开的 3 号后，在线人数从 3 变 2。"
+      ],
+      "answer": "移除 3 号对应的活动会话，好友关系保留，刷新后显示离线。删除账户会让再次登录失去依据。",
+      "pitfall": "删除账户会让再次登录失去依据。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-518",
+        "focus": "拦截退出后的过期刷新"
+      }
+    ],
+    "supplement": {
+      "id": "kt-extra-2992",
+      "pages": [
+        601,
+        602
+      ],
+      "topic": "服务端移除下线会话并刷新在线状态"
+    }
+  },
+  {
+    "id": "kotlin-lesson-518",
+    "order": 518,
+    "parent": "kotlin-lesson-517",
+    "chapter": 29,
+    "kind": "read-check",
+    "title": "29.9.1　迭代8.1：客户端编程",
+    "original": "29.9.1　迭代8.1：客户端编程",
+    "translation": null,
+    "number": "29.9.1",
+    "navigation": "29.9.1",
+    "aliases": [
+      "迭代8.1：客户端编程",
+      "29.9.1迭代8.1：客户端编程"
+    ],
+    "page": 600,
+    "source": "kt-src-518",
+    "printParent": "kt-src-517",
+    "children": [],
+    "goal": "拦截退出后的过期刷新",
+    "prerequisites": [
+      "kotlin-lesson-517"
+    ],
+    "explanation": "客户端退出要停止本次会话的收发与界面更新，释放连接，并在可行时通知服务端。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "用户关闭会话后取消刷新任务，返回登录页时不再接受旧消息。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-518.check",
+      "prompt": "窗口已经退出，旧连接的刷新结果稍后送达，应该重新打开好友页吗？",
+      "kind": "解释判断",
+      "hints": [
+        "客户端退出要停止本次会话的收发与界面更新，释放连接，并在可行时通知服务端。",
+        "用户关闭会话后取消刷新任务，返回登录页时不再接受旧消息。"
+      ],
+      "answer": "不应。检查会话是否仍有效。若通知没有送达，服务端还需独立处理连接结束。",
+      "pitfall": "检查会话是否仍有效。若通知没有送达，服务端还需独立处理连接结束。"
+    },
+    "limit": "只推演虚构消息，不登录或发送真实消息。"
+  }
+]

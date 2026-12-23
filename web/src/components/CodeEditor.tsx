@@ -1,4 +1,5 @@
 import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react';
+import { flushSync } from 'react-dom';
 import { ChangeSet, EditorState, Prec, Transaction } from '@codemirror/state';
 import {
   EditorView,
@@ -133,10 +134,14 @@ export function CodeEditor({
         start = Math.min(start, a);
         end = Math.max(end, b);
       });
-      callbacks.current.onChange(text, {
+      const range = {
         start: new TextEncoder().encode(before.slice(0, start)).length,
         end: new TextEncoder().encode(before.slice(0, end)).length,
-      });
+      };
+      // CodeMirror can publish edits from a DOM observer, outside React's
+      // input event. Commit the text and invalidate the old run together,
+      // before a subsequent submit can read the previous render's source.
+      flushSync(() => callbacks.current.onChange(text, range));
     };
     // Constructed stylesheets in an open shadow root keep CodeMirror's own
     // layout under the existing strict CSP, without permitting inline styles.

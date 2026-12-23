@@ -1,0 +1,825 @@
+[
+  {
+    "key": "3",
+    "id": "go-ms-3",
+    "sourceId": "ms-cn-2013/3",
+    "parent": null,
+    "title": "字符串",
+    "mode": "讲解",
+    "order": 24,
+    "prerequisite": {
+      "lesson": null,
+      "topic": "能用整数记录位置，能做大小比较"
+    },
+    "goal": "分清不可变字节序列、UTF-8 解码和显示字符",
+    "explanation": "字符串保存一串不可修改的字节。把它看成文字时，还需要指定如何将字节解码成码点。屏幕上一个字形甚至可能由多个码点组合而成。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "给 A 后面接一个汉字“中”。用两种方式计数。",
+      "result": "按 UTF-8 存储占 1+3=4 字节，解码后只有两个码点。"
+    },
+    "misconception": "把字节长度当成可见字符数，会把光标移到汉字中间。",
+    "activity": {
+      "kind": "observe",
+      "task": "给 A 后面接一个汉字“中”。用两种方式计数。",
+      "answer": "按 UTF-8 存储占 1+3=4 字节，解码后只有两个码点。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "分别画一行字节格和一行文字格。",
+      "将汉字连到它占用的全部三格。",
+      "按 UTF-8 存储占 1+3=4 字节，解码后只有两个码点。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.1",
+    "id": "go-ms-3-1",
+    "sourceId": "ms-cn-2013/3.1",
+    "parent": "go-ms-3",
+    "title": "字面量、操作符和转义",
+    "mode": "阅读自检",
+    "order": 25,
+    "prerequisite": {
+      "lesson": "go-ms-3",
+      "topic": "字符串"
+    },
+    "goal": "从字面量推算解释后的实际字节",
+    "explanation": "双引号文本会先解释反斜线转义，反引号原始文本保留其中写出的反斜线。拼接两个字符串时，连接的是解释后的字节。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "写下 A、反斜线、n、B 四个符号。分别套上双引号和反引号。",
+      "result": "双引号版本中间变成一个换行，共 3 字节。原始版本中间仍有两个符号，共 4 字节。"
+    },
+    "misconception": "看到源文件写了几格就报几字节，会把引号和转义也算进去。",
+    "activity": {
+      "kind": "explain",
+      "task": "换行转义与原始字符串中的反斜线加 n 等长吗",
+      "answer": "前者一字节，原始两个 ASCII 字节",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-1.read"
+    },
+    "hints": [
+      "先划掉定界符。",
+      "只在双引号那一行将反斜线和 n 合成一格。",
+      "双引号版本中间变成一个换行，共 3 字节。原始版本中间仍有两个符号，共 4 字节。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.2",
+    "id": "go-ms-3-2",
+    "sourceId": "ms-cn-2013/3.2",
+    "parent": "go-ms-3",
+    "title": "比较字符串",
+    "mode": "阅读自检",
+    "order": 26,
+    "prerequisite": {
+      "lesson": "go-ms-3",
+      "topic": "字符串"
+    },
+    "goal": "给文本编号和数值分别排序",
+    "explanation": "字符串比较从头逐字节寻找第一处差异。前面全部相同且一方先结束时，短串排在前面。这个顺序适合稳定比对原始键，未必符合数值排序。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把字符串“2”“10”“1”按升序排，再把它们解释成整数排序。",
+      "result": "文本顺序是 1、10、2，首字节 49 在 50 前。数字顺序是 1、2、10。"
+    },
+    "misconception": "用文本顺序排成绩，会让两位数插进一位数之间。",
+    "activity": {
+      "kind": "explain",
+      "task": "按字节比较 \"10\" 和 \"2\" 谁小",
+      "answer": "首字节 49 小于 50，数值比较结论相反",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-2.read"
+    },
+    "hints": [
+      "比较首个字节，暂时盖住后面的数字。",
+      "区分相同前缀和首字节已经不同的情况。",
+      "文本顺序是 1、10、2，首字节 49 在 50 前。数字顺序是 1、2、10。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.3",
+    "id": "go-ms-3-3",
+    "sourceId": "ms-cn-2013/3.3",
+    "parent": "go-ms-3",
+    "title": "字符和字符串",
+    "mode": "阅读自检",
+    "order": 27,
+    "prerequisite": {
+      "lesson": "go-ms-3-1",
+      "topic": "字面量、操作符和转义"
+    },
+    "goal": "用码点边界解释汉字的字节位置",
+    "explanation": "单引号里的一个码点可写作整数，双引号里的文字按 UTF-8 存成字符串。码点“中”的编号是 20013，编码后对应三个字节。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把“中文”拆成两个码点，写出两段字节的起点。",
+      "result": "起点是 0 和 3，总长 6。第二个汉字从第 4 个字节开始。"
+    },
+    "misconception": "用 1 作第二个汉字的起点，读到的是第一个汉字的续字节。",
+    "activity": {
+      "kind": "explain",
+      "task": "两个汉字一定占两个字节吗",
+      "answer": "常见汉字如中文是两个码点六个 UTF-8 字节",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-3.read"
+    },
+    "hints": [
+      "给每个汉字各画三格。",
+      "从零开始给六格编号。",
+      "起点是 0 和 3，总长 6。第二个汉字从第 4 个字节开始。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.4",
+    "id": "go-ms-3-4",
+    "sourceId": "ms-cn-2013/3.4",
+    "parent": "go-ms-3",
+    "title": "字符串索引与切片",
+    "mode": "执行示例+独立判题",
+    "order": 28,
+    "prerequisite": {
+      "lesson": "go-ms-3-3",
+      "topic": "字符和字符串"
+    },
+    "goal": "读入合法字节下标，输出字符串甲A的该字节十进制值。",
+    "explanation": "索引取得一个 byte，切片取得半开区间的字节串。示例先在 Go!A 中定位 ASCII 字节，独立题再换成甲A。甲占三字节，A 的位置随之右移。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把甲A 的字节写成十六进制 E7 94 B2 41。预测下标 0 和 3 的十进制读数。",
+      "result": "下标 0 得到 231，下标 3 得到 65。取 [0:3] 才是完整的甲。"
+    },
+    "misconception": "把首字节 231 当成甲的码点会得到别的文字。本课输出不完整的 UTF-8 文本会报错。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q03",
+      "profile": "go-ms-3-4.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "先数输入的是字节下标还是文字序号。",
+      "将 E7 拆成 14×16+7，再试末字节。",
+      "写下 s := \"甲A\" 后，s[i] 给出一个字节，直接用 Println 就能看到它的数值。"
+    ],
+    "originItems": [],
+    "example": {
+      "id": "go.e03",
+      "title": "字节窗",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var i int\n    fmt.Scan(&i)\n    s := \"Go!A\"\n    fmt.Println(len(s), int(s[i]))\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "0",
+          "stdout": "4 71\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "1",
+          "stdout": "4 111\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "2",
+          "stdout": "4 33\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "3",
+          "stdout": "4 65\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "3.5",
+    "id": "go-ms-3-5",
+    "sourceId": "ms-cn-2013/3.5",
+    "parent": "go-ms-3",
+    "title": "使用 fmt 包来格式化字符串",
+    "mode": "讲解",
+    "order": 29,
+    "prerequisite": {
+      "lesson": "go-ms-3-1",
+      "topic": "字面量、操作符和转义"
+    },
+    "goal": "先选格式动词，再对照类型、宽度和输出字节",
+    "explanation": "格式串是一张排版说明。普通文字照写，动词从参数依次取值。先确定每个值的类型和显示方式，再考虑宽度、小数位和末尾换行。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "计时牌用两个十进制位置表示圈号和秒数，后面还想写百分号。",
+      "result": "两个 %d 依次消费两个整数，%% 只写一个百分号。Printf 不自动换行。"
+    },
+    "misconception": "把 %% 算成第三个参数，格式和数据就对不上。",
+    "activity": {
+      "kind": "observe",
+      "task": "计时牌用两个十进制位置表示圈号和秒数，后面还想写百分号。",
+      "answer": "两个 %d 依次消费两个整数，%% 只写一个百分号。Printf 不自动换行。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "将固定文字与替换位置分别标色。",
+      "从左到右画出每个位置消耗的参数。",
+      "两个 %d 依次消费两个整数，%% 只写一个百分号。Printf 不自动换行。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.5.1",
+    "id": "go-ms-3-5-1",
+    "sourceId": "ms-cn-2013/3.5.1",
+    "parent": "go-ms-3-5",
+    "title": "格式化布尔值",
+    "mode": "阅读自检",
+    "order": 30,
+    "prerequisite": {
+      "lesson": "go-ms-3-5",
+      "topic": "使用 fmt 包来格式化字符串"
+    },
+    "goal": "为真假判断选择能直接读懂的展示方式",
+    "explanation": "布尔值回答条件是否成立。完整 fmt 的 %t 把它写成 true 或 false，便于日志直接表达判断，也不会和人数 0 或 1 混在一起。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "记录 8 小于 10 以及 8 等于 10 的两个判断。",
+      "result": "两个文本依次为 true 和 false。候选环境可用 Println 看相同的真值文本，%t 只在这里阅读。"
+    },
+    "misconception": "给布尔值套十进制动词不会自动完成真假到数字的约定。",
+    "activity": {
+      "kind": "explain",
+      "task": "布尔真值按 %t 格式化会得到 1 吗",
+      "answer": "得到 true，不能当整数占位",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-5-1.read"
+    },
+    "hints": [
+      "先单独判断两个关系。",
+      "把判断的结果当作词来读。",
+      "两个文本依次为 true 和 false。候选环境可用 Println 看相同的真值文本，%t 只在这里阅读。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.5.2",
+    "id": "go-ms-3-5-2",
+    "sourceId": "ms-cn-2013/3.5.2",
+    "parent": "go-ms-3-5",
+    "title": "格式化整数",
+    "mode": "执行示例+独立判题",
+    "order": 31,
+    "prerequisite": {
+      "lesson": "go-ms-3-5",
+      "topic": "使用 fmt 包来格式化字符串"
+    },
+    "goal": "把非负秒数分解成整分钟及剩余秒，以空格分隔。",
+    "explanation": "同一个整数可以按十进制展示，也可以拆成两个有单位的量。每满 60 秒得到一分钟，剩下的不足一分钟。示例只附加秒字，练习需要自行拆分并控制输出格式。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "计时 121 秒。先取能装满的分钟数，再把这些分钟折回秒数。",
+      "result": "两分钟占 120 秒，余 1 秒。独立题写出 2 和 1，中间一个空格，最后换行。"
+    },
+    "misconception": "用 100 作单位会得到 1 和 21，合回去只剩 81 秒。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q04",
+      "profile": "go-ms-3-5-2.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "在数轴标出 0、60、120。",
+      "用整除找完整段数，用余数核对尾段。",
+      "先试 m := s / 60，再用 s - m*60 核对余秒是否在 0 到 59 之间。"
+    ],
+    "originItems": [],
+    "example": {
+      "id": "go.e04",
+      "title": "分秒牌",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var s int\n    fmt.Scan(&s)\n    fmt.Printf(\"%d秒\\n\", s)\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "0",
+          "stdout": "0秒\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "1",
+          "stdout": "1秒\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "59",
+          "stdout": "59秒\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "120",
+          "stdout": "120秒\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "3.5.3",
+    "id": "go-ms-3-5-3",
+    "sourceId": "ms-cn-2013/3.5.3",
+    "parent": "go-ms-3-5",
+    "title": "格式化字符",
+    "mode": "阅读自检",
+    "order": 32,
+    "prerequisite": {
+      "lesson": "go-ms-3-5",
+      "topic": "使用 fmt 包来格式化字符串"
+    },
+    "goal": "按输出需求选择码点或数值展示",
+    "explanation": "%c 把整数看作码点并写出对应文字，%d 写出十进制数字。打印前先确认手里的是完整码点还是多字节编码的一部分。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把 65 和 20013 分别送给两种动词。",
+      "result": "字符栏显示 A 和中，数字栏显示 65 和 20013。"
+    },
+    "misconception": "一个中文首字节不能单独还原整字，逐字节用 %c 会读错。",
+    "activity": {
+      "kind": "explain",
+      "task": "65 用 %c 与 %d 结果相同吗",
+      "answer": "一个表示字符 A，一个表示十进制 65",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-5-3.read"
+    },
+    "hints": [
+      "先把 65 对应到大写 A。",
+      "数一数显示的数字位数和实际字符个数。",
+      "字符栏显示 A 和中，数字栏显示 65 和 20013。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.5.4",
+    "id": "go-ms-3-5-4",
+    "sourceId": "ms-cn-2013/3.5.4",
+    "parent": "go-ms-3-5",
+    "title": "格式化浮点数",
+    "mode": "阅读自检",
+    "order": 33,
+    "prerequisite": {
+      "lesson": "go-ms-3-5",
+      "topic": "使用 fmt 包来格式化字符串"
+    },
+    "goal": "分开跟踪浮点值与呈现给读者的精度",
+    "explanation": "浮点格式里的精度控制输出保留的位数。格式化会形成新的文本，后续计算仍读取原来的浮点值。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把 1.234 用 %.2f 显示，再把原数乘 1000。",
+      "result": "显示为 1.23，原数乘 1000 约为 1234。若先读回显示文本，则约为 1230。"
+    },
+    "misconception": "把显示文本当原始测量值，会在多次读写后丢精度。",
+    "activity": {
+      "kind": "explain",
+      "task": "把 1.234 显示为两位小数会改写变量吗",
+      "answer": "格式为 1.23，值不因显示而改变",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-5-4.read"
+    },
+    "hints": [
+      "画出计算和显示两条去向。",
+      "核对乘法取值来自原变量还是新文本。",
+      "显示为 1.23，原数乘 1000 约为 1234。若先读回显示文本，则约为 1230。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.5.5",
+    "id": "go-ms-3-5-5",
+    "sourceId": "ms-cn-2013/3.5.5",
+    "parent": "go-ms-3-5",
+    "title": "格式化字符串和切片",
+    "mode": "阅读自检",
+    "order": 34,
+    "prerequisite": {
+      "lesson": "go-ms-3-5",
+      "topic": "使用 fmt 包来格式化字符串"
+    },
+    "goal": "验证打印出来的文本能否完整还原集合",
+    "explanation": "默认输出方便查看元素，但空格和方括号也可能出现在元素内部。需要还原一组字符串时，要选能表达引号与边界的格式。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "一个切片放一个词组“a b”，另一个放两个词“a”和“b”。比较默认打印。",
+      "result": "两行都可能显示 [a b]，实际长度分别为 1 和 2。用带引号的表示可以看清差异。"
+    },
+    "misconception": "按空格拆默认输出会把词组拆坏。",
+    "activity": {
+      "kind": "explain",
+      "task": "切片的默认展示是可逆序列化吗",
+      "answer": "元素内可含空格，缺乏边界和类型保证",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-5-5.read"
+    },
+    "hints": [
+      "把方括号内的内容盖住，只写元素个数。",
+      "给每个元素单独加引号再对照。",
+      "两行都可能显示 [a b]，实际长度分别为 1 和 2。用带引号的表示可以看清差异。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.5.6",
+    "id": "go-ms-3-5-6",
+    "sourceId": "ms-cn-2013/3.5.6",
+    "parent": "go-ms-3-5",
+    "title": "为调试格式化",
+    "mode": "阅读自检",
+    "order": 35,
+    "prerequisite": {
+      "lesson": "go-ms-3-5",
+      "topic": "使用 fmt 包来格式化字符串"
+    },
+    "goal": "用类型和转义信息定位肉眼不易分辨的差异",
+    "explanation": "调试先查变量类型，再检查值中看不见的字符。完整 fmt 的 %T 能显示类型，%q 能把字符串里的制表符和换行写成转义形式。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "第一项是整数 8，第二项是文本“8”，第三项是 8 后跟一个制表符的文本。",
+      "result": "前两项普通显示相同，类型分别为 int 和 string。第三项用带引号的格式能看出末尾的制表符。"
+    },
+    "misconception": "复制屏幕上相似的内容来比较，可能漏掉行尾空白。",
+    "activity": {
+      "kind": "explain",
+      "task": "两个同样显示成 8 的值能否仅凭外观认定同型",
+      "answer": "给出 int 与字符串反例，查看 %T 和 %q",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-5-6.read"
+    },
+    "hints": [
+      "先填写类型栏。",
+      "只对两份文本展开转义。",
+      "前两项普通显示相同，类型分别为 int 和 string。第三项用带引号的格式能看出末尾的制表符。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.6",
+    "id": "go-ms-3-6",
+    "sourceId": "ms-cn-2013/3.6",
+    "parent": "go-ms-3",
+    "title": "其他字符处理相关的包",
+    "mode": "讲解",
+    "order": 36,
+    "prerequisite": {
+      "lesson": "go-ms-3-4",
+      "topic": "字符串索引与切片"
+    },
+    "goal": "按切分、转换、解码、分类、匹配任务选择工具",
+    "explanation": "处理一行输入时，切词、解析数字、解码字节、判断字符属性和验证格式是五件不同的事。按每步的输入与输出选择工具，可以定位失败发生在哪一步。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "一行写着“甲  07”。要取得姓名和十进制编号。",
+      "result": "先按空白分成甲与 07，再按十进制解析得到 7。若需原编号宽度，另保留文本 07。"
+    },
+    "misconception": "完整转换库的规则与本课 Scan 限制有差异，后者不接受这个前导零。",
+    "activity": {
+      "kind": "observe",
+      "task": "一行写着“甲  07”。要取得姓名和十进制编号。",
+      "answer": "先按空白分成甲与 07，再按十进制解析得到 7。若需原编号宽度，另保留文本 07。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "先写出希望得到的两个字段。",
+      "对编号分别标明展示类型和计算类型。",
+      "先按空白分成甲与 07，再按十进制解析得到 7。若需原编号宽度，另保留文本 07。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.6.1",
+    "id": "go-ms-3-6-1",
+    "sourceId": "ms-cn-2013/3.6.1",
+    "parent": "go-ms-3-6",
+    "title": "strings 包",
+    "mode": "阅读自检",
+    "order": 37,
+    "prerequisite": {
+      "lesson": "go-ms-3-6",
+      "topic": "其他字符处理相关的包"
+    },
+    "goal": "依据字段含义选择空白切分策略",
+    "explanation": "strings.Fields 把连续空白当成一个分界，并忽略两端空白。按指定分隔符 Split 则会保留相邻分隔符之间的空字段。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "在 a 和 b 之间留两个普通空格。比较 Fields 和用单个空格作分隔符的 Split。",
+      "result": "前者给出两个词，后者给出三项，中间一项是空串。"
+    },
+    "misconception": "用 Fields 读有意留空的表格，后面的列会向左错位。",
+    "activity": {
+      "kind": "explain",
+      "task": "连续两个空格经 Fields 会多出空词吗",
+      "answer": "按空白段切分，无空词，与按单空格 Split 区分",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-6-1.read"
+    },
+    "hints": [
+      "先确认两个空格是排版还是两个独立分隔符。",
+      "在每个分隔符之间画边界，看是否存在空格子。",
+      "前者给出两个词，后者给出三项，中间一项是空串。"
+    ],
+    "originItems": [
+      {
+        "id": "3.6.1-E1",
+        "label": "简化空白",
+        "pdf": 102,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.6.2",
+    "id": "go-ms-3-6-2",
+    "sourceId": "ms-cn-2013/3.6.2",
+    "parent": "go-ms-3-6",
+    "title": "strconv 包",
+    "mode": "阅读自检",
+    "order": 38,
+    "prerequisite": {
+      "lesson": "go-ms-3-6",
+      "topic": "其他字符处理相关的包"
+    },
+    "goal": "用返回的错误区分零分和无效输入",
+    "explanation": "将文本转换成数值需要同时读返回值和错误。十进制分数可能合法地等于零，解析失败也可能返回零，错误字段才能说明发生了什么。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "报名表分别写了 0 和 O，第二个是大写字母。两条记录能否都计零分？",
+      "result": "第一条是有效的零，第二条应提示重填。统计有效记录只有一条。"
+    },
+    "misconception": "仅根据数值判断成功会悄悄增加分母。",
+    "activity": {
+      "kind": "explain",
+      "task": "解析失败的数值能否作为零分入库",
+      "answer": "检查 err，合法的 0 和错误分流",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-6-2.read"
+    },
+    "hints": [
+      "把外形相似的符号分别标为数字和字母。",
+      "先判 err，再决定是否把值加入样本。",
+      "第一条是有效的零，第二条应提示重填。统计有效记录只有一条。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.6.3",
+    "id": "go-ms-3-6-3",
+    "sourceId": "ms-cn-2013/3.6.3",
+    "parent": "go-ms-3-6",
+    "title": "utf8 包",
+    "mode": "阅读自检",
+    "order": 39,
+    "prerequisite": {
+      "lesson": "go-ms-3-6",
+      "topic": "其他字符处理相关的包"
+    },
+    "goal": "用解码宽度检查替代字符的来源",
+    "explanation": "utf8 解码函数同时给出码点与消费的字节数。遇到非法首字节时返回替代码点并前进一字节。合法文本也能主动写入同一个替代码点。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "比较单字节 FF 和三字节 EF BF BD 的第一次解码。",
+      "result": "两者都得到 RuneError，前者宽 1，后者宽 3。只有前者表示这次编码出错。"
+    },
+    "misconception": "只比较码点会误删合法的替代字符。",
+    "activity": {
+      "kind": "explain",
+      "task": "解码非法首字节和有效替代字符怎么区分",
+      "answer": "均可见 RuneError，消费宽度分别为 1 和 3",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-6-3.read"
+    },
+    "hints": [
+      "先把两份字节分成独立输入。",
+      "在解码结果旁边再写一列宽度。",
+      "两者都得到 RuneError，前者宽 1，后者宽 3。只有前者表示这次编码出错。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.6.4",
+    "id": "go-ms-3-6-4",
+    "sourceId": "ms-cn-2013/3.6.4",
+    "parent": "go-ms-3-6",
+    "title": "unicode 包",
+    "mode": "阅读自检",
+    "order": 40,
+    "prerequisite": {
+      "lesson": "go-ms-3-6",
+      "topic": "其他字符处理相关的包"
+    },
+    "goal": "为文字分类和十六进制输入选用不同字符集合",
+    "explanation": "Unicode 属性可识别多种文字中的字母。限制十六进制数字时则要主动列清可接受的集合，字母范围太宽会把不合法字符也收进去。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把 A、F、G、中放进“字母”和“ASCII 十六进制字符”两个筛子。",
+      "result": "四个都是字母，只有 A 和 F 属于这组十六进制字符。"
+    },
+    "misconception": "只检查 A 到 Z 会漏掉中文，也会误收十六进制以外的 G。",
+    "activity": {
+      "kind": "explain",
+      "task": "判断大写英文的范围能否覆盖所有 Unicode 字母",
+      "answer": "举出中文反例，字母属性与大小写范围不同",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-6-4.read"
+    },
+    "hints": [
+      "先确定筛选目标是语言文字还是数制。",
+      "十六进制字母只取 A 至 F 和对应小写。",
+      "四个都是字母，只有 A 和 F 属于这组十六进制字符。"
+    ],
+    "originItems": [
+      {
+        "id": "3.6.4-E1",
+        "label": "十六进制字符判断",
+        "pdf": 110,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.6.5",
+    "id": "go-ms-3-6-5",
+    "sourceId": "ms-cn-2013/3.6.5",
+    "parent": "go-ms-3-6",
+    "title": "regexp 包",
+    "mode": "阅读自检",
+    "order": 41,
+    "prerequisite": {
+      "lesson": "go-ms-3-6",
+      "topic": "其他字符处理相关的包"
+    },
+    "goal": "用反例区分查找片段和整字段验证",
+    "explanation": "未限定位置的模式可以从文本中间开始成功匹配。若整个编号都必须由数字组成，模式还要约束开始和结束位置。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "分别用 [0-9]+ 和 ^[0-9]+$ 检查 a7 与 07。",
+      "result": "前者在两串中都找到数字。后者只接受 07，因为 a7 的开头有字母。"
+    },
+    "misconception": "找到一小段合法文本，不能据此批准整个字段。",
+    "activity": {
+      "kind": "explain",
+      "task": "未设锚点的数字模式匹配就表示整串数字吗",
+      "answer": "a7 匹配子串但整串不合法",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-6-5.read"
+    },
+    "hints": [
+      "把匹配到的片段用框圈起。",
+      "看框外是否还有其他字符。",
+      "前者在两串中都找到数字。后者只接受 07，因为 a7 的开头有字母。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.7",
+    "id": "go-ms-3-7",
+    "sourceId": "ms-cn-2013/3.7",
+    "parent": "go-ms-3",
+    "title": "例子：m3u2pls",
+    "mode": "阅读自检",
+    "order": 42,
+    "prerequisite": {
+      "lesson": "go-ms-3-6-1",
+      "topic": "strings 包"
+    },
+    "goal": "在列表转换中保留每条曲目的位置与附加信息",
+    "explanation": "转换播放列表时，把一条曲目拆成地址、标题和时长。M3U 的描述行通常跟随后一条地址配对，写 PLS 时需要把同一曲目的字段编上同一序号。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "两首曲目都叫散步，地址为 a.ogg 和 b.ogg。第二首时长未知。",
+      "result": "保留 File1 指向 a.ogg，File2 指向 b.ogg。第二首不能沿用第一首时长。"
+    },
+    "misconception": "用标题作为唯一键会覆盖重名曲目。",
+    "activity": {
+      "kind": "explain",
+      "task": "播放列表的显示标题能代替媒体地址吗",
+      "answer": "重名可指向不同文件，保留顺序、地址和元数据",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-7.read"
+    },
+    "hints": [
+      "按输入顺序给地址编号。",
+      "配完一条就清空待用的标题和时长。",
+      "保留 File1 指向 a.ogg，File2 指向 b.ogg。第二首不能沿用第一首时长。"
+    ],
+    "originItems": [
+      {
+        "id": "3.7-E1",
+        "label": "m3u2pls · 播放列表转换",
+        "pdf": 119,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  },
+  {
+    "key": "3.8",
+    "id": "go-ms-3-8",
+    "sourceId": "ms-cn-2013/3.8",
+    "parent": "go-ms-3",
+    "title": "练习",
+    "mode": "阅读自检",
+    "order": 43,
+    "prerequisite": {
+      "lesson": "go-ms-3-7",
+      "topic": "例子：m3u2pls"
+    },
+    "goal": "为格式往返和相似姓名检索分别制定测试",
+    "explanation": "双向转换要先定义哪些信息能往返。姓名的 Soundex 编码则有意丢掉部分拼写差异，用较短的代码寻找发音相近的候选。两类任务的验收方式不同。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "两首同名曲目经转换再转回。另一张表里 Robert 和 Rupert 都得到 R163。",
+      "result": "播放列表应保留两个地址及先后。姓名表应返回两条候选，仍要看其他信息才能区分。"
+    },
+    "misconception": "要求语音编码唯一会把合理碰撞当成程序故障。",
+    "activity": {
+      "kind": "explain",
+      "task": "同音编码相同是否足以认定同一人",
+      "answer": "存在碰撞，只能筛选候选",
+      "reveal": "afterAttempt",
+      "id": "go-ms-3-8.read"
+    },
+    "hints": [
+      "分别列出必须保留的字段。",
+      "给语音页面加一个同码异名测试，再加一个空输入测试。",
+      "播放列表应保留两个地址及先后。姓名表应返回两条候选，仍要看其他信息才能区分。"
+    ],
+    "originItems": [
+      {
+        "id": "3.8-Q1",
+        "label": "双向转换播放列表",
+        "pdf": 124,
+        "kind": "bookExercise",
+        "execution": "reading"
+      },
+      {
+        "id": "3.8-Q2",
+        "label": "Soundex 页面与测试",
+        "pdf": 124,
+        "kind": "bookExercise",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节的格式与库用法供阅读。工作台仅提供 Println 及受限的 Printf 和 Scan。"
+  }
+]

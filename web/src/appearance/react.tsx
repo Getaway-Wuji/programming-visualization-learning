@@ -41,6 +41,12 @@ function useAppearanceState() {
     () => matchMedia('(prefers-color-scheme: dark)').matches,
   );
   const snapshot = state.snapshot;
+  // A new profile saves its default goals after the first read. A theme draft
+  // created in between would capture a revision that is already being replaced.
+  const preparingDefaults =
+    snapshot?.settings.goalTemplate === null &&
+    !state.capabilities.goalsConfigurable &&
+    (state.goalStatus === 'loading' || state.goalStatus === 'ready');
   const activeDraft =
     draft && draft.generation === snapshot?.meta.generation && draft.epoch === state.sessionEpoch
       ? draft
@@ -175,6 +181,7 @@ function useAppearanceState() {
     theme,
     colors,
     loaded,
+    preparingDefaults,
     draft: activeDraft,
     inputEpoch,
     edit,

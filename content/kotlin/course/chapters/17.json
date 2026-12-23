@@ -1,0 +1,758 @@
+[
+  {
+    "id": "kotlin-lesson-277",
+    "order": 277,
+    "parent": null,
+    "chapter": 17,
+    "kind": "explain",
+    "title": "第 17 章　Kotlin中函数式编程API",
+    "original": "第 17 章　Kotlin中函数式编程API",
+    "translation": null,
+    "number": "17",
+    "navigation": "17",
+    "aliases": [
+      "Kotlin中函数式编程API",
+      "第17章Kotlin中函数式编程API"
+    ],
+    "page": 315,
+    "source": "kt-src-277",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-278",
+      "kotlin-lesson-279",
+      "kotlin-lesson-282",
+      "kotlin-lesson-286",
+      "kotlin-lesson-287",
+      "kotlin-lesson-288",
+      "kotlin-lesson-289",
+      "kotlin-lesson-290",
+      "kotlin-lesson-291",
+      "kotlin-lesson-292"
+    ],
+    "goal": "预测操作顺序对结果的影响",
+    "prerequisites": [
+      "kotlin-lesson-276"
+    ],
+    "explanation": "集合操作可把一条需求拆成多次小变换。每一步都要说清元素的类型和数量。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "先排除负数再求和，-3、1、4 得 5。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "2、3、4 先留下偶数再翻倍，结果是什么？",
+      "kind": "课堂讨论",
+      "hints": [
+        "集合操作可把一条需求拆成多次小变换。",
+        "先排除负数再求和，-3、1、4 得 5。"
+      ],
+      "answer": "得到 4、8。先翻倍再选偶数会让 3 也留下来。",
+      "pitfall": "先翻倍再选偶数会让 3 也留下来。"
+    },
+    "limit": "集合函数式接口只作推演。",
+    "transfer": {
+      "prompt": "对 2、2、-1 只取正数，再翻倍并从 0 累加。空输入又如何？",
+      "criteria": "先得 2、2，再得 4、4，合计 8。空输入保留种子 0。若把集合提前去重就只得到 4。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-278",
+        "focus": "判断调用链能否继续"
+      },
+      {
+        "target": "kotlin-lesson-279",
+        "focus": "估算遍历回调次数"
+      },
+      {
+        "target": "kotlin-lesson-282",
+        "focus": "拆解偶数平方和"
+      },
+      {
+        "target": "kotlin-lesson-286",
+        "focus": "判断空样本统计意义"
+      },
+      {
+        "target": "kotlin-lesson-287",
+        "focus": "区分前缀和全部命中"
+      },
+      {
+        "target": "kotlin-lesson-288",
+        "focus": "展开嵌套名单"
+      },
+      {
+        "target": "kotlin-lesson-289",
+        "focus": "比较排序前后序列"
+      },
+      {
+        "target": "kotlin-lesson-290",
+        "focus": "选择阶乘初值"
+      },
+      {
+        "target": "kotlin-lesson-291",
+        "focus": "验算各位数字的立方和"
+      },
+      {
+        "target": "kotlin-lesson-292",
+        "focus": "计算单项合并次数"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-278",
+    "order": 278,
+    "parent": "kotlin-lesson-277",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.1　函数式编程API与链式调用",
+    "original": "17.1　函数式编程API与链式调用",
+    "translation": null,
+    "number": "17.1",
+    "navigation": "17.1",
+    "aliases": [
+      "函数式编程API与链式调用",
+      "17.1函数式编程API与链式调用"
+    ],
+    "page": 316,
+    "source": "kt-src-278",
+    "printParent": "kt-src-277",
+    "children": [],
+    "goal": "判断调用链能否继续",
+    "prerequisites": [
+      "kotlin-lesson-277"
+    ],
+    "explanation": "链式调用把上一步的返回值当作下一步的接收者。返回 Unit 的动作通常不能继续当列表操作。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "名单先按长度过滤再转大写，ab 和 q 只留下 AB。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-278.check",
+      "prompt": "map 后接 forEach 打印，再想按同一链排序可行吗？",
+      "kind": "解释判断",
+      "hints": [
+        "链式调用把上一步的返回值当作下一步的接收者。",
+        "名单先按长度过滤再转大写，ab 和 q 只留下 AB。"
+      ],
+      "answer": "打印操作已经返回 Unit。应把排序放在打印前或保留中间集合。",
+      "pitfall": "应把排序放在打印前或保留中间集合。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-279",
+    "order": 279,
+    "parent": "kotlin-lesson-277",
+    "chapter": 17,
+    "kind": "explain",
+    "title": "17.2　遍历操作",
+    "original": "17.2　遍历操作",
+    "translation": null,
+    "number": "17.2",
+    "navigation": "17.2",
+    "aliases": [
+      "遍历操作",
+      "17.2遍历操作"
+    ],
+    "page": 317,
+    "source": "kt-src-279",
+    "printParent": "kt-src-277",
+    "children": [
+      "kotlin-lesson-280",
+      "kotlin-lesson-281"
+    ],
+    "goal": "估算遍历回调次数",
+    "prerequisites": [
+      "kotlin-lesson-277",
+      "kotlin-lesson-278"
+    ],
+    "explanation": "遍历适合逐项执行动作，使用下标时要说明是原集合还是处理后的序号。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "按次序访问 9、2、6，第二次回调收到 2。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "过滤掉 0 后遍历 0、5、7，处理函数被调用几次？",
+      "kind": "课堂讨论",
+      "hints": [
+        "遍历适合逐项执行动作，使用下标时要说明是原集合还是处理后的序号。",
+        "按次序访问 9、2、6，第二次回调收到 2。"
+      ],
+      "answer": "两次。0 已经在过滤阶段被移除。",
+      "pitfall": "0 已经在过滤阶段被移除。"
+    },
+    "limit": "集合函数式接口只作推演。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-280",
+        "focus": "识别未被收集的结果"
+      },
+      {
+        "target": "kotlin-lesson-281",
+        "focus": "为重复值产生行号"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-280",
+    "order": 280,
+    "parent": "kotlin-lesson-279",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.2.1　forEach",
+    "original": "17.2.1　forEach",
+    "translation": null,
+    "number": "17.2.1",
+    "navigation": "17.2.1",
+    "aliases": [
+      "forEach",
+      "17.2.1forEach"
+    ],
+    "page": 317,
+    "source": "kt-src-280",
+    "printParent": "kt-src-279",
+    "children": [],
+    "goal": "识别未被收集的结果",
+    "prerequisites": [
+      "kotlin-lesson-279"
+    ],
+    "explanation": "forEach 按遍历顺序把元素交给回调，回调末尾的算术结果不会收集成新列表。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "逐项打印 2、4 而不换行，输出 24。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-280.check",
+      "prompt": "对 1、2 调用 forEach { it+1 }，得到 2、3 的列表吗？",
+      "kind": "解释判断",
+      "hints": [
+        "forEach 按遍历顺序把元素交给回调，回调末尾的算术结果不会收集成新列表。",
+        "逐项打印 2、4 而不换行，输出 24。"
+      ],
+      "answer": "不会。要收集返回值需要 map。",
+      "pitfall": "要收集返回值需要 map。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-281",
+    "order": 281,
+    "parent": "kotlin-lesson-279",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.2.2　forEachIndexed",
+    "original": "17.2.2　forEachIndexed",
+    "translation": null,
+    "number": "17.2.2",
+    "navigation": "17.2.2",
+    "aliases": [
+      "forEachIndexed",
+      "17.2.2forEachIndexed"
+    ],
+    "page": 318,
+    "source": "kt-src-281",
+    "printParent": "kt-src-279",
+    "children": [],
+    "goal": "为重复值产生行号",
+    "prerequisites": [
+      "kotlin-lesson-279",
+      "kotlin-lesson-280"
+    ],
+    "explanation": "forEachIndexed 同时交出从零开始的位置和该处元素，重复值仍有不同位置。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "下标 0 配合书名“潮”，读者看到第 1 本。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-281.check",
+      "prompt": "两项都是 A，要打印从 1 起的行号，第二次应输出哪个数？",
+      "kind": "解释判断",
+      "hints": [
+        "forEachIndexed 同时交出从零开始的位置和该处元素，重复值仍有不同位置。",
+        "下标 0 配合书名“潮”，读者看到第 1 本。"
+      ],
+      "answer": "下标为 1，显示时加一得到 2。按值搜索首位置会重复报 1。",
+      "pitfall": "按值搜索首位置会重复报 1。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-282",
+    "order": 282,
+    "parent": "kotlin-lesson-277",
+    "chapter": 17,
+    "kind": "explain",
+    "title": "17.3　三大基础函数",
+    "original": "17.3　三大基础函数",
+    "translation": null,
+    "number": "17.3",
+    "navigation": "17.3",
+    "aliases": [
+      "三大基础函数",
+      "17.3三大基础函数"
+    ],
+    "page": 319,
+    "source": "kt-src-282",
+    "printParent": "kt-src-277",
+    "children": [
+      "kotlin-lesson-283",
+      "kotlin-lesson-284",
+      "kotlin-lesson-285"
+    ],
+    "goal": "拆解偶数平方和",
+    "prerequisites": [
+      "kotlin-lesson-277",
+      "kotlin-lesson-281"
+    ],
+    "explanation": "filter 决定保留谁，map 决定变成什么，reduce 把非空序列合成一个值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "1、2、3 只取奇数，翻倍后合计 8。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "2、3、4 只算偶数平方和，应依次怎么做？",
+      "kind": "课堂讨论",
+      "hints": [
+        "filter 决定保留谁，map 决定变成什么，reduce 把非空序列合成一个值。",
+        "1、2、3 只取奇数，翻倍后合计 8。"
+      ],
+      "answer": "留下 2、4，变成 4、16，再相加得 20。直接平方总和会得到不同结果。",
+      "pitfall": "直接平方总和会得到不同结果。"
+    },
+    "limit": "集合函数式接口只作推演。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-283",
+        "focus": "判断零是否保留"
+      },
+      {
+        "target": "kotlin-lesson-284",
+        "focus": "保留空串的长度"
+      },
+      {
+        "target": "kotlin-lesson-285",
+        "focus": "理清从左合并的顺序"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-283",
+    "order": 283,
+    "parent": "kotlin-lesson-282",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.3.1　filter",
+    "original": "17.3.1　filter",
+    "translation": null,
+    "number": "17.3.1",
+    "navigation": "17.3.1",
+    "aliases": [
+      "filter",
+      "17.3.1filter"
+    ],
+    "page": 319,
+    "source": "kt-src-283",
+    "printParent": "kt-src-282",
+    "children": [],
+    "goal": "判断零是否保留",
+    "prerequisites": [
+      "kotlin-lesson-282"
+    ],
+    "explanation": "filter 为每个元素计算条件，为真就保留原元素，不会把它换成真假值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "筛选非空文本，A 和空串只留下 A。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-283.check",
+      "prompt": "对 0、2、-1 筛选不小于 0 的项，结果含零吗？",
+      "kind": "解释判断",
+      "hints": [
+        "filter 为每个元素计算条件，为真就保留原元素，不会把它换成真假值。",
+        "筛选非空文本，A 和空串只留下 A。"
+      ],
+      "answer": "含零，得到 0、2。严格大于会遗漏边界。",
+      "pitfall": "严格大于会遗漏边界。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-284",
+    "order": 284,
+    "parent": "kotlin-lesson-282",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.3.2　map",
+    "original": "17.3.2　map",
+    "translation": null,
+    "number": "17.3.2",
+    "navigation": "17.3.2",
+    "aliases": [
+      "map",
+      "17.3.2map"
+    ],
+    "page": 320,
+    "source": "kt-src-284",
+    "printParent": "kt-src-282",
+    "children": [],
+    "goal": "保留空串的长度",
+    "prerequisites": [
+      "kotlin-lesson-282",
+      "kotlin-lesson-283"
+    ],
+    "explanation": "map 对每个输入给出一个输出，输出类型可以改变。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把 1、3 分别乘 10，得到 10、30。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-284.check",
+      "prompt": "把 \"西\"、\"\"、\"桥头\" 映射为长度，会留下几项？",
+      "kind": "解释判断",
+      "hints": [
+        "map 对每个输入给出一个输出，输出类型可以改变。",
+        "把 1、3 分别乘 10，得到 10、30。"
+      ],
+      "answer": "得到 1、0、2 共三项。长度为零也有对应结果。",
+      "pitfall": "长度为零也有对应结果。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-285",
+    "order": 285,
+    "parent": "kotlin-lesson-282",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.3.3　reduce",
+    "original": "17.3.3　reduce",
+    "translation": null,
+    "number": "17.3.3",
+    "navigation": "17.3.3",
+    "aliases": [
+      "reduce",
+      "17.3.3reduce"
+    ],
+    "page": 320,
+    "source": "kt-src-285",
+    "printParent": "kt-src-282",
+    "children": [],
+    "goal": "理清从左合并的顺序",
+    "prerequisites": [
+      "kotlin-lesson-282",
+      "kotlin-lesson-284"
+    ],
+    "explanation": "reduce 用首项作为初始累计值，依次合并后续项。空集合没有起点。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "依次相乘 2、3、4，累计值经过 6 和 24。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-285.check",
+      "prompt": "把 10、3、2 从左往右连续相减，结果是 9 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "reduce 用首项作为初始累计值，依次合并后续项。",
+        "依次相乘 2、3、4，累计值经过 6 和 24。"
+      ],
+      "answer": "先得 7，再得 5。右侧先算是另一种结合顺序。",
+      "pitfall": "右侧先算是另一种结合顺序。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-286",
+    "order": 286,
+    "parent": "kotlin-lesson-277",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.4　聚合函数",
+    "original": "17.4　聚合函数",
+    "translation": null,
+    "number": "17.4",
+    "navigation": "17.4",
+    "aliases": [
+      "聚合函数",
+      "17.4聚合函数"
+    ],
+    "page": 322,
+    "source": "kt-src-286",
+    "printParent": "kt-src-277",
+    "children": [],
+    "goal": "判断空样本统计意义",
+    "prerequisites": [
+      "kotlin-lesson-277",
+      "kotlin-lesson-285"
+    ],
+    "explanation": "聚合把多项数据概括为一个统计量。空样本时总和与平均值的意义不同。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "3、4、5 的和为 12，平均值为 4。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-286.check",
+      "prompt": "空整数列表求 sum 和 average 都得 0 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "聚合把多项数据概括为一个统计量。",
+        "3、4、5 的和为 12，平均值为 4。"
+      ],
+      "answer": "总和为 0，平均值为 NaN。没有样本时不能直接说平均成绩为零。",
+      "pitfall": "没有样本时不能直接说平均成绩为零。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-287",
+    "order": 287,
+    "parent": "kotlin-lesson-277",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.5　过滤函数",
+    "original": "17.5　过滤函数",
+    "translation": null,
+    "number": "17.5",
+    "navigation": "17.5",
+    "aliases": [
+      "过滤函数",
+      "17.5过滤函数"
+    ],
+    "page": 324,
+    "source": "kt-src-287",
+    "printParent": "kt-src-277",
+    "children": [],
+    "goal": "区分前缀和全部命中",
+    "prerequisites": [
+      "kotlin-lesson-277",
+      "kotlin-lesson-286"
+    ],
+    "explanation": "takeWhile 只收集从开头连续满足条件的部分，filter 则检查全部。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "从 2、4、1、6 取开头连续偶数得到 2、4。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-287.check",
+      "prompt": "1、4、2 中取小于 3 的项，两种操作如何不同？",
+      "kind": "解释判断",
+      "hints": [
+        "takeWhile 只收集从开头连续满足条件的部分，filter 则检查全部。",
+        "从 2、4、1、6 取开头连续偶数得到 2、4。"
+      ],
+      "answer": "前者只得 1，后者得 1、2。遇 4 时前缀已结束。",
+      "pitfall": "遇 4 时前缀已结束。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-288",
+    "order": 288,
+    "parent": "kotlin-lesson-277",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.6　映射函数",
+    "original": "17.6　映射函数",
+    "translation": null,
+    "number": "17.6",
+    "navigation": "17.6",
+    "aliases": [
+      "映射函数",
+      "17.6映射函数"
+    ],
+    "page": 326,
+    "source": "kt-src-288",
+    "printParent": "kt-src-277",
+    "children": [],
+    "goal": "展开嵌套名单",
+    "prerequisites": [
+      "kotlin-lesson-277",
+      "kotlin-lesson-287"
+    ],
+    "explanation": "flatMap 把每项产生的多个结果展开一层。map 则保留每次产生的容器。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "把每个词拆成字符后展平，AB 与 C 合成 A、B、C。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-288.check",
+      "prompt": "两班名单分别为甲乙、丙，展开后外层长度是多少？",
+      "kind": "解释判断",
+      "hints": [
+        "flatMap 把每项产生的多个结果展开一层。",
+        "把每个词拆成字符后展平，AB 与 C 合成 A、B、C。"
+      ],
+      "answer": "长度为 3。仅做 map 得到两张子表，外层长度仍为 2。",
+      "pitfall": "仅做 map 得到两张子表，外层长度仍为 2。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-289",
+    "order": 289,
+    "parent": "kotlin-lesson-277",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.7　排序函数",
+    "original": "17.7　排序函数",
+    "translation": null,
+    "number": "17.7",
+    "navigation": "17.7",
+    "aliases": [
+      "排序函数",
+      "17.7排序函数"
+    ],
+    "page": 328,
+    "source": "kt-src-289",
+    "printParent": "kt-src-277",
+    "children": [],
+    "goal": "比较排序前后序列",
+    "prerequisites": [
+      "kotlin-lesson-277",
+      "kotlin-lesson-288"
+    ],
+    "explanation": "按属性排序时要明确升降序和并列规则。sortedBy 返回新序列，不会直接重排原列表。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "按姓名长度升序，李排在欧阳之前。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-289.check",
+      "prompt": "原序 5、1、3，调用 sortedBy 后只读原表首项，会变成 1 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "按属性排序时要明确升降序和并列规则。",
+        "按姓名长度升序，李排在欧阳之前。"
+      ],
+      "answer": "仍是 5。要读排序结果的首项需使用返回值。",
+      "pitfall": "要读排序结果的首项需使用返回值。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-290",
+    "order": 290,
+    "parent": "kotlin-lesson-277",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.8　案例：求阶乘",
+    "original": "17.8　案例：求阶乘",
+    "translation": null,
+    "number": "17.8",
+    "navigation": "17.8",
+    "aliases": [
+      "案例：求阶乘",
+      "17.8案例：求阶乘"
+    ],
+    "page": 330,
+    "source": "kt-src-290",
+    "printParent": "kt-src-277",
+    "children": [],
+    "goal": "选择阶乘初值",
+    "prerequisites": [
+      "kotlin-lesson-277",
+      "kotlin-lesson-289"
+    ],
+    "explanation": "阶乘把从 1 到 n 的整数相乘，空乘积取 1。选择 fold 时种子应为乘法单位元。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "3 的阶乘从 1 开始累计为 1、2、6。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-290.check",
+      "prompt": "分别求 0! 和 4!，用种子 0 会错在哪里？",
+      "kind": "解释判断",
+      "hints": [
+        "阶乘把从 1 到 n 的整数相乘，空乘积取 1。",
+        "3 的阶乘从 1 开始累计为 1、2、6。"
+      ],
+      "answer": "应得 1、24。种子 0 使每次乘积都变成零。",
+      "pitfall": "种子 0 使每次乘积都变成零。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-291",
+    "order": 291,
+    "parent": "kotlin-lesson-277",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "17.9　案例：计算水仙花数",
+    "original": "17.9　案例：计算水仙花数",
+    "translation": null,
+    "number": "17.9",
+    "navigation": "17.9",
+    "aliases": [
+      "案例：计算水仙花数",
+      "17.9案例：计算水仙花数"
+    ],
+    "page": 331,
+    "source": "kt-src-291",
+    "printParent": "kt-src-277",
+    "children": [],
+    "goal": "验算各位数字的立方和",
+    "prerequisites": [
+      "kotlin-lesson-277",
+      "kotlin-lesson-290"
+    ],
+    "explanation": "三位水仙花数的各位数字立方和等于原数。用除法和余数拆位后再验证。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "370 的各位立方和为 27+343+0，恰等于 370。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-291.check",
+      "prompt": "153 和 154 中哪一个满足？",
+      "kind": "解释判断",
+      "hints": [
+        "三位水仙花数的各位数字立方和等于原数。",
+        "370 的各位立方和为 27+343+0，恰等于 370。"
+      ],
+      "answer": "1+125+27 为 153。换成 4 后总和为 190，不能只检查前两位。",
+      "pitfall": "换成 4 后总和为 190，不能只检查前两位。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  },
+  {
+    "id": "kotlin-lesson-292",
+    "order": 292,
+    "parent": "kotlin-lesson-277",
+    "chapter": 17,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 332,
+    "source": "kt-src-292",
+    "printParent": "kt-src-277",
+    "children": [],
+    "goal": "计算单项合并次数",
+    "prerequisites": [
+      "kotlin-lesson-277",
+      "kotlin-lesson-291"
+    ],
+    "explanation": "选集合函数时先用空输入、单项和重复项检验定义，特别注意是否需要初值。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "空集合以 5 为种子 fold 求和，没有元素时保留 5。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-292.check",
+      "prompt": "单项 8 用 reduce 相加，回调执行几次？",
+      "kind": "解释判断",
+      "hints": [
+        "选集合函数时先用空输入、单项和重复项检验定义，特别注意是否需要初值。",
+        "空集合以 5 为种子 fold 求和，没有元素时保留 5。"
+      ],
+      "answer": "零次，直接得到 8。若还要把固定运费加进去，应另给初值。",
+      "pitfall": "若还要把固定运费加进去，应另给初值。"
+    },
+    "limit": "集合函数式接口只作推演。"
+  }
+]

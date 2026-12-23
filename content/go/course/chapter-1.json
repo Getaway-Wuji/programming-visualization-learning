@@ -1,0 +1,413 @@
+[
+  {
+    "key": "1",
+    "id": "go-ms-1",
+    "sourceId": "ms-cn-2013/1",
+    "parent": null,
+    "title": "5个例子",
+    "mode": "讲解",
+    "order": 1,
+    "prerequisite": {
+      "lesson": null,
+      "topic": "认识一行文字和一个数字，按先后顺序读图"
+    },
+    "goal": "从入口沿数据流跟踪五个程序，辨认命令行、包、共享状态和并发边界",
+    "explanation": "读程序时，先找数据从哪里来，再找最后能观察到的变化。问候程序拼接参数，大数字程序把符号排成行，栈保存先后关系，替换表决定用词，并发程序还要把结果送回发起者。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "一张写有 7 的纸条分别交给字形程序和栈。哪边能立刻看到图案？",
+      "result": "字形程序按行画出 7。栈只增加一个元素，要查看或弹出才会得到它。"
+    },
+    "misconception": "保存值和显示值是两次动作，不能把入栈当成打印。",
+    "activity": {
+      "kind": "observe",
+      "task": "一张写有 7 的纸条分别交给字形程序和栈。哪边能立刻看到图案？",
+      "answer": "字形程序按行画出 7。栈只增加一个元素，要查看或弹出才会得到它。",
+      "reveal": "afterAttempt",
+      "id": null
+    },
+    "hints": [
+      "找出每个例子的输入。",
+      "用一支笔圈出真正向外发送结果的那一步。",
+      "字形程序按行画出 7。栈只增加一个元素，要查看或弹出才会得到它。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节以纸面流程说明系统参数、库或数据结构。工作台只运行标为可运行的例子。"
+  },
+  {
+    "key": "1.1",
+    "id": "go-ms-1-1",
+    "sourceId": "ms-cn-2013/1.1",
+    "parent": "go-ms-1",
+    "title": "开始",
+    "mode": "阅读自检",
+    "order": 2,
+    "prerequisite": {
+      "lesson": "go-ms-1",
+      "topic": "5个例子"
+    },
+    "goal": "从三种界面反馈判断是哪一步正常工作",
+    "explanation": "源文件存放文字，编辑器负责修改它。要在本机运行 Go，还需要能处理这个文件的工具链。平台将支持的源码交给浏览器内的教学解释器，它和本机命令行有各自的入口。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "机房电脑能打开 hello.go，终端报告找不到 go，网页里的问候例仍有输出。",
+      "result": "这三件事可以同时发生。文件可读，终端没有找到相应命令，网页单独完成了执行。"
+    },
+    "misconception": "有语法着色不能证明编译器可用。",
+    "activity": {
+      "kind": "explain",
+      "task": "能打开编辑器就说明本机已装 Go 吗",
+      "answer": "区分写源码、平台教学引擎和本地工具链三件事",
+      "reveal": "afterAttempt",
+      "id": "go-ms-1-1.read"
+    },
+    "hints": [
+      "列出哪个工具只负责显示文本。",
+      "把终端的报错限定到这次命令查找，别据此判断网页。",
+      "这三件事可以同时发生。文件可读，终端没有找到相应命令，网页单独完成了执行。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节以纸面流程说明系统参数、库或数据结构。工作台只运行标为可运行的例子。"
+  },
+  {
+    "key": "1.2",
+    "id": "go-ms-1-2",
+    "sourceId": "ms-cn-2013/1.2",
+    "parent": "go-ms-1",
+    "title": "编辑、编译和运行",
+    "mode": "阅读自检",
+    "order": 3,
+    "prerequisite": {
+      "lesson": "go-ms-1-1",
+      "topic": "开始"
+    },
+    "goal": "按文件的生成时间追踪实际运行的版本",
+    "explanation": "一次修改要依次经过保存、构建和运行。构建把当时的源码变成可运行文件。后来再改源码，已生成的文件不会自动更新。书中 GOPATH 目录安排反映当年的工具环境。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "先构建输出春的程序，把源码改为夏，再启动旧文件。屏幕显示哪个字？",
+      "result": "旧文件仍显示春。保存并重新构建，再运行新文件才会显示夏。"
+    },
+    "misconception": "构建成功时终端没有问候语很正常，程序可能尚未启动。",
+    "activity": {
+      "kind": "explain",
+      "task": "把 go build 当作运行，哪一步缺失",
+      "answer": "构建成功只产出程序，运行另有入口，旧 GOPATH 示例需标年代",
+      "reveal": "afterAttempt",
+      "id": "go-ms-1-2.read"
+    },
+    "hints": [
+      "在纸上给两份文件分别写时间。",
+      "检查启动的文件来自哪次构建。",
+      "旧文件仍显示春。保存并重新构建，再运行新文件才会显示夏。"
+    ],
+    "originItems": [],
+    "example": null,
+    "scope": "本节以纸面流程说明系统参数、库或数据结构。工作台只运行标为可运行的例子。"
+  },
+  {
+    "key": "1.3",
+    "id": "go-ms-1-3",
+    "sourceId": "ms-cn-2013/1.3",
+    "parent": "go-ms-1",
+    "title": "Hello Who?",
+    "mode": "执行示例+独立判题",
+    "order": 4,
+    "prerequisite": {
+      "lesson": "go-ms-1-2",
+      "topic": "编辑、编译和运行"
+    },
+    "goal": "读秒并输出更新后的秒数，最后比读数多一秒。",
+    "explanation": "原书的问候从命令行参数取得名字。这次改用平台提供的一段输入做计时牌。程序从 main 进入，fmt.Scan 把读数写进 n。短声明创建 lap，后面的等号更新它，打印时才读出最后的值。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "把输入从 9 改成 12，先停在 lap 取得初值 9 的地方，再前进一步。",
+      "result": "原来显示 9，新输入使同一个 lap 改成 12。声明后的 9 和屏幕上的 12 对应两个时刻。"
+    },
+    "misconception": "在同一块内再写一次 lap := n 会因没有新名字而被拒绝。",
+    "activity": {
+      "kind": "judge",
+      "id": "go.q01",
+      "profile": "go-ms-1-3.judge.v1",
+      "asset": "exercises.json"
+    },
+    "hints": [
+      "先找输入写到了哪个变量。",
+      "给 lap 画一个格子，把初值和更新值按时间写进同一格。",
+      "若已有一个读数变量，更新可以写成 lap = lap + 1。下一行要读取更新后的值。"
+    ],
+    "originItems": [
+      {
+        "id": "1.3-E1",
+        "label": "hello · 参数与问候",
+        "pdf": 24,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": {
+      "id": "go.e01",
+      "title": "计时牌",
+      "source": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    var n int\n    fmt.Scan(&n)\n    lap := 9\n    lap = n\n    fmt.Println(lap)\n}\n",
+      "cases": [
+        {
+          "index": 0,
+          "input": "9",
+          "stdout": "9\n",
+          "consumeAll": true
+        },
+        {
+          "index": 1,
+          "input": "12",
+          "stdout": "12\n",
+          "consumeAll": true
+        },
+        {
+          "index": 2,
+          "input": "0",
+          "stdout": "0\n",
+          "consumeAll": true
+        },
+        {
+          "index": 3,
+          "input": "75",
+          "stdout": "75\n",
+          "consumeAll": true
+        }
+      ],
+      "language": "go",
+      "operation": "execute",
+      "extension": true
+    },
+    "scope": "平台扩展。工作台执行下方 Go 示例，纸面推演和书中例程用来对照。"
+  },
+  {
+    "key": "1.4",
+    "id": "go-ms-1-4",
+    "sourceId": "ms-cn-2013/1.4",
+    "parent": "go-ms-1",
+    "title": "大数字——二维切片",
+    "mode": "阅读自检",
+    "order": 5,
+    "prerequisite": {
+      "lesson": "go-ms-1-3",
+      "topic": "Hello Who?"
+    },
+    "goal": "为不等宽的行分别确定访问范围",
+    "explanation": "二维切片可以看成一排行标签，每个标签指向自己的一行。把多个数字并排画出来时，先取各字形的同一行，再按目标宽度补空白，最后才换行。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "第一行有两格，第二行有五格。只处理每行下标 0 和 1，会漏掉什么？",
+      "result": "第二行的 2、3、4 三格都被遗漏。逐行按自己的长度读取才能取满七格。"
+    },
+    "misconception": "反过来拿五格作统一上限，第一行读到下标 2 就越界。",
+    "activity": {
+      "kind": "explain",
+      "task": "两行分别有 2 和 5 格，能用第一行长度控制全部访问吗",
+      "answer": "第二行会漏 3 格，逐行取 len",
+      "reveal": "afterAttempt",
+      "id": "go-ms-1-4.read"
+    },
+    "hints": [
+      "先分别写出两行最后一个合法下标。",
+      "把行号固定后再计算这一行的 len。",
+      "第二行的 2、3、4 三格都被遗漏。逐行按自己的长度读取才能取满七格。"
+    ],
+    "originItems": [
+      {
+        "id": "1.4-E1",
+        "label": "bigdigits · 数字字形",
+        "pdf": 26,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节以纸面流程说明系统参数、库或数据结构。工作台只运行标为可运行的例子。"
+  },
+  {
+    "key": "1.5",
+    "id": "go-ms-1-5",
+    "sourceId": "ms-cn-2013/1.5",
+    "parent": "go-ms-1",
+    "title": "栈——自定义类型及其方法",
+    "mode": "阅读自检",
+    "order": 6,
+    "prerequisite": {
+      "lesson": "go-ms-1-4",
+      "topic": "大数字——二维切片"
+    },
+    "goal": "用栈顶和长度追踪撤销操作",
+    "explanation": "栈把最近一次压入且尚未取出的值放在顶端。自定义类型保存这一串值，压入和弹出由方法维护长度，使用者不必自己寻找末尾。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "依次压入 3、7，弹出一次，再查看顶端。",
+      "result": "弹出的值为 7，剩余长度为 1，顶端是 3。再弹才会变空。"
+    },
+    "misconception": "空栈无法取末项。用 0 代替失败会混淆真正压入的 0。",
+    "activity": {
+      "kind": "explain",
+      "task": "压入 3 再压 7，弹出后栈顶是谁",
+      "answer": "后入的 7 离开，空栈应另报状态",
+      "reveal": "afterAttempt",
+      "id": "go-ms-1-5.read"
+    },
+    "hints": [
+      "画一列格子，从下往上填。",
+      "取出时擦掉最上面一格，再读下一格。",
+      "弹出的值为 7，剩余长度为 1，顶端是 3。再弹才会变空。"
+    ],
+    "originItems": [
+      {
+        "id": "1.5-E1",
+        "label": "stacker · 栈客户程序",
+        "pdf": 31,
+        "kind": "bookReference",
+        "execution": "reading"
+      },
+      {
+        "id": "1.5-E2",
+        "label": "stack · 方法与存储",
+        "pdf": 33,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节以纸面流程说明系统参数、库或数据结构。工作台只运行标为可运行的例子。"
+  },
+  {
+    "key": "1.6",
+    "id": "go-ms-1-6",
+    "sourceId": "ms-cn-2013/1.6",
+    "parent": "go-ms-1",
+    "title": "americanise 示例——文件、映射和闭包",
+    "mode": "阅读自检",
+    "order": 7,
+    "prerequisite": {
+      "lesson": "go-ms-1-3",
+      "topic": "Hello Who?"
+    },
+    "goal": "写出命中、删除和未命中三种替换规则",
+    "explanation": "做逐词替换时，先分清文本片段和分隔符。闭包能记住当前词典，收到一个词便查表。查找还要取得是否存在的标志，才能表达删除某个词的规则。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "规则将 colour 换为 color，把 draft 换为空串。输入 colour、draft、sky 三个词。",
+      "result": "第一个词变成 color，第二个被删除，sky 没有规则，原样保留。"
+    },
+    "misconception": "缺键也能读到空串，若忽略存在标志会把陌生词删光。",
+    "activity": {
+      "kind": "explain",
+      "task": "遇到无替换项的词可以直接输出映射的零值吗",
+      "answer": "区分键缺失与替换为空，缺失保留原词",
+      "reveal": "afterAttempt",
+      "id": "go-ms-1-6.read"
+    },
+    "hints": [
+      "把三次查询的命中情况列出来。",
+      "命中时才采用替换文本，否则返回收到的词。",
+      "第一个词变成 color，第二个被删除，sky 没有规则，原样保留。"
+    ],
+    "originItems": [
+      {
+        "id": "1.6-E1",
+        "label": "americanise · 文本转换",
+        "pdf": 36,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节以纸面流程说明系统参数、库或数据结构。工作台只运行标为可运行的例子。"
+  },
+  {
+    "key": "1.7",
+    "id": "go-ms-1-7",
+    "sourceId": "ms-cn-2013/1.7",
+    "parent": "go-ms-1",
+    "title": "从极坐标到笛卡儿坐标——并发",
+    "mode": "阅读自检",
+    "order": 8,
+    "prerequisite": {
+      "lesson": "go-ms-1-3",
+      "topic": "Hello Who?"
+    },
+    "goal": "用请求编号还原点和转换结果的对应",
+    "explanation": "半径 r 和角度 θ 给出平面上的一个点，横坐标取 r 乘余弦，纵坐标取 r 乘正弦。把两次转换分给不同任务时，随数据传一个编号就能认回原题。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "甲的半径为 2、角度为 0，乙的半径为 1、角度为直角。若乙先返回，怎样填表？",
+      "result": "乙行先填近似 (0,1)，甲行再填 (2,0)。先收到的答案属于乙。"
+    },
+    "misconception": "把返回顺序直接当作行序会把两点互换。三角函数的角度还要换成弧度。",
+    "activity": {
+      "kind": "explain",
+      "task": "两个坐标转换并发发起，先发一定先回吗",
+      "answer": "完成顺序不定，需要请求标识匹配",
+      "reveal": "afterAttempt",
+      "id": "go-ms-1-7.read"
+    },
+    "hints": [
+      "先判断两点分别在哪条轴上。",
+      "用编号连线，交换返回次序再核一次。",
+      "乙行先填近似 (0,1)，甲行再填 (2,0)。先收到的答案属于乙。"
+    ],
+    "originItems": [
+      {
+        "id": "1.7-E1",
+        "label": "polar2cartesian · 坐标转换",
+        "pdf": 46,
+        "kind": "bookReference",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节以纸面流程说明系统参数、库或数据结构。工作台只运行标为可运行的例子。"
+  },
+  {
+    "key": "1.8",
+    "id": "go-ms-1-8",
+    "sourceId": "ms-cn-2013/1.8",
+    "parent": "go-ms-1",
+    "title": "练习",
+    "mode": "阅读自检",
+    "order": 9,
+    "prerequisite": {
+      "lesson": "go-ms-1-4",
+      "topic": "大数字——二维切片"
+    },
+    "goal": "为帮助、缺参和正常绘图安排处理顺序",
+    "explanation": "给大数字加边框前先确定命令的用途。帮助请求和缺少数字都应先说明用法。只有参数能画成字形时，才计算各行总宽度和上下边框。",
+    "walkthrough": {
+      "kind": "paper",
+      "prompt": "两个字形各宽 3 格，中间留 1 格。比较请求帮助和绘制这两个数字时的首行。",
+      "result": "帮助显示说明文字。绘图的上边框需 7 格，下边框也为 7 格。"
+    },
+    "misconception": "先画边框再检查参数，会在用法说明前留下空框。",
+    "activity": {
+      "kind": "explain",
+      "task": "帮助选项与无参数都应该打印数字吗",
+      "answer": "二者先走用法分支，边框仅作用于有效数字",
+      "reveal": "afterAttempt",
+      "id": "go-ms-1-8.read"
+    },
+    "hints": [
+      "把输入分成求助、缺失和有效三类。",
+      "有效分支先加字形宽，再加相邻间隔数。",
+      "帮助显示说明文字。绘图的上边框需 7 格，下边框也为 7 格。"
+    ],
+    "originItems": [
+      {
+        "id": "1.8-Q1",
+        "label": "bigdigits 上下边框及帮助参数",
+        "pdf": 51,
+        "kind": "bookExercise",
+        "execution": "reading"
+      }
+    ],
+    "example": null,
+    "scope": "本节以纸面流程说明系统参数、库或数据结构。工作台只运行标为可运行的例子。"
+  }
+]

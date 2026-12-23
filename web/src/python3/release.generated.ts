@@ -1,9 +1,9 @@
 export const pythonCourseRelease = {
   packageRef: { id: 'content.python.runoob3', version: '1.0.0' },
-  editorialRef: { id: 'editorial.python.runoob3', version: '1.9.0' },
-  manifestFile: 'manifest-1.0.0-editorial-1.9.0.json',
+  editorialRef: { id: 'editorial.python.runoob3', version: '1.9.1' },
+  manifestFile: 'manifest-1.0.0-editorial-1.9.1.json',
   manifestBytes: 37929,
-  manifestSha256: 'cfde468bb836618140892df05b22106f27a14bb4eaa12cf2a24c12b15c385a4c',
+  manifestSha256: 'd7d52e6638bbb4644e5f55588d155c004c5c9974dffefc1d0e3c91408a69454c',
 } as const;
 export const pythonLessonIds = [
   'py3.section.d7e2f9f2ac65f14ae313a94d',

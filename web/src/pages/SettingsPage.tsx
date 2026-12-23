@@ -34,7 +34,7 @@ function LocalDataConfirmation({
     clear: {
       title: '确认清除本地数据',
       description:
-        '这会清除当前浏览器中的学习进度、练习记录、积分账本及防重记录、每日目标与打卡、显示设置、外观偏好与背景资源、编辑历史、C、Python、Java、C++、Rust 和 MySQL 工作台草稿与薄弱点依据，包含 MySQL 草稿中的教学数据，以及当前临时内容与待保存操作。清除后无法在本平台找回这些记录。',
+        '这会清除当前浏览器中的学习进度、练习记录、积分账本及防重记录、每日目标与打卡、显示设置、外观偏好与背景资源、编辑历史、C、Python、Java、C++、Rust、C#、Go、Kotlin 和 MySQL 工作台草稿与薄弱点依据，包含 MySQL 草稿中的教学数据，以及当前临时内容与待保存操作。清除后无法在本平台找回这些记录。',
       button: '确认清除',
     },
     settings: {
@@ -429,8 +429,8 @@ function SettingsContent() {
               )}
               <h3>清除本地数据</h3>
               <p className="notice">
-                清除会移除六语言学习进度、练习记录、积分账本及防重记录、每日目标与打卡、显示设置、外观偏好与背景图片、C、Python、Java、C++、Rust
-                和 MySQL 工作台草稿与薄弱点依据（包含 MySQL
+                清除会移除全部课程学习进度、练习记录、积分账本及防重记录、每日目标与打卡、显示设置、外观偏好与背景图片、C、Python、Java、C++、Rust
+                、C#、Go、Kotlin 和 MySQL 工作台草稿与薄弱点依据（包含 MySQL
                 教学数据库与事务），并丢弃当前临时内容与待保存操作。清除后只能从你此前下载的完整备份恢复。
               </p>
               {!canClear && !busy && (

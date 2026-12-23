@@ -1,3 +1,4 @@
+import { ExecutionButton } from '../components/ExecutionButton';
 import { useRef, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router';
@@ -19,6 +20,7 @@ export function ThemeModeToggle() {
   const disabled =
     saving ||
     !snapshot ||
+    appearance.preparingDefaults ||
     ['loading', 'saving', 'readonly', 'conflict'].includes(state.status) ||
     state.recovery?.writable === false ||
     state.recovery?.resettable.includes('settings');
@@ -65,10 +67,9 @@ export function ThemeModeToggle() {
           current.status === 'ready' &&
           current.snapshot?.settings.theme === theme;
         // Commit the confirmed storage update into the new view-transition snapshot.
-        flushSync(() => {
-          setFailed(!saved);
-          setSaving(false);
-        });
+        // Keep the button busy until the transition also releases its pending
+        // guard. A second click must never appear available and then be ignored.
+        flushSync(() => setFailed(!saved));
         return saved;
       });
     } catch {
@@ -80,21 +81,22 @@ export function ThemeModeToggle() {
   };
   return (
     <>
-      <button
+      <ExecutionButton
+        busy={saving}
         type="button"
         className="button theme-mode-toggle"
         data-testid="theme-mode-toggle"
         aria-label={label}
         aria-pressed={dark}
         title={appearance.draft ? `${label}，随主题预览一同保存` : label}
-        disabled={disabled}
+        disabled={!saving && disabled}
         onClick={(event) => void toggle(event)}
       >
         <span className="theme-mode-symbols" aria-hidden="true">
           <Icon name="moon" className="theme-mode-moon" />
           <Icon name="sun" className="theme-mode-sun" />
         </span>
-      </button>
+      </ExecutionButton>
       {failed && (
         <span className="theme-mode-error notice" role="alert">
           明暗更改未保存。

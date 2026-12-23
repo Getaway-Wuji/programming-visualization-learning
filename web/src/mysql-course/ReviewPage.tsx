@@ -1,3 +1,4 @@
+import { StudioLinks } from '../short-course/Studio';
 import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { useLearning } from '../learning/react';
@@ -13,15 +14,15 @@ const reasons = {
 };
 export default function MysqlReviewPage() {
   const { service, state } = useLearning();
-  const enabled = state.snapshot?.meta.dbVersion === 15 && state.recovery?.writable !== false;
+  const enabled = (state.snapshot?.meta.dbVersion ?? 0) >= 15 && state.recovery?.writable !== false;
   const epoch = state.sessionEpoch;
   const load = useCallback(
-    async () => (enabled ? service.readMysqlActivities(epoch) : []),
+    async () => (enabled ? service.readMysqlCourse(epoch) : null),
     [enabled, service, epoch],
   );
   const result = useJavaResource(`${epoch}:${state.snapshot?.meta.revision}`, load);
   const rows: Extract<MysqlCourseActivity, { kind: 'exercise' }>[] = [];
-  for (const row of result.value ?? []) {
+  for (const row of result.value?.activities ?? []) {
     if (row.kind === 'exercise') rows.push(row);
   }
   rows.sort((a, b) => b.latestAttempt.at.localeCompare(a.latestAttempt.at));
@@ -34,6 +35,7 @@ export default function MysqlReviewPage() {
         </div>
         <Link to="/mysql">返回课程</Link>
       </header>
+      <StudioLinks language="mysql" drafts={result.value?.drafts} />{' '}
       <section className="mysql-sheet" aria-label="本地判题记录">
         <h2>最近提交</h2>
         {!enabled ? (

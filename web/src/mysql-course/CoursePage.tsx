@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react';
+import { StudioLinks } from '../short-course/Studio';
+import { exerciseHints } from './hints';
+import { readingPosition } from '../learning/languages';
+import { BookCatalog } from '../course-ui/BookCatalog';
 import { Link, useParams } from 'react-router';
 import {
   CourseNav,
-  CourseOpenLink,
   CourseReturn,
   CourseLoadState,
-  CourseSearch,
-  CourseMode,
   CourseProgress,
   CourseNext,
 } from '../course-ui/CourseUi';
@@ -17,12 +17,7 @@ import { bookTeachingBody } from '../content/book-teaching';
 import { useLearning } from '../learning/react';
 import { useJavaResource } from '../java/use-resource';
 import { isMysqlProgress, mysqlExercises } from './identities';
-import {
-  loadMysqlLesson,
-  loadMysqlManifest,
-  type MysqlCatalogEntry,
-  type MysqlManifest,
-} from './repository';
+import { loadMysqlLesson, loadMysqlManifest, type MysqlCatalogEntry } from './repository';
 import './mysql.css';
 
 const lessonPath = (id: string) => '/mysql/lesson/' + id;
@@ -56,97 +51,23 @@ export function MysqlText({ text }: { text: string }) {
     </>
   );
 }
-const runnableLessons = new Set(Object.values(mysqlExercises).map((profile) => profile.lesson));
 
-function BookCatalog({ index }: { index: MysqlManifest }) {
-  const { state } = useLearning();
-  const completed = new Set(
-    state.snapshot?.progress
-      .filter((row) => row.eventType === 'lesson.completed' && isMysqlProgress(row))
-      .map((row) => row.subjectRef.id),
-  );
-  const [query, setQuery] = useState('');
-  const term = query.trim().toLowerCase();
-  const byParent = useMemo(() => {
-    const map = new Map<string | null, MysqlCatalogEntry[]>();
-    for (const node of index.catalog) {
-      const siblings = map.get(node.parent) ?? [];
-      siblings.push(node);
-      map.set(node.parent, siblings);
-    }
-    return map;
-  }, [index]);
-  const rows = (parent: string | null) => (
-    <ul className="mysql-tree">
-      {byParent.get(parent)?.map((node) => (
-        <li key={node.id} data-card-expansion-source={node.leaf ? '' : undefined}>
-          {node.leaf ? (
-            <>
-              <CourseOpenLink to={lessonPath(node.id)}>{numbered(node)}</CourseOpenLink>
-              <CourseMode
-                runnable={runnableLessons.has(node.id)}
-                practice={runnableLessons.has(node.id)}
-                completed={completed.has(node.id)}
-              />
-            </>
-          ) : (
-            <details open={node.order === 1 ? true : undefined}>
-              <summary>{numbered(node)}</summary>
-              <CourseOpenLink to={lessonPath(node.id)}>阅读导读</CourseOpenLink>
-              {rows(node.id)}
-            </details>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-  const matches = term
-    ? index.catalog.filter((node) => (node.number + ' ' + node.title).toLowerCase().includes(term))
-    : [];
-  return (
-    <section className="mysql-sheet course-catalog-panel" aria-label="教材目录">
-      <h2>教材目录</h2>
-      <CourseSearch query={query} change={setQuery} />
-      {term ? (
-        matches.length ? (
-          <ul className="mysql-tree">
-            {matches.map((node) => (
-              <li key={node.id} data-card-expansion-source="">
-                <CourseOpenLink to={lessonPath(node.id)}>{numbered(node)}</CourseOpenLink>
-                {node.leaf && (
-                  <CourseMode
-                    runnable={runnableLessons.has(node.id)}
-                    practice={runnableLessons.has(node.id)}
-                    completed={completed.has(node.id)}
-                  />
-                )}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p role="status">没有匹配的小节。</p>
-        )
-      ) : (
-        rows(null)
-      )}
-    </section>
-  );
-}
 function Catalog() {
   const { state } = useLearning();
   const resource = useJavaResource(null, loadIndex);
-  const count =
-    state.snapshot?.progress.filter(
-      (row) => row.eventType === 'lesson.completed' && isMysqlProgress(row),
-    ).length ?? 0;
-  const index = resource.value;
+  const progress = state.snapshot?.progress.filter(isMysqlProgress) ?? [];
   const completed = new Set(
-    state.snapshot?.progress
-      .filter((row) => row.eventType === 'lesson.completed' && isMysqlProgress(row))
-      .map((row) => row.subjectRef.id),
+    progress.filter((row) => row.eventType === 'lesson.completed').map((row) => row.subjectRef.id),
   );
-  const next = index?.catalog.find((node) => node.leaf && !completed.has(node.id));
-  const first = index?.catalog.find((node) => node.leaf);
+  const index = resource.value;
+  const leaves = index?.catalog.filter((node) => node.leaf) ?? [];
+  const { next, firstUnread, started } = readingPosition(
+    leaves,
+    (node) => node.id,
+    completed,
+    progress,
+  );
+  const target = next ?? leaves[0];
   return (
     <>
       <header className="course-header">
@@ -160,29 +81,28 @@ function Catalog() {
       {index ? (
         <>
           <CourseProgress
-            count={state.snapshot ? count : undefined}
+            count={state.snapshot ? completed.size : undefined}
             total={index.counts.leaves}
             label="MySQL 阅读进度"
           />
-          {(next ?? first) && (
+          {target && (
             <CourseNext
-              title={numbered(next ?? first!)}
-              to={lessonPath((next ?? first)!.id)}
-              started={completed.size > 0}
+              title={numbered(target)}
+              to={lessonPath(target.id)}
+              started={started}
+              fillFrom={
+                firstUnread && firstUnread !== next ? lessonPath(firstUnread.id) : undefined
+              }
               complete={!next}
             />
           )}
-          <BookCatalog index={index} />
-          <aside className="course-catalog-panel" aria-label="MySQL 课程练习">
-            <h2>课程练习</h2>
-            <ul className="mysql-tree">
-              {Object.entries(mysqlExercises).map(([id, profile]) => (
-                <li key={id}>
-                  <Link to={'/mysql/practice/' + id}>{profile.title}</Link>
-                </li>
-              ))}
-            </ul>
-          </aside>
+          <StudioLinks language="mysql" />
+          <BookCatalog
+            language="mysql"
+            catalog={index.catalog}
+            exercises={mysqlExercises}
+            completed={completed}
+          />
         </>
       ) : (
         <MysqlLoadState failed={resource.failed} retry={resource.retry} />
@@ -254,7 +174,10 @@ function Lesson({ id }: { id: string }) {
           )}
           <details>
             <summary>逐层提示</summary>
-            {activity.hints.map((hint, at) => (
+            {(activity.mode === 'judge'
+              ? exerciseHints(activity.profile, activity.hints)
+              : activity.hints
+            ).map((hint, at) => (
               <details key={hint}>
                 <summary>提示 {at + 1}</summary>
                 <p>

@@ -1,0 +1,570 @@
+[
+  {
+    "id": "kotlin-lesson-308",
+    "order": 308,
+    "parent": null,
+    "chapter": 19,
+    "kind": "explain",
+    "title": "第 19 章　线程",
+    "original": "第 19 章　线程",
+    "translation": null,
+    "number": "19",
+    "navigation": "19",
+    "aliases": [
+      "线程",
+      "第19章线程"
+    ],
+    "page": 349,
+    "source": "kt-src-308",
+    "printParent": null,
+    "children": [
+      "kotlin-lesson-309",
+      "kotlin-lesson-313",
+      "kotlin-lesson-314",
+      "kotlin-lesson-315",
+      "kotlin-lesson-319"
+    ],
+    "goal": "列出允许的线程顺序",
+    "prerequisites": [
+      "kotlin-lesson-307"
+    ],
+    "explanation": "线程各有自己的执行路径，却能访问进程内的共享对象。推演并发要列出允许的先后关系。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "后台读文件时主线程继续处理其他动作，两条任务可以交错推进。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "两条线程分别打印甲乙，没有额外约束，能固定谁先吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "线程各有自己的执行路径，却能访问进程内的共享对象。",
+        "后台读文件时主线程继续处理其他动作，两条任务可以交错推进。"
+      ],
+      "answer": "不能。甲乙、乙甲都可能出现，单次观察无法证明顺序。",
+      "pitfall": "甲乙、乙甲都可能出现，单次观察无法证明顺序。"
+    },
+    "limit": "不创建线程。",
+    "transfer": {
+      "prompt": "两条线程各把共享值从零加一，给出两个合法的读写次序。",
+      "criteria": "先读写完一次再读写一次，得 2。两边先各读零，再分别写一，得 1。保护的范围要包括读、改、写的整体。",
+      "mode": "章末迁移，阅读推演，不另计进度"
+    },
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-309",
+        "focus": "区分并发和并行"
+      },
+      {
+        "target": "kotlin-lesson-313",
+        "focus": "判断实际执行线程"
+      },
+      {
+        "target": "kotlin-lesson-314",
+        "focus": "识别不可重启的终态"
+      },
+      {
+        "target": "kotlin-lesson-315",
+        "focus": "拆除依赖固定延时的假设"
+      },
+      {
+        "target": "kotlin-lesson-319",
+        "focus": "证明等待后能确认的事实"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-309",
+    "order": 309,
+    "parent": "kotlin-lesson-308",
+    "chapter": 19,
+    "kind": "explain",
+    "title": "19.1　基础知识",
+    "original": "19.1　基础知识",
+    "translation": null,
+    "number": "19.1",
+    "navigation": "19.1",
+    "aliases": [
+      "基础知识",
+      "19.1基础知识"
+    ],
+    "page": 350,
+    "source": "kt-src-309",
+    "printParent": "kt-src-308",
+    "children": [
+      "kotlin-lesson-310",
+      "kotlin-lesson-311",
+      "kotlin-lesson-312"
+    ],
+    "goal": "区分并发和并行",
+    "prerequisites": [
+      "kotlin-lesson-308"
+    ],
+    "explanation": "并发描述多个任务的交错推进，并行还要求某时刻确实同时执行。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "单个工作人员等待打印时可以整理订单，两个任务的时间区间重叠。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "单核机器能在等待文件时切换去处理按钮事件吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "并发描述多个任务的交错推进，并行还要求某时刻确实同时执行。",
+        "单个工作人员等待打印时可以整理订单，两个任务的时间区间重叠。"
+      ],
+      "answer": "可以。这体现并发，不要求两条指令在同一时刻运行。",
+      "pitfall": "这体现并发，不要求两条指令在同一时刻运行。"
+    },
+    "limit": "不创建线程。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-310",
+        "focus": "确认进程间变量隔离"
+      },
+      {
+        "target": "kotlin-lesson-311",
+        "focus": "解释共享计数丢失"
+      },
+      {
+        "target": "kotlin-lesson-312",
+        "focus": "区分入口返回与进程退出"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-310",
+    "order": 310,
+    "parent": "kotlin-lesson-309",
+    "chapter": 19,
+    "kind": "read-check",
+    "title": "19.1.1　进程",
+    "original": "19.1.1　进程",
+    "translation": null,
+    "number": "19.1.1",
+    "navigation": "19.1.1",
+    "aliases": [
+      "进程",
+      "19.1.1进程"
+    ],
+    "page": 350,
+    "source": "kt-src-310",
+    "printParent": "kt-src-309",
+    "children": [],
+    "goal": "确认进程间变量隔离",
+    "prerequisites": [
+      "kotlin-lesson-309"
+    ],
+    "explanation": "进程隔离各自的地址空间。两个程序碰巧有同名变量，也要借助明确的通信方式交换数据。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两份独立启动的程序各有一份标题，修改一份不自动改另一份。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-310.check",
+      "prompt": "启动两份计数应用，各从 0 加一，第二份会读到 2 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "进程隔离各自的地址空间。",
+        "两份独立启动的程序各有一份标题，修改一份不自动改另一份。"
+      ],
+      "answer": "通常各自得到 1。变量名相同没有建立共享。",
+      "pitfall": "变量名相同没有建立共享。"
+    },
+    "limit": "不创建线程。"
+  },
+  {
+    "id": "kotlin-lesson-311",
+    "order": 311,
+    "parent": "kotlin-lesson-309",
+    "chapter": 19,
+    "kind": "read-check",
+    "title": "19.1.2　线程",
+    "original": "19.1.2　线程",
+    "translation": null,
+    "number": "19.1.2",
+    "navigation": "19.1.2",
+    "aliases": [
+      "线程",
+      "19.1.2线程"
+    ],
+    "page": 350,
+    "source": "kt-src-311",
+    "printParent": "kt-src-309",
+    "children": [],
+    "goal": "解释共享计数丢失",
+    "prerequisites": [
+      "kotlin-lesson-309",
+      "kotlin-lesson-310"
+    ],
+    "explanation": "线程栈中的局部变量各自独立，但它们可能指向同一个可变对象。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "两条线程都能拿到同一购物车引用，修改要协调。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-311.check",
+      "prompt": "两条线程都先读到计数 0，再各写回 1，最终一定是 2 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "线程栈中的局部变量各自独立，但它们可能指向同一个可变对象。",
+        "两条线程都能拿到同一购物车引用，修改要协调。"
+      ],
+      "answer": "可能只有 1。读取、相加、写回是多个动作，需要协调更新。",
+      "pitfall": "读取、相加、写回是多个动作，需要协调更新。"
+    },
+    "limit": "不创建线程。"
+  },
+  {
+    "id": "kotlin-lesson-312",
+    "order": 312,
+    "parent": "kotlin-lesson-309",
+    "chapter": 19,
+    "kind": "read-check",
+    "title": "19.1.3　主线程",
+    "original": "19.1.3　主线程",
+    "translation": null,
+    "number": "19.1.3",
+    "navigation": "19.1.3",
+    "aliases": [
+      "主线程",
+      "19.1.3主线程"
+    ],
+    "page": 351,
+    "source": "kt-src-312",
+    "printParent": "kt-src-309",
+    "children": [],
+    "goal": "区分入口返回与进程退出",
+    "prerequisites": [
+      "kotlin-lesson-309",
+      "kotlin-lesson-311"
+    ],
+    "explanation": "JVM 从入口线程开始执行。入口函数返回和整个进程结束是不同事件。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "主线程创建工作线程，工作线程可以在主函数返回后继续处理剩余任务。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-312.check",
+      "prompt": "main 已返回，一条正常的非守护工作线程还在处理，进程立即退出吗？",
+      "kind": "解释判断",
+      "hints": [
+        "JVM 从入口线程开始执行。",
+        "主线程创建工作线程，工作线程可以在主函数返回后继续处理剩余任务。"
+      ],
+      "answer": "通常仍等待工作线程。不能只凭 main 结束判断应用已退出。",
+      "pitfall": "不能只凭 main 结束判断应用已退出。"
+    },
+    "limit": "不创建线程。"
+  },
+  {
+    "id": "kotlin-lesson-313",
+    "order": 313,
+    "parent": "kotlin-lesson-308",
+    "chapter": 19,
+    "kind": "read-check",
+    "title": "19.2　创建线程",
+    "original": "19.2　创建线程",
+    "translation": null,
+    "number": "19.2",
+    "navigation": "19.2",
+    "aliases": [
+      "创建线程",
+      "19.2创建线程"
+    ],
+    "page": 352,
+    "source": "kt-src-313",
+    "printParent": "kt-src-308",
+    "children": [],
+    "goal": "判断实际执行线程",
+    "prerequisites": [
+      "kotlin-lesson-308",
+      "kotlin-lesson-312"
+    ],
+    "explanation": "调用 start 请求新线程执行，直接调用 run 时只是普通方法调用。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一个线程对象创建后尚未 start，其执行体还没有自动开始。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-313.check",
+      "prompt": "在主线程直接调用 worker.run()，里面读取当前线程会是谁？",
+      "kind": "解释判断",
+      "hints": [
+        "调用 start 请求新线程执行，直接调用 run 时只是普通方法调用。",
+        "一个线程对象创建后尚未 start，其执行体还没有自动开始。"
+      ],
+      "answer": "仍是主线程。创建 Thread 对象还没让调度器启动它。",
+      "pitfall": "创建 Thread 对象还没让调度器启动它。"
+    },
+    "limit": "不创建线程。"
+  },
+  {
+    "id": "kotlin-lesson-314",
+    "order": 314,
+    "parent": "kotlin-lesson-308",
+    "chapter": 19,
+    "kind": "read-check",
+    "title": "19.3　线程状态",
+    "original": "19.3　线程状态",
+    "translation": null,
+    "number": "19.3",
+    "navigation": "19.3",
+    "aliases": [
+      "线程状态",
+      "19.3线程状态"
+    ],
+    "page": 354,
+    "source": "kt-src-314",
+    "printParent": "kt-src-308",
+    "children": [],
+    "goal": "识别不可重启的终态",
+    "prerequisites": [
+      "kotlin-lesson-308",
+      "kotlin-lesson-313"
+    ],
+    "explanation": "线程在新建、可运行、等待和终止等状态间变化。状态快照只说明采样当刻。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "线程进入限时等待后，在满足条件时可以重新参加调度。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-314.check",
+      "prompt": "一个已经终止的线程能用同一对象再次 start 吗？",
+      "kind": "解释判断",
+      "hints": [
+        "线程在新建、可运行、等待和终止等状态间变化。",
+        "线程进入限时等待后，在满足条件时可以重新参加调度。"
+      ],
+      "answer": "不能。需要新的执行任务，终止与暂时等待的恢复不同。",
+      "pitfall": "需要新的执行任务，终止与暂时等待的恢复不同。"
+    },
+    "limit": "不创建线程。"
+  },
+  {
+    "id": "kotlin-lesson-315",
+    "order": 315,
+    "parent": "kotlin-lesson-308",
+    "chapter": 19,
+    "kind": "explain",
+    "title": "19.4　线程管理",
+    "original": "19.4　线程管理",
+    "translation": null,
+    "number": "19.4",
+    "navigation": "19.4",
+    "aliases": [
+      "线程管理",
+      "19.4线程管理"
+    ],
+    "page": 355,
+    "source": "kt-src-315",
+    "printParent": "kt-src-308",
+    "children": [
+      "kotlin-lesson-316",
+      "kotlin-lesson-317",
+      "kotlin-lesson-318"
+    ],
+    "goal": "拆除依赖固定延时的假设",
+    "prerequisites": [
+      "kotlin-lesson-308",
+      "kotlin-lesson-314"
+    ],
+    "explanation": "线程管理要把完成依赖和调度建议分清。需要结果时应建立明确的等待关系。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "必须先准备数据再汇总时，用任务完成信号连接两个动作。"
+    },
+    "activity": {
+      "id": null,
+      "prompt": "估计任务用 50 毫秒，睡眠 60 毫秒再取结果有保证吗？",
+      "kind": "课堂讨论",
+      "hints": [
+        "线程管理要把完成依赖和调度建议分清。",
+        "必须先准备数据再汇总时，用任务完成信号连接两个动作。"
+      ],
+      "answer": "没有。慢机器可能还未完成，应用等待完成信号。",
+      "pitfall": "慢机器可能还未完成，应用等待完成信号。"
+    },
+    "limit": "不创建线程。",
+    "nextTopics": [
+      {
+        "target": "kotlin-lesson-316",
+        "focus": "验证成功等待后的顺序"
+      },
+      {
+        "target": "kotlin-lesson-317",
+        "focus": "判断调度提示的局限"
+      },
+      {
+        "target": "kotlin-lesson-318",
+        "focus": "设计协作停止位置"
+      }
+    ]
+  },
+  {
+    "id": "kotlin-lesson-316",
+    "order": 316,
+    "parent": "kotlin-lesson-315",
+    "chapter": 19,
+    "kind": "read-check",
+    "title": "19.4.1　等待线程结束",
+    "original": "19.4.1　等待线程结束",
+    "translation": null,
+    "number": "19.4.1",
+    "navigation": "19.4.1",
+    "aliases": [
+      "等待线程结束",
+      "19.4.1等待线程结束"
+    ],
+    "page": 355,
+    "source": "kt-src-316",
+    "printParent": "kt-src-315",
+    "children": [],
+    "goal": "验证成功等待后的顺序",
+    "prerequisites": [
+      "kotlin-lesson-315"
+    ],
+    "explanation": "join 等待指定线程结束。调用处会等待，目标线程仍可继续工作。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "启动两个任务并分别等待完成后，汇总可读取两边的最终记录。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-316.check",
+      "prompt": "工作线程写完“完成”才结束，主线程成功 join 后再打“汇总”，谁先出现？",
+      "kind": "解释判断",
+      "hints": [
+        "join 等待指定线程结束。",
+        "启动两个任务并分别等待完成后，汇总可读取两边的最终记录。"
+      ],
+      "answer": "完成在前。若换成限时等待，还要检查目标是否真的结束。",
+      "pitfall": "若换成限时等待，还要检查目标是否真的结束。"
+    },
+    "limit": "不创建线程。"
+  },
+  {
+    "id": "kotlin-lesson-317",
+    "order": 317,
+    "parent": "kotlin-lesson-315",
+    "chapter": 19,
+    "kind": "read-check",
+    "title": "19.4.2　线程让步",
+    "original": "19.4.2　线程让步",
+    "translation": null,
+    "number": "19.4.2",
+    "navigation": "19.4.2",
+    "aliases": [
+      "线程让步",
+      "19.4.2线程让步"
+    ],
+    "page": 356,
+    "source": "kt-src-317",
+    "printParent": "kt-src-315",
+    "children": [],
+    "goal": "判断调度提示的局限",
+    "prerequisites": [
+      "kotlin-lesson-315",
+      "kotlin-lesson-316"
+    ],
+    "explanation": "yield 只向调度器提示当前线程愿意让出执行机会，不提供确定的轮换次序。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "一次运行打印 AAB，另一次打印 ABA，都不能单靠让步排除。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-317.check",
+      "prompt": "A 调用 yield 后，下一行一定由 B 执行吗？",
+      "kind": "解释判断",
+      "hints": [
+        "yield 只向调度器提示当前线程愿意让出执行机会，不提供确定的轮换次序。",
+        "一次运行打印 AAB，另一次打印 ABA，都不能单靠让步排除。"
+      ],
+      "answer": "不一定。调度器也可能再次选择 A，不能用它保证交替输出。",
+      "pitfall": "调度器也可能再次选择 A，不能用它保证交替输出。"
+    },
+    "limit": "不创建线程。"
+  },
+  {
+    "id": "kotlin-lesson-318",
+    "order": 318,
+    "parent": "kotlin-lesson-315",
+    "chapter": 19,
+    "kind": "read-check",
+    "title": "19.4.3　线程停止",
+    "original": "19.4.3　线程停止",
+    "translation": null,
+    "number": "19.4.3",
+    "navigation": "19.4.3",
+    "aliases": [
+      "线程停止",
+      "19.4.3线程停止"
+    ],
+    "page": 356,
+    "source": "kt-src-318",
+    "printParent": "kt-src-315",
+    "children": [],
+    "goal": "设计协作停止位置",
+    "prerequisites": [
+      "kotlin-lesson-315",
+      "kotlin-lesson-317"
+    ],
+    "explanation": "停止任务应通过协作信号退出，并在结束路径释放资源。中断需要代码正确响应。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "循环在新一轮前检查停止标志，发现请求就进入清理路径。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-318.check",
+      "prompt": "收到停止信号后，循环继续忽略标志，任务会立刻结束吗？",
+      "kind": "解释判断",
+      "hints": [
+        "停止任务应通过协作信号退出，并在结束路径释放资源。",
+        "循环在新一轮前检查停止标志，发现请求就进入清理路径。"
+      ],
+      "answer": "不会自动完成收尾。要在适当位置检查请求并退出，避免强行中止更新。",
+      "pitfall": "要在适当位置检查请求并退出，避免强行中止更新。"
+    },
+    "limit": "不创建线程。"
+  },
+  {
+    "id": "kotlin-lesson-319",
+    "order": 319,
+    "parent": "kotlin-lesson-308",
+    "chapter": 19,
+    "kind": "read-check",
+    "title": "本章小结",
+    "original": "本章小结",
+    "translation": null,
+    "number": null,
+    "navigation": null,
+    "aliases": [
+      "本章小结"
+    ],
+    "page": 359,
+    "source": "kt-src-319",
+    "printParent": "kt-src-308",
+    "children": [],
+    "goal": "证明等待后能确认的事实",
+    "prerequisites": [
+      "kotlin-lesson-308",
+      "kotlin-lesson-318"
+    ],
+    "explanation": "用事件先后图检验线程程序，区分能保证的顺序与碰巧发生的顺序。",
+    "example": {
+      "mode": "阅读推演",
+      "worked": "主线程先输出开始再启动后台动作，后台的首条消息必在开始之后。"
+    },
+    "activity": {
+      "id": "kotlin-lesson-319.check",
+      "prompt": "主线程先启动 A、B 再依次 join，能证明 A 先完成吗？",
+      "kind": "解释判断",
+      "hints": [
+        "用事件先后图检验线程程序，区分能保证的顺序与碰巧发生的顺序。",
+        "主线程先输出开始再启动后台动作，后台的首条消息必在开始之后。"
+      ],
+      "answer": "不能。只能保证两次等待成功结束后，两者都已完成。",
+      "pitfall": "只能保证两次等待成功结束后，两者都已完成。"
+    },
+    "limit": "不创建线程。"
+  }
+]
